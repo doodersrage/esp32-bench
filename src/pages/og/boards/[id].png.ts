@@ -20,7 +20,7 @@ export const GET: APIRoute = ({ props }) => {
   else meta.push({ text: "Pin map" });
   meta.push(b.tested ? { text: "Hardware tested", tone: "ok" } : { text: "From vendor docs" });
   return boardCard({
-    name: rows.length ? `${b.name} pinout` : `${b.name} pin map`,
+    name: `${b.name} pinout`,
     sum: `${chip.cpu}. ${chip.wireless}.`.replace(/\.\.+/g, "."),
     meta,
     pads,

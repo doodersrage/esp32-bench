@@ -19,6 +19,8 @@ export interface ErrorEntry {
   title: string;
   /** A shorter page title, when the error is too long for a search result */
   short?: string;
+  /** What search results say about the page: the fix first, at most 155 characters */
+  search: string;
   group: ErrorGroup;
   /** The exact text it appears as in the serial output or upload log */
   match: string;
@@ -28,6 +30,8 @@ export interface ErrorEntry {
   means: string;
   causes: string[];
   fixes: string[];
+  /** Steps for one system or kind of board, each under its own heading (worded as a question) */
+  more?: { title: string; steps: string[] }[];
   /** Slugs of related entries */
   related: string[];
   /** Finding keys from src/lib/crash.ts that this example must produce */
@@ -39,6 +43,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "guru-meditation-loadprohibited",
     title: "Guru Meditation Error: Core 1 panic'ed (LoadProhibited)",
+    search: "Fix an ESP32 LoadProhibited crash: check every begin() result, look for null pointers with EXCVADDR, and decode the backtrace to find the line.",
     group: "crash",
     match: "Guru Meditation Error: Core  1 panic'ed (LoadProhibited). Exception was unhandled.",
     example: [
@@ -70,6 +75,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "guru-meditation-storeprohibited",
     title: "Guru Meditation Error: Core 1 panic'ed (StoreProhibited)",
+    search: "Fix an ESP32 StoreProhibited crash: decode the backtrace, then check for null pointers, array indexes past the end and buffers that are too small.",
     group: "crash",
     match: "Guru Meditation Error: Core  1 panic'ed (StoreProhibited). Exception was unhandled.",
     example: [
@@ -96,6 +102,7 @@ export const ERRORS: ErrorEntry[] = [
     slug: "guru-meditation-instrfetchprohibited",
     title: "Guru Meditation Error: Core 1 panic'ed (InstrFetchProhibited)",
     short: "Guru Meditation Error: InstrFetchProhibited on ESP32",
+    search: "Fix an ESP32 InstrFetchProhibited crash: check callbacks for null before calling them, suspect a stack overflow, and decode the backtrace.",
     group: "crash",
     match: "Guru Meditation Error: Core  1 panic'ed (InstrFetchProhibited). Exception was unhandled.",
     example: [
@@ -120,6 +127,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "guru-meditation-illegalinstruction",
     title: "Guru Meditation Error: Core 1 panic'ed (IllegalInstruction)",
+    search: "Fix an ESP32 IllegalInstruction crash: add missing return statements, turn on compiler warnings, and check the selected board matches your chip.",
     group: "crash",
     match: "Guru Meditation Error: Core  1 panic'ed (IllegalInstruction). Exception was unhandled.",
     example: [
@@ -144,6 +152,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "guru-meditation-integerdividebyzero",
     title: "Guru Meditation Error: Core 1 panic'ed (IntegerDivideByZero)",
+    search: "Fix an ESP32 IntegerDivideByZero crash: guard divisions and % by a count or reading that can be 0, and decode the backtrace to find the line.",
     group: "crash",
     match: "Guru Meditation Error: Core  1 panic'ed (IntegerDivideByZero). Exception was unhandled.",
     example: ["Guru Meditation Error: Core  1 panic'ed (IntegerDivideByZero). Exception was unhandled."],
@@ -164,6 +173,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "stack-canary-watchpoint",
     title: "Stack canary watchpoint triggered (loopTask)",
+    search: "Fix \"Stack canary watchpoint triggered\" on an ESP32: move big buffers off the stack, or give loopTask or your own task a bigger stack.",
     group: "crash",
     match: "Debug exception reason: Stack canary watchpoint triggered (loopTask)",
     example: [
@@ -190,6 +200,7 @@ export const ERRORS: ErrorEntry[] = [
     slug: "interrupt-wdt-timeout",
     title: "Guru Meditation Error: Core 0 panic'ed (Interrupt wdt timeout on CPU0)",
     short: "Guru Meditation Error: Interrupt wdt timeout on CPU0",
+    search: "Fix \"Interrupt wdt timeout on CPU0\" on an ESP32: keep interrupt handlers short, with no Serial, delay() or Wire, and mark them IRAM_ATTR.",
     group: "crash",
     match: "Guru Meditation Error: Core  0 panic'ed (Interrupt wdt timeout on CPU0).",
     example: ["Guru Meditation Error: Core  0 panic'ed (Interrupt wdt timeout on CPU0)."],
@@ -211,6 +222,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "cache-disabled-but-cached-memory-region-accessed",
     title: "Cache disabled but cached memory region accessed",
+    search: "Fix this ESP32 crash: mark the interrupt handler and all it calls IRAM_ATTR, and keep its data in RAM so it can run while flash is being written.",
     group: "crash",
     match: "Guru Meditation Error: Core  0 panic'ed (Cache disabled but cached memory region accessed).",
     example: ["Guru Meditation Error: Core  0 panic'ed (Cache disabled but cached memory region accessed)."],
@@ -233,6 +245,7 @@ export const ERRORS: ErrorEntry[] = [
     slug: "task-watchdog-got-triggered",
     title: "Task watchdog got triggered. The following tasks did not reset the watchdog in time",
     short: "Task watchdog got triggered on ESP32",
+    search: "Fix \"Task watchdog got triggered\" on an ESP32: put delay(1) in loops that wait, add timeouts, and block in tasks instead of polling.",
     group: "crash",
     match: "E (10321) task_wdt: Task watchdog got triggered. The following tasks did not reset the watchdog in time:",
     example: [
@@ -259,6 +272,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "abort-was-called",
     title: "abort() was called at PC 0x... on core 1",
+    search: "Fix \"abort() was called at PC\" on an ESP32: read the line above it for the check that failed, decode the backtrace, and check free memory.",
     group: "crash",
     match: "abort() was called at PC 0x400d5c2b on core 1",
     example: [
@@ -285,6 +299,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "stack-smashing-protect-failure",
     title: "Stack smashing protect failure!",
+    search: "Fix \"Stack smashing protect failure!\" on an ESP32: use snprintf and strlcpy, check array bounds, and find the function in the backtrace.",
     group: "crash",
     match: "Stack smashing protect failure!",
     example: ["Stack smashing protect failure!", "", "abort() was called at PC 0x400d1b2f on core 1"],
@@ -306,6 +321,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "corrupt-heap",
     title: "CORRUPT HEAP: Bad head at 0x... Expected 0xabba1234",
+    search: "Fix \"CORRUPT HEAP: Bad head\" on an ESP32: narrow it down with heap_caps_check_integrity_all(), check buffer writes, and lock shared data.",
     group: "crash",
     match: "CORRUPT HEAP: Bad head at 0x3ffb8f2c. Expected 0xabba1234 got 0x3ffb8f40",
     example: [
@@ -330,6 +346,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "assert-failed",
     title: "assert failed: xQueueSemaphoreTake queue.c (( pxQueue ))",
+    search: "Fix \"assert failed: xQueueSemaphoreTake\" on an ESP32: create mutexes before tasks use them, and use FromISR calls in interrupt handlers.",
     group: "crash",
     match: "assert failed: xQueueSemaphoreTake queue.c:1545 (( pxQueue ))",
     example: ["assert failed: xQueueSemaphoreTake queue.c:1545 (( pxQueue ))"],
@@ -351,6 +368,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "decode-esp32-backtrace",
     title: "How to decode an ESP32 Backtrace",
+    search: "Turn an ESP32 backtrace into file names and line numbers with Arduino IDE 2, PlatformIO or addr2line, using the .elf from the same build.",
     group: "crash",
     match: "Backtrace: 0x400d1a2b:0x3ffb1f10 0x400d2c3d:0x3ffb1f30",
     example: ["Backtrace: 0x400d1a2b:0x3ffb1f10 0x400d2c3d:0x3ffb1f30 0x400d8f4e:0x3ffb1f50"],
@@ -371,6 +389,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "brownout-detector-was-triggered",
     title: "Brownout detector was triggered",
+    search: "Fix \"Brownout detector was triggered\" on an ESP32: use a short, good USB cable, add a capacitor on 3V3, and power motors separately.",
     group: "reset",
     match: "Brownout detector was triggered",
     example: ["Brownout detector was triggered", "", "ets Jun  8 2016 00:22:57", "rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)"],
@@ -394,6 +413,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "sw-cpu-reset",
     title: "rst:0xc (SW_CPU_RESET)",
+    search: "rst:0xc (SW_CPU_RESET) means the ESP32 firmware restarted itself. Read the lines above it for a crash, and log esp_reset_reason() to find out why.",
     group: "reset",
     match: "rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)",
     example: ["ets Jun  8 2016 00:22:57", "", "rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)"],
@@ -414,6 +434,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "watchdog-reset-tg0wdt-sys-reset",
     title: "rst:0x7 (TG0WDT_SYS_RESET) and rst:0x8 (TG1WDT_SYS_RESET)",
+    search: "Fix TG0WDT_SYS_RESET (rst:0x7) and TG1WDT_SYS_RESET (rst:0x8) on an ESP32: yield in long loops, shorten interrupts and avoid deadlocks.",
     group: "reset",
     match: "rst:0x7 (TG0WDT_SYS_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)",
     example: [
@@ -438,6 +459,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "rtcwdt-rtc-reset",
     title: "rst:0x10 (RTCWDT_RTC_RESET) boot loop",
+    search: "Fix an rst:0x10 (RTCWDT_RTC_RESET) boot loop on an ESP32: unplug everything but USB, keep GPIO 12 free, then erase and reflash.",
     group: "reset",
     match: "rst:0x10 (RTCWDT_RTC_RESET),boot:0x33 (SPI_FAST_FLASH_BOOT)",
     example: ["rst:0x10 (RTCWDT_RTC_RESET),boot:0x33 (SPI_FAST_FLASH_BOOT)", "flash read err, 1000"],
@@ -459,6 +481,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "deepsleep-reset",
     title: "rst:0x5 (DEEPSLEEP_RESET)",
+    search: "rst:0x5 (DEEPSLEEP_RESET) is a normal ESP32 wake from deep sleep. See how to find what woke it and keep values with RTC_DATA_ATTR.",
     group: "reset",
     match: "rst:0x5 (DEEPSLEEP_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)",
     example: ["rst:0x5 (DEEPSLEEP_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)"],
@@ -475,6 +498,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "usb-uart-chip-reset",
     title: "rst:0x15 (USB_UART_CHIP_RESET)",
+    search: "rst:0x15 (USB_UART_CHIP_RESET) is normal on an ESP32-S3, C3 or C6: opening the USB serial port reset the board. How to watch it without a reset.",
     group: "reset",
     match: "rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)",
     example: ["ESP-ROM:esp32s3-20210327", "rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)"],
@@ -493,6 +517,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "waiting-for-download",
     title: "waiting for download (boot:0x3 DOWNLOAD_BOOT)",
+    search: "ESP32 stuck on \"waiting for download\"? Press EN or RST without holding BOOT, and move parts off the boot pin (GPIO 0, or GPIO 9 on the C3).",
     group: "boot",
     match: "waiting for download",
     example: ["rst:0x1 (POWERON_RESET),boot:0x3 (DOWNLOAD_BOOT(UART0/UART1/SDIO_REI_REO_V2))", "waiting for download"],
@@ -513,6 +538,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "invalid-header",
     title: "invalid header: 0xffffffff",
+    search: "Fix \"invalid header: 0xffffffff\" on an ESP32: upload again, flash a merged .bin at 0x0 or each part at its own offset, or try DIO mode.",
     group: "boot",
     match: "invalid header: 0xffffffff",
     example: ["rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)", "invalid header: 0xffffffff", "invalid header: 0xffffffff"],
@@ -534,6 +560,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "flash-read-err",
     title: "flash read err, 1000",
+    search: "Fix \"flash read err, 1000\" on an ESP32: disconnect GPIO 12 and reset, then set Flash Mode to DIO at 40 MHz and upload again.",
     group: "boot",
     match: "flash read err, 1000",
     example: ["rst:0x10 (RTCWDT_RTC_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)", "flash read err, 1000"],
@@ -558,6 +585,7 @@ export const ERRORS: ErrorEntry[] = [
     slug: "failed-to-connect-no-serial-data-received",
     title: "A fatal error occurred: Failed to connect to ESP32: No serial data received",
     short: "Failed to connect to ESP32: No serial data received",
+    search: "Fix \"No serial data received\" on an ESP32, S3 or C3: hold BOOT and tap RESET, try another USB cable or port, and lower the upload speed.",
     group: "upload",
     match: "A fatal error occurred: Failed to connect to ESP32: No serial data received.",
     example: [
@@ -580,7 +608,21 @@ export const ERRORS: ErrorEntry[] = [
       "Try another USB cable that you know carries data.",
       "Lower Tools > Upload Speed to 115200.",
       "Disconnect parts from the strapping pins and try again.",
-      "Put a 10 µF capacitor between EN and GND if your board never enters download mode by itself.",
+      "Put a 10 µF capacitor between EN and GND if your board never enters download mode by itself. This only helps boards that upload through a USB-to-serial chip.",
+    ],
+    more: [
+      {
+        title: "How do I fix it on an ESP32-S3, C3 or C6 with native USB?",
+        steps: [
+          "Put the chip in download mode by hand: hold BOOT, press and release RESET, then let go of BOOT.",
+          "Pick the port again in Tools > Port. Native USB often comes back under a different name or COM number after a reset.",
+          "Upload, then press RESET once if the new sketch does not start by itself.",
+          "If the board has two USB connectors, try the other one and pick its port. One goes through a USB-to-serial chip, the other straight to the ESP32.",
+          "When uploading over native USB on an S3, set Tools > Upload Mode to UART0 / Hardware CDC after entering download mode by hand.",
+          "Check your wiring: the native USB pins are GPIO 19 and 20 on the S3, 18 and 19 on the C3, and 12 and 13 on the C6. A sketch that uses them, crashes early or goes into deep sleep can make the port disappear.",
+          "Keep parts off the boot pins: GPIO 0 on the S3, and GPIO 8 and 9 on the C3 and C6. Download mode needs GPIO 0 low on the S3, and GPIO 9 low with GPIO 8 high on the C3 and C6.",
+        ],
+      },
     ],
     related: ["timed-out-waiting-for-packet-header", "could-not-open-port", "waiting-for-download"],
   },
@@ -588,6 +630,7 @@ export const ERRORS: ErrorEntry[] = [
     slug: "timed-out-waiting-for-packet-header",
     title: "Failed to connect to ESP32: Timed out waiting for packet header",
     short: "Failed to connect: Timed out waiting for packet header",
+    search: "Fix \"Timed out waiting for packet header\" on an ESP32: hold BOOT while uploading, close serial monitors, and lower the upload speed.",
     group: "upload",
     match: "A fatal error occurred: Failed to connect to ESP32: Timed out waiting for packet header",
     example: [
@@ -612,6 +655,7 @@ export const ERRORS: ErrorEntry[] = [
     slug: "could-not-open-port",
     title: "Could not open /dev/ttyUSB0, the port is busy or doesn't exist",
     short: "Could not open /dev/ttyUSB0: port busy or doesn't exist",
+    search: "Fix \"Could not open\" COM5, /dev/ttyUSB0 or /dev/ttyACM0 on an ESP32: find what is using the port, fix Linux permissions, or install the driver.",
     group: "upload",
     match: "A fatal error occurred: Could not open /dev/ttyUSB0, the port is busy or doesn't exist.",
     example: [
@@ -623,7 +667,7 @@ export const ERRORS: ErrorEntry[] = [
     causes: [
       "On Linux, your user is not in the group that owns serial ports.",
       "A serial monitor, the bench page or another IDE has the port open.",
-      "The board was unplugged or appeared under another name, such as /dev/ttyACM0 or COM4.",
+      "The board was unplugged or appeared under another name, such as /dev/ttyACM0 or COM5.",
       "A missing USB-to-serial driver (CP210x or CH340) on Windows or macOS.",
     ],
     fixes: [
@@ -632,12 +676,40 @@ export const ERRORS: ErrorEntry[] = [
       "Pick the port again in Tools > Port after replugging.",
       "Install the CP210x or CH340 driver for the bridge chip on your board.",
     ],
+    more: [
+      {
+        title: "How do I fix \"could not open port COM5\" on Windows?",
+        steps: [
+          "PermissionError(13, 'Access is denied.') usually means another program has the port. Close the Arduino Serial Monitor and Plotter, PlatformIO's monitor, PuTTY and any browser tab connected to the board.",
+          "FileNotFoundError(2, ...) means that COM port does not exist right now. Open Device Manager > Ports (COM & LPT), unplug the board and plug it back in, and see which port comes and goes. Pick that one in Tools > Port.",
+          "If the board is under Other devices with a warning icon, install the driver for its USB chip (CP210x or CH340). If nothing appears at all, try a USB cable that you know carries data.",
+          "If the port still says access denied with everything closed, unplug the board, wait a few seconds and plug it back in. Restart Windows if that does not free it.",
+        ],
+      },
+      {
+        title: "How do I find what is using the port on Linux or macOS?",
+        steps: [
+          "Linux: run sudo lsof /dev/ttyUSB0 or sudo fuser -v /dev/ttyUSB0, with your own port name. Close the program it lists.",
+          "macOS: run ls /dev/cu.* to find the port, then lsof followed by its full name. Upload to the /dev/cu. name, not the /dev/tty. one.",
+          "If /dev/ttyUSB0 appears and then vanishes on Linux, run sudo dmesg and look for brltty. This braille display service can take over USB-to-serial chips. If you do not use a braille display, remove the brltty package and plug the board back in.",
+        ],
+      },
+      {
+        title: "Why is my ESP32 on /dev/ttyACM0 instead of /dev/ttyUSB0?",
+        steps: [
+          "/dev/ttyACM0 is normal for native USB on an ESP32-S3, C3 or C6, and for some USB-to-serial chips. Boards with a CP210x chip usually appear as /dev/ttyUSB0.",
+          "Run ls -l /dev/ttyACM0 to see which group owns the port, and groups to check you are in it. A group you were just added to only counts after you log out and back in.",
+          "On native USB, the port can disappear when the sketch crashes, goes into deep sleep or uses the USB pins. Hold BOOT, press and release RESET, let go of BOOT, then pick the port again. It may come back as /dev/ttyACM1.",
+        ],
+      },
+    ],
     related: ["failed-to-connect-no-serial-data-received", "timed-out-waiting-for-packet-header"],
   },
   {
     slug: "sketch-too-big",
     title: "Sketch too big: text section exceeds available space in board",
     short: "Sketch too big: text section exceeds available space",
+    search: "Fix \"Sketch too big\" and \"text section exceeds available space in board\" on an ESP32: pick a bigger app partition or trim libraries and fonts.",
     group: "upload",
     match: "Sketch too big; see https://support.arduino.cc/hc/en-us/articles/360013825179 for tips on reducing it.",
     example: [

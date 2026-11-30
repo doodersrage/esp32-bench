@@ -25,7 +25,7 @@ const isProse = (s: string): boolean => /[a-z]{2}/.test(s.replace(/%\w+%/g, ""))
 
 /** Every phrase of a project that a translation should cover, in page order. */
 export function projectPhrases(p: Project): string[] {
-  const out: string[] = [p.name, p.sum];
+  const out: string[] = [p.name, ...(p.searchTitle ? [p.searchTitle] : []), p.sum];
   for (const part of p.parts) out.push(part[1], kitItem(part).label);
   for (const row of p.wiring) out.push(...row);
   for (const vars of Object.values(p.vars ?? {})) out.push(...Object.values(vars ?? {}));

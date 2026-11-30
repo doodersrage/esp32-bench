@@ -4,7 +4,7 @@ import Pinout from "../../components/Pinout.astro";
 import { BOARDS, type Board } from "../../data/boards";
 import { CHIPS } from "../../data/chips";
 import { PROJECTS, boardsOf } from "../../data/projects";
-import { padRows, wiredRows } from "../../lib/pins";
+import { looseRows, padRows, wiredRows } from "../../lib/pins";
 import { localLink } from "../../lib/paths";
 import { AFFILIATE_DISCLOSURE, buyAttrs, shopVendor } from "../../lib/shop";
 
@@ -21,6 +21,9 @@ interface Props {
 const { b } = Astro.props;
 const chip = CHIPS[b.chip];
 const rows = padRows(b);
+// Boards with no header figure: either their pads are known but not the order
+// (SuperMini), or only what the board wires to its own parts is (ESP32-CAM).
+const loose = rows.length > 0 ? [] : looseRows(b);
 const wired = wiredRows(b);
 // Anchors for site search: #gpio-34 on the first row that carries GPIO 34.
 const anchored = new Set<number>();
@@ -31,12 +34,14 @@ const anchor = (gpio: number | null) => {
 };
 const projects = PROJECTS.filter((p) => boardsOf(p).includes(b.id));
 const hasHeader = rows.length > 0;
-const safeCount = new Set(rows.filter((r) => r.verdict.level === "safe").map((r) => r.gpio)).size;
+const safeCount = new Set([...rows, ...loose].filter((r) => r.verdict.level === "safe").map((r) => r.gpio)).size;
 
-const title = hasHeader ? `${b.name} pinout` : `${b.name} pin map`;
+const title = `${b.name} pinout`;
 const description = hasHeader
   ? `${b.name} pinout: every header pin's GPIO number, ADC and touch channels, strapping pins, and which pins are safe to use.`
-  : `${b.name} pin map: which GPIOs the camera, SD card and LEDs use, which pins are left for you, and how to flash it.`;
+  : loose.length > 0
+    ? `${b.name} pinout: every labelled pad's GPIO number, what it can do, the boot pins, and which pins are safe to use.`
+    : `${b.name} pinout: which GPIOs the camera, SD card and LEDs use, which pins are left for you, and how to flash it.`;
 const tone = { safe: "ok", care: "warnt", avoid: "bad", power: "" } as const;
 ---
 
@@ -48,7 +53,7 @@ const tone = { safe: "ok", care: "warnt", avoid: "bad", power: "" } as const;
       <h1 class="h2">{title}</h1>
       <p class="lede">
         {chip.name} board. Pick <strong>{b.arduinoBoard}</strong> in the Arduino IDE.
-        {hasHeader && ` ${safeCount} of its header GPIOs are free of boot, flash and USB duties.`}
+        {(hasHeader || loose.length > 0) && ` ${safeCount} of its header GPIOs are free of boot, flash and USB duties.`}
       </p>
       <div class="meta">
         <span class="tag lvl">{chip.name}</span>
@@ -135,6 +140,39 @@ const tone = { safe: "ok", care: "warnt", avoid: "bad", power: "" } as const;
                     <td class="m">
                       {r.side} {r.position}
                     </td>
+                    <td class="m">{r.silk ?? r.label}</td>
+                    <td class="m">{r.gpio ?? "—"}</td>
+                    <td>{r.functions.join(", ") || "—"}</td>
+                    <td>
+                      <span class:list={["tag", tone[r.verdict.level]]}>{r.verdict.label}</span>{" "}
+                      <span class="why">{r.verdict.why}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : loose.length > 0 ? (
+        <div class="stack tight">
+          <h2>Every pin</h2>
+          <p class="lede">
+            Find each pad by the label printed on your board: this table is not in pad order. Numbers are GPIO numbers,
+            which is what sketches use.
+          </p>
+          <div class="tablebox">
+            <table class="pins">
+              <thead>
+                <tr>
+                  <th>Label</th>
+                  <th>GPIO</th>
+                  <th>Can do</th>
+                  <th>Use it?</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loose.map((r) => (
+                  <tr id={anchor(r.gpio)}>
                     <td class="m">{r.silk ?? r.label}</td>
                     <td class="m">{r.gpio ?? "—"}</td>
                     <td>{r.functions.join(", ") || "—"}</td>

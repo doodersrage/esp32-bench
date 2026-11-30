@@ -7,7 +7,7 @@ import { CHIPS } from "../data/chips";
 import { ERRORS, GROUPS } from "../data/errors";
 import { FLAMES } from "../data/flames";
 import { TOOLS } from "../data/tools";
-import { padRows, wiredRows } from "../lib/pins";
+import { looseRows, padRows, wiredRows } from "../lib/pins";
 import { link } from "../lib/paths";
 import { packIndex, type Entry } from "../lib/search";
 
@@ -77,7 +77,9 @@ export const GET: APIRoute = () => {
     const pins =
       b.left.length > 0
         ? padRows(b).map((r) => ({ gpio: r.gpio, label: r.silk ?? r.label, functions: r.functions, note: `${r.verdict.label}: ${r.verdict.why}` }))
-        : wiredRows(b).map((w) => ({ gpio: w.gpio as number | null, label: String(w.gpio), functions: w.functions, note: `Wired to ${w.job}` }));
+        : b.pads
+          ? looseRows(b).map((r) => ({ gpio: r.gpio, label: r.silk ?? r.label, functions: r.functions, note: `${r.verdict.label}: ${r.verdict.why}` }))
+          : wiredRows(b).map((w) => ({ gpio: w.gpio as number | null, label: String(w.gpio), functions: w.functions, note: `Wired to ${w.job}` }));
     for (const pin of pins) {
       if (pin.gpio === null || seen.has(pin.gpio)) continue;
       seen.add(pin.gpio);

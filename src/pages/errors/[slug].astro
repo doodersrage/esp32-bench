@@ -6,7 +6,6 @@ import { FLAMES } from "../../data/flames";
 import { explainLog } from "../../lib/crash";
 import { checkErrors } from "../../lib/errors-check";
 import { localLink } from "../../lib/paths";
-import { MAX_DESCRIPTION, clipText, fitDescription } from "../../lib/describe";
 
 const link = localLink(Astro.currentLocale);
 
@@ -32,13 +31,6 @@ const TOOL_LINKS: Record<string, [string, string]> = {
 };
 const tool = TOOL_LINKS[e.slug];
 const subject = e.match.length > 70 ? e.title : e.match;
-// The error text matters most in a search result, so when both do not fit it goes first.
-const firstSentence = `${e.means.split(". ")[0].replace(/\.$/, "")}.`;
-const fixFirst = `How to fix "${subject}" on an ESP32: `;
-const description = fitDescription(
-  `${firstSentence} What "${subject}" means on an ESP32, and how to fix it.`,
-  `${fixFirst}${clipText(firstSentence.replace(/^[A-Z](?![A-Z0-9])/, (c) => c.toLowerCase()), MAX_DESCRIPTION - fixFirst.length)}`,
-);
 // Questions and answers, the way people ask about an error (and the way
 // answer engines quote a page).
 const faqLd = {
@@ -48,11 +40,12 @@ const faqLd = {
     [`What does "${subject}" mean on an ESP32?`, e.means],
     [`What causes "${subject}"?`, e.causes.join(" ")],
     [`How do I fix "${subject}"?`, e.fixes.join(" ")],
+    ...(e.more ?? []).map((m) => [m.title, m.steps.join(" ")]),
   ].map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
 };
 ---
 
-<Base title={e.short ?? e.title} description={description} current="errors" image={`/og/errors/${e.slug}.png`} jsonLd={faqLd} article>
+<Base title={e.short ?? e.title} description={e.search} current="errors" image={`/og/errors/${e.slug}.png`} jsonLd={faqLd} article>
   <section class="view">
     <a class="back" href={link("/errors/")}>← All errors</a>
 
@@ -85,6 +78,15 @@ const faqLd = {
         {tool && <a class="btn sm toollink" href={link(tool[0])}>{tool[1]}</a>}
       </div>
     </div>
+
+    {
+      e.more?.map((m) => (
+        <div class="stack tight">
+          <h2 class="h3">{m.title}</h2>
+          <ol class="steps">{m.steps.map((x) => <li>{x}</li>)}</ol>
+        </div>
+      ))
+    }
 
     <div class="stack tight band">
       <h2>Paste your full log</h2>

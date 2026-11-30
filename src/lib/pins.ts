@@ -78,6 +78,16 @@ export function padRows(board: Board): PadRow[] {
   return [...board.left.map((l, i) => row(l, "Left", i)), ...board.right.map((r, i) => row(r, "Right", i))];
 }
 
+/** One row per labelled pad, for a board whose pads are known but not their order. */
+export function looseRows(board: Board) {
+  const chip = CHIPS[board.chip];
+  return (board.pads ?? []).map((label) => {
+    const gpio = gpioOfPad(board, label);
+    const caps = gpio === null ? undefined : chip.pins[gpio];
+    return { label, silk: board.silk?.[label], gpio, functions: describeCaps(caps), verdict: verdictFor(board, label, gpio, caps) };
+  });
+}
+
 /** Rows for a board with no documented header: the GPIOs it wires to on-board parts. */
 export function wiredRows(board: Board) {
   const chip = CHIPS[board.chip];
