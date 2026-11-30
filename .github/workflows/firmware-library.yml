@@ -14,6 +14,7 @@ on:
     branches: [main]
     paths:
       - src/data/projects.ts
+      - src/data/modules.ts
       - src/data/robots.ts
       - src/data/probeharbor.ts
       - .github/workflows/firmware-library.yml
