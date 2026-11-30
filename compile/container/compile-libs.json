@@ -25,9 +25,11 @@
     "MFRC522": "miguelbalboa/MFRC522",
     "IRremoteESP8266": "crankyoldgit/IRremoteESP8266",
     "AccelStepper": "waspinator/AccelStepper",
-    "Keypad": "chris--a/Keypad"
+    "Keypad": "chris--a/Keypad",
+    "VL53L0X (Pololu)": "pololu/VL53L0X"
   },
   "hugeApp": [
-    "ble-scan"
+    "ble-scan",
+    "ble-control"
   ]
 }

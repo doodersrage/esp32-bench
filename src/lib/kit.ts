@@ -59,6 +59,7 @@ export type IconId =
   | "tft"
   | "sdcard"
   | "ic"
+  | "breakout"
   | "module";
 
 export interface KitItem {
@@ -85,6 +86,8 @@ export interface KitItem {
 // resistor even if it mentions what it is for ("4.7 kΩ resistor for the DS18B20").
 const RULES: [RegExp, IconId][] = [
   [/^[\d.]+\s*[kM]?\s*Ω\s+resistors?\b/i, "resistor"],
+  [/ina219|hx711|load cell|ld2410|inmp441|max98357|scd4[01]|vl53l0x/i, "breakout"],
+  [/water pump/i, "motor"],
   [/arduino uno/i, "uno"],
   [/esp32-cam/i, "esp32cam"],
   [/usb-to-serial|usb to serial|ftdi/i, "usbserial"],

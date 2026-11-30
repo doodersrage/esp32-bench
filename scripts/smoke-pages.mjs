@@ -44,6 +44,8 @@ const PAGES = [
   "/prints/make/?part=board-case&board=esp32s3&oled=1",
   "/projects/obstacle-car/",
   "/projects/outdoor-weather/",
+  "/projects/ble-control/",
+  "/projects/phone-alert/",
   "/report/?kind=print&part=fit-test",
   "/search/?q=oled",
   "/changes/",

@@ -101,6 +101,7 @@ const PIN_WORDS = new Set(
     "a", "b", "e", "k", "rs", "rw", "collector", "emitter", "base", "wiper", "middle", "+5v", "5v", "common", "side",
     "wire", "push", "output", "ground", "ser", "srclk", "rclk", "oe", "mr", "segments", "decimal", "outer", "other", "blk", "bl",
     "plug", "socket", "vm", "stby", "pwma", "pwmb", "ain1", "ain2", "bin1", "bin2", "ao1", "bo1",
+    "vin+", "vin-", "e+", "e-", "a+", "a-", "dt", "l/r", "ws", "sd", "bclk", "lrc",
   ].map((w) => w.toLowerCase()),
 );
 const PIN_PATTERN = /^(q\d|d\d|in\d|r\d|c\d)$/i;

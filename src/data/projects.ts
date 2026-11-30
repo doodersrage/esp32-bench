@@ -1,6 +1,7 @@
 import { BOARDS, buildTarget, padsOf, type BoardId } from "./boards";
 import { BOM } from "../lib/shop";
 import { PROBEHARBOR_SKETCHES } from "./probeharbor";
+import { MODULE_PROJECTS } from "./modules";
 import { ROBOT_PROJECTS } from "./robots";
 import { WIFI, benchSettings, type Setting } from "./bench-settings";
 export type { Setting } from "./bench-settings";
@@ -126,16 +127,24 @@ export const DRAWER = {
   motordriver: "TB6612FNG motor driver",
   chassis: "2WD robot car chassis",
   linesensor: "IR line sensors (TCRT5000)",
+  ina219: "INA219 current sensor",
+  hx711: "HX711 and load cell",
+  ld2410: "LD2410 presence radar",
+  inmp441: "INMP441 I2S microphone",
+  max98357a: "MAX98357A amplifier and speaker",
+  scd40: "SCD40 or SCD41 CO2 sensor",
+  pump: "Small 5 V water pump",
+  vl53l0x: "VL53L0X distance sensor",
 } as const;
 export type DrawerPart = keyof typeof DRAWER;
 
 /** The drawer picker's parts, grouped. Every DRAWER part appears in exactly one group (checked at build). */
 export const DRAWER_GROUPS: [string, DrawerPart[]][] = [
-  ["Basics", ["led", "rgbled", "button", "pot", "buzzer", "wires", "transistor", "shiftreg"]],
-  ["Sensors", ["dht22", "ds18b20", "i2c", "hcsr04", "sharpir", "mpu6050", "pir", "ldr", "soil", "reed", "powersense", "max31855", "max6675", "linesensor"]],
+  ["Basics", ["led", "rgbled", "button", "pot", "buzzer", "max98357a", "wires", "transistor", "shiftreg"]],
+  ["Sensors", ["dht22", "ds18b20", "i2c", "hcsr04", "sharpir", "mpu6050", "pir", "ldr", "soil", "reed", "powersense", "max31855", "max6675", "linesensor", "ina219", "hx711", "ld2410", "inmp441", "scd40", "vl53l0x"]],
   ["Displays and lights", ["oled", "lcd1602", "epaper", "tft", "max7219", "sevenseg", "neopixel"]],
   ["Input", ["joystick", "encoder", "keypad", "irreceiver", "rc522"]],
-  ["Motors and switching", ["servo", "relay", "dcmotor", "stepper", "motordriver", "chassis"]],
+  ["Motors and switching", ["servo", "relay", "dcmotor", "stepper", "motordriver", "chassis", "pump"]],
   ["Radio, time and storage", ["nrf24", "ds3231", "sdcard"]],
   ["Other boards", ["esp32cam"]],
 ];
@@ -6908,6 +6917,7 @@ void loop() {
       "light = 1102, heap_free = 252316, chip_temp_c = 38.7",
     ],
   },
+  ...MODULE_PROJECTS,
   ...ROBOT_PROJECTS,
   ...PROBEHARBOR_SKETCHES,
 ];
