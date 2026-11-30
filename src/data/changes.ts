@@ -14,6 +14,20 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    id: "v0-34",
+    date: "2026-11-30",
+    title: "Version 0.34: projects compile with Arduino-ESP32 core 4",
+    summary: "Every project sketch now compiles with Arduino-ESP32 core 4.0.0 as well as 3.3.12.",
+    items: [
+      "The Bluetooth LE scanner and control panel have code for the new Bluetooth library in core 4 and the old one in core 3.",
+      "The servo projects use the core's own PWM, so they no longer need the ESP32Servo library.",
+      "The USB approval key uses PSA Crypto. Its secrets and signatures stay the same.",
+      "The DS18B20 Wi-Fi portal uses the Huge APP partition layout, because core 4 makes it too big for the default one on some boards.",
+      "On an ESP32, an S3 and a C3 with both cores, we tested the Bluetooth connection and scanner, and the approval key's start-up check. We measured the servo signal on the ESP32 and S3. Moving a servo, pressing BOOT, the LED and the Wi-Fi portal have not been tested yet.",
+    ],
+    link: "/projects/ble-control/",
+  },
+  {
     id: "v0-33",
     date: "2026-11-30",
     title: "Version 0.33: twelve new projects",

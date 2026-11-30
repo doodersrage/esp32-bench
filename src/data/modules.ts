@@ -8,7 +8,7 @@ import { BOM } from "../lib/shop";
 
 const R = String.raw;
 const ADDED = "2026-11-30";
-const UNTESTED = ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."];
+const UNTESTED = ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."];
 
 const THREE: BoardId[] = ["esp32", "esp32s3", "esp32c3"];
 const I2C_VARS: Project["vars"] = {
@@ -58,11 +58,17 @@ export const MODULE_PROJECTS: Project[] = [
     ],
     code: R`// Bluetooth LE control panel: a browser writes the LED's state, and the board
 // sends back the LED, the BOOT button and its uptime.
+// Arduino-ESP32 core 4 has a new Bluetooth library, so the Bluetooth code is
+// here twice: core 4 first, then core 3.
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+#include <BLE.h>
+#else
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
 #if defined(CONFIG_BLUEDROID_ENABLED)
 #include <BLE2902.h>
+#endif
 #endif
 
 // The control panel on the project page looks for these.
@@ -75,11 +81,49 @@ const bool LED_IS_RGB = %RGB%;  // an addressable RGB LED rather than a plain on
 const int LED_ON = %ON%;        // the level that lights a plain LED
 const int BUTTON = %BTN%;       // the BOOT button
 
-BLECharacteristic* stateChar;
 // Set by the Bluetooth task, acted on in loop().
 volatile bool connected = false, ledWanted = false;
 bool wasConnected = false, ledOn = false, wasPressed = false;
 unsigned long lastSent = 0;
+
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+
+BLECharacteristic stateChar;
+
+void startAdvertising() {
+  BLE.startAdvertising();
+}
+
+void publishState(const uint8_t* data, size_t length) {
+  stateChar.setValue(data, length);
+  if (connected) stateChar.notify();
+}
+
+bool startBluetooth() {
+  if (!BLE.begin("ESP32 Bench")) return false;
+  BLEServer server = BLE.createServer();
+  server.onConnect([](BLEServer&, const BLEConnInfo&) { connected = true; });
+  server.onDisconnect([](BLEServer&, const BLEConnInfo&, uint8_t) { connected = false; });
+  server.advertiseOnDisconnect(false);  // loop() does this
+  BLEService service = server.createService(BLEUUID(SERVICE_UUID));
+  BLECharacteristic ledChar = service.createCharacteristic(BLEUUID(LED_UUID), BLEProperty::Write, BLEPermission::WriteOpen);
+  ledChar.onWrite([](BLECharacteristic& c, const BLEConnInfo&) {
+    size_t length = 0;
+    const uint8_t* data = c.getValue(&length);
+    if (length == 1) ledWanted = data[0] != 0;
+  });
+  stateChar = service.createCharacteristic(BLEUUID(STATE_UUID), BLEProperty::Read | BLEProperty::Notify, BLEPermission::ReadOpen);
+  if (!server.start()) return false;
+
+  BLEAdvertising advertising = BLE.getAdvertising();
+  advertising.addServiceUUID(BLEUUID(SERVICE_UUID));
+  advertising.setScanResponse(true);  // the name does not fit next to the long UUID
+  return true;
+}
+
+#else
+
+BLECharacteristic* stateChar;
 
 class ServerEvents : public BLEServerCallbacks {
   void onConnect(BLEServer*) override { connected = true; }
@@ -92,28 +136,16 @@ class LedEvents : public BLECharacteristicCallbacks {
   }
 };
 
-void setLed(bool on) {
-  ledOn = on;
-  if (LED_IS_RGB) rgbLedWrite(LED, 0, on ? 64 : 0, 0);
-  else digitalWrite(LED, on ? LED_ON : !LED_ON);
+void startAdvertising() {
+  BLEDevice::startAdvertising();
 }
 
-// Six bytes: LED, button, then uptime in seconds (lowest byte first).
-void sendState(bool pressed) {
-  const uint32_t s = millis() / 1000;
-  const uint8_t state[6] = {ledOn, pressed, (uint8_t)s, (uint8_t)(s >> 8), (uint8_t)(s >> 16), (uint8_t)(s >> 24)};
-  stateChar->setValue(state, sizeof(state));
+void publishState(const uint8_t* data, size_t length) {
+  stateChar->setValue(data, length);
   if (connected) stateChar->notify();
-  lastSent = millis();
 }
 
-void setup() {
-  Serial.begin(115200);
-  delay(500);
-  pinMode(BUTTON, INPUT_PULLUP);
-  if (!LED_IS_RGB) pinMode(LED, OUTPUT);
-  setLed(false);
-
+bool startBluetooth() {
   BLEDevice::init("ESP32 Bench");
   BLEServer* server = BLEDevice::createServer();
   server->setCallbacks(new ServerEvents());
@@ -124,13 +156,43 @@ void setup() {
 #if defined(CONFIG_BLUEDROID_ENABLED)
   stateChar->addDescriptor(new BLE2902());  // lets the browser turn notifications on; NimBLE adds its own
 #endif
-  sendState(false);
   service->start();
 
   BLEAdvertising* advertising = BLEDevice::getAdvertising();
   advertising->addServiceUUID(SERVICE_UUID);
   advertising->setScanResponse(true);  // the name does not fit next to the long UUID
-  BLEDevice::startAdvertising();
+  return true;
+}
+
+#endif
+
+void setLed(bool on) {
+  ledOn = on;
+  if (LED_IS_RGB) rgbLedWrite(LED, 0, on ? 64 : 0, 0);
+  else digitalWrite(LED, on ? LED_ON : !LED_ON);
+}
+
+// Six bytes: LED, button, then uptime in seconds (lowest byte first).
+void sendState(bool pressed) {
+  const uint32_t s = millis() / 1000;
+  const uint8_t state[6] = {ledOn, pressed, (uint8_t)s, (uint8_t)(s >> 8), (uint8_t)(s >> 16), (uint8_t)(s >> 24)};
+  publishState(state, sizeof(state));
+  lastSent = millis();
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+  pinMode(BUTTON, INPUT_PULLUP);
+  if (!LED_IS_RGB) pinMode(LED, OUTPUT);
+  setLed(false);
+
+  if (!startBluetooth()) {
+    Serial.println("Bluetooth did not start");
+    while (true) delay(1000);
+  }
+  sendState(false);
+  startAdvertising();
   Serial.println("BLE ready: connect to ESP32 Bench");
 }
 
@@ -140,7 +202,7 @@ void loop() {
     Serial.println(wasConnected ? "browser connected" : "browser disconnected");
     if (!wasConnected) {
       delay(200);  // let the Bluetooth stack finish closing the connection
-      BLEDevice::startAdvertising();
+      startAdvertising();
     }
   }
 
@@ -159,7 +221,7 @@ void loop() {
   if (changed || millis() - lastSent >= 1000) sendState(pressed);
   delay(20);
 }`,
-    open: UNTESTED,
+    open: ["Connecting, switching the LED state and live updates work over Bluetooth on an ESP32, an S3 and a C3. Seeing the LED light, pressing BOOT and using this page's panel have not been tested yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The control panel needs Web Bluetooth: Chrome or Edge on a computer, or Chrome on Android. Safari and Firefox do not have it, and Chrome on Linux may need it turned on in chrome://flags.",
       "There is no pairing or password, so anyone in range can connect and switch the LED. Add authentication before you use this to control anything that matters.",
@@ -977,7 +1039,7 @@ void loop() {
 #include <Preferences.h>
 #include <WiFi.h>
 #include <esp_random.h>
-#include <mbedtls/md.h>
+#include <psa/crypto.h>
 
 const int BUTTON = %BTN%;  // the BOOT button
 const unsigned long APPROVE_MS = 15000;
@@ -988,8 +1050,19 @@ Preferences prefs;
 ${READ_LINE}
 
 bool hmac(const uint8_t* key, size_t keyLength, const uint8_t* data, size_t length, uint8_t out[32]) {
-  const mbedtls_md_info_t* sha256 = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
-  return sha256 && mbedtls_md_hmac(sha256, key, keyLength, data, length, out) == 0;
+  const psa_algorithm_t algorithm = PSA_ALG_HMAC(PSA_ALG_SHA_256);
+  psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
+  psa_set_key_type(&attributes, PSA_KEY_TYPE_HMAC);
+  psa_set_key_usage_flags(&attributes, PSA_KEY_USAGE_SIGN_MESSAGE);
+  psa_set_key_algorithm(&attributes, algorithm);
+
+  psa_key_id_t id;
+  if (psa_crypto_init() != PSA_SUCCESS) return false;
+  if (psa_import_key(&attributes, key, keyLength, &id) != PSA_SUCCESS) return false;
+  size_t written = 0;
+  const psa_status_t status = psa_mac_compute(id, algorithm, data, length, out, 32, &written);
+  psa_destroy_key(id);  // wipes this copy of the secret
+  return status == PSA_SUCCESS && written == 32;
 }
 
 void printHex(const char* label, const uint8_t* data, size_t length) {
@@ -1099,7 +1172,7 @@ void loop() {
   }
   delay(5);
 }`,
-    open: UNTESTED,
+    open: ["The start-up check and commands work on an ESP32, an S3 and a C3. Pressing BOOT, pairing and making a signature on a real board have not been tested yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "This is for learning only. Anyone who can plug in the board may be able to read the secret from its flash or replace the sketch. To protect an account, use a certified FIDO2 security key.",
       "Type pair, press BOOT and copy the secret. It appears only once, but the bench log may keep it, so clear the log and never share it. Pairing again replaces the old secret.",

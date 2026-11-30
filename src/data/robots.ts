@@ -227,7 +227,7 @@ void loop() {
     Serial.println("no command for 0.5 s: motors stopped");
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The car makes its own network, ESP32-Car, so it works in a park with no router. Join it from the phone, then open http://192.168.4.1/. Change CAR_PASS before you drive it anywhere public.",
       "Phones often warn that ESP32-Car has no internet and may switch back to mobile data. Choose to stay connected, or turn mobile data off while you drive.",
@@ -426,7 +426,7 @@ void loop() {
     delay(20);
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "One sketch, two boards. Flash it to the car unchanged, then set IS_REMOTE to true and flash the remote. Pick the remote's board on this page before copying, so its joystick pins are right for that board.",
       "Watch both at once: on the Bench page, choose Add a second board and connect the car and the remote to one monitor each, with the car's wheels off the table.",
@@ -576,7 +576,7 @@ void loop() {
       break;
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Build the HC-SR04 distance project first if you have not: it is the same sensor and divider, and it shows the sensor works before the wheels get involved.",
       "The car waits for a press of BOOT, so it does not drive away the moment it is flashed. Press again to stop. While stopped it still prints the distance, so you can check the sensor by hand.",
@@ -678,7 +678,7 @@ void loop() {
   }
   delay(2);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Set up the sensors before the motors: with the car stopped, slide it over the line by hand. Each sensor should print 1 over the tape and 0 over the floor. Turn the small trimmer on each module until it does; the module's LED also shows what it sees.",
       "Mount the sensors 5 to 10 mm above the floor, pointing straight down, a little further apart than the tape is wide. Too high and they cannot tell black from white.",
@@ -904,7 +904,7 @@ void loop() {
     Serial.printf("angle = %.1f, output = %d\n", angle, output);
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "This is the hardest build in the library: expect an evening of tuning. Build the self-levelling platform first; it uses the same MPU-6050 code and complementary filter.",
       "Frame: stack two or three plates on standoffs with the motors at the bottom and the batteries at the top. A tall robot with its weight high falls slowly, which is easier to catch, the way a broom is easier to balance on a hand than a pencil.",

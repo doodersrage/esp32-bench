@@ -672,7 +672,7 @@ void loop() {
   }
   delay(20);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The ESP32-C3 has no touch sensor, so this project is for the classic ESP32 and the S3 only.",
       "Readings go the opposite way on the two chips: on the classic ESP32 they fall when touched, on the S3 they rise. The sketch handles both.",
@@ -755,7 +755,7 @@ void loop() {
   Serial.printf("tx %c #%lu %s\n", NAME, (unsigned long)m.count, r == ESP_OK ? "sent" : esp_err_to_name(r));
   delay(2000);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Flash the same sketch to both boards, but change NAME to 'B' on the second one.",
       "Watch both sides at once: on the Bench page, choose Add a second board and connect one board to each monitor.",
@@ -850,7 +850,7 @@ void loop() {
   Serial.println("effect: theater chase");
   chase(strip.Color(255, 160, 0), 4000);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Each LED can draw about 60 mA at full white. Eight LEDs at the sketch's brightness are fine on USB. A metre or more needs its own 5 V supply and a 1000 µF capacitor across it.",
       "WS2812B LEDs on 5 V expect a data signal near 5 V. Most accept the ESP32's 3.3 V anyway. If the first LED flickers or stays dark, put a 74AHCT125 level shifter in the data line.",
@@ -978,7 +978,7 @@ void loop() {
   mqtt.publish(stateTopic.c_str(), value);
   Serial.printf("%s %s\n", stateTopic.c_str(), value);
 }`,
-    open: ["Not tested on hardware or with Home Assistant yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware or with Home Assistant yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Home Assistant needs the MQTT integration set up and pointed at the same broker. The sensor then appears under Settings, Devices and services, MQTT.",
       "mqtt failed, state -2 means the broker could not be reached: check MQTT_HOST and that port 1883 is open. State 4 or 5 means the user name or password was refused.",
@@ -1009,36 +1009,82 @@ void loop() {
     pins: [], libs: ["BLE (built in)"], baud: 115200,
     parts: [[1, "ESP32 dev board", BOM.esp32DevKit]],
     wiring: [],
-    code: R`#include <BLEDevice.h>
+    code: R`// Bluetooth LE scanner. Arduino-ESP32 core 4 has a new Bluetooth library, so
+// there are two versions of startScanner() and scan(): core 4 first, then core 3.
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+#include <BLE.h>
+#else
+#include <BLEDevice.h>
 #include <BLEScan.h>
 #include <BLEAdvertisedDevice.h>
+#endif
 
-BLEScan* scan;
-
-void setup() {
-  Serial.begin(115200);
-  BLEDevice::init("");
-  scan = BLEDevice::getScan();
-  scan->setActiveScan(true);  // ask devices for their names
-  scan->setInterval(100);
-  scan->setWindow(99);
+void printDevice(const char* address, int rssi, const char* name) {
+  Serial.printf("%s  %4d dBm  %s\n", address, rssi, name[0] ? name : "(no name)");
 }
 
-void loop() {
-  BLEScanResults* found = scan->start(5, false);  // scan for five seconds
-  int n = found->getCount();
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+
+void startScanner() {
+  BTStatus status = BLE.begin("");
+  if (!status) Serial.printf("Bluetooth did not start: %s\n", status.toString());
+  BLEScan scanner = BLE.getScan();
+  scanner.setActiveScan(true);  // ask devices for their names
+  scanner.setInterval(100);
+  scanner.setWindow(99);
+}
+
+void scan() {
+  BLEScan scanner = BLE.getScan();
+  BLEScan::Results found = scanner.startBlocking(5000);  // scan for five seconds
+  Serial.printf("%d devices\n", (int)found.size());
+  for (const BLEAdvertisedDevice& d : found) {
+    printDevice(d.getAddress().toString().c_str(), d.getRSSI(), d.getName().c_str());
+  }
+  scanner.clearResults();
+}
+
+#else
+
+void startScanner() {
+  BLEDevice::init("");
+  BLEScan* scanner = BLEDevice::getScan();
+  scanner->setActiveScan(true);  // ask devices for their names
+  scanner->setInterval(100);
+  scanner->setWindow(99);
+}
+
+void scan() {
+  BLEScan* scanner = BLEDevice::getScan();
+  BLEScanResults* found = scanner->start(5, false);  // scan for five seconds
+  const int n = found->getCount();
   Serial.printf("%d devices\n", n);
   for (int i = 0; i < n; i++) {
     BLEAdvertisedDevice d = found->getDevice(i);
-    Serial.printf("%s  %4d dBm  %s\n", d.getAddress().toString().c_str(), d.getRSSI(),
-      d.haveName() ? d.getName().c_str() : "(no name)");
+    printDevice(d.getAddress().toString().c_str(), d.getRSSI(), d.haveName() ? d.getName().c_str() : "");
   }
-  scan->clearResults();
+  scanner->clearResults();
+}
+
+#endif
+
+void setup() {
+  Serial.begin(115200);
+  startScanner();
+}
+
+void loop() {
+  scan();
   delay(5000);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    verified: [
+      { board: "esp32", what: "Repeated scans found nearby devices with cores 3.3.12 and 4.0.0", when: "2026-11-30" },
+      { board: "esp32s3", what: "Repeated scans found nearby devices with cores 3.3.12 and 4.0.0, built with the XIAO ESP32-S3 settings for USB serial output", when: "2026-11-30" },
+      { board: "esp32c3", what: "Repeated scans found nearby devices with cores 3.3.12 and 4.0.0, built with the C3 SuperMini settings", when: "2026-11-30" },
+    ],
+    open: ["The ESP32-C6 and XIAO boards have not been tested yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
-      "Written for the 3.x Arduino core, where start() returns a pointer. On the older 2.x core, use BLEScanResults found = scan->start(5, false) and found.getCount() instead.",
+      "Works with Arduino-ESP32 core 3.x and 4.x, which have different Bluetooth libraries. The sketch picks the right code when it compiles. It will not compile on 2.x.",
       "The Bluetooth stack is large. If the classic ESP32 build says the sketch is too big, pick Tools, Partition Scheme, Huge APP.",
       "Phones and watches change their address every few minutes for privacy, so the same phone can appear more than once.",
       "The S3, C3 and C6 only have Bluetooth LE. The classic ESP32 also has Classic Bluetooth, which this sketch does not scan. The ESP32-S2 has no Bluetooth at all.",
@@ -1111,7 +1157,7 @@ void loop() {
     Serial.printf("up %lu s, rssi %d dBm\n", millis() / 1000, WiFi.RSSI());
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The first upload has to go over USB. After that, the board shows up as a network port named esp32-bench in the Arduino IDE's port list, and Upload sends the sketch over Wi-Fi.",
       "Every sketch you upload over the air must include the OTA code too. Leave it out and the next update needs a USB cable again.",
@@ -1197,7 +1243,7 @@ void setup() {
 }
 
 void loop() {}  // never reached: every wake starts again at setup()`,
-    open: ["Not tested on hardware yet, and no current draw has been measured. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet, and no current draw has been measured. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "A dev board is the wrong thing to run from a battery. Its voltage regulator, USB serial chip and power LED keep drawing current in deep sleep, typically milliamps rather than the microamps the chip itself needs. Measure your own board with a meter in series with the battery before trusting a battery-life estimate.",
       "Espressif's datasheets put the chip alone at around 5 to 10 µA in deep sleep with the RTC timer running, depending on the chip. Getting near that needs a board built for low power, or a bare module with a low-quiescent regulator.",
@@ -1226,7 +1272,7 @@ void loop() {}  // never reached: every wake starts again at setup()`,
       esp32s3: { SERVO: "5", RELAY: "6" },
       esp32c3: { SERVO: "4", RELAY: "5" },
     },
-    pins: ["5V", "GND", "%SERVO%", "%RELAY%"], libs: ["ESP32Servo"], baud: 115200,
+    pins: ["5V", "GND", "%SERVO%", "%RELAY%"], libs: [], baud: 115200,
     parts: [
       [1, "ESP32 dev board", BOM.esp32DevKit],
       [1, "Micro servo, SG90 or SG92R class", BOM.microServo],
@@ -1241,14 +1287,24 @@ void loop() {}  // never reached: every wake starts again at setup()`,
       ["Relay module GND", "GND", ""],
       ["Relay module IN or SIG", "GPIO %RELAY%", "Many blue modules switch on when IN is low: set RELAY_ACTIVE_LOW"],
     ],
-    code: R`#include <ESP32Servo.h>
-
-const int SERVO_PIN = %SERVO%;
+    code: R`const int SERVO_PIN = %SERVO%;
 const int RELAY_PIN = %RELAY%;
 const bool RELAY_ACTIVE_LOW = false;  // set true if your relay clicks on when IN is low
 
-Servo servo;
 String line;
+
+// Drives hobby servos with the core's own PWM, so no servo library is needed.
+// One 14-bit PWM cycle at 50 Hz lasts 20,000 microseconds.
+const int SERVO_MIN_US = 500, SERVO_MAX_US = 2400;  // pulse range for SG90-class servos
+
+void servoAttach(int pin) {
+  ledcAttach(pin, 50, 14);
+}
+
+void servoWrite(int pin, int angle) {
+  const uint32_t us = map(constrain(angle, 0, 180), 0, 180, SERVO_MIN_US, SERVO_MAX_US);
+  ledcWrite(pin, us * 16384 / 20000);
+}
 
 void relay(bool on) {
   digitalWrite(RELAY_PIN, on != RELAY_ACTIVE_LOW ? HIGH : LOW);
@@ -1260,9 +1316,8 @@ void setup() {
   pinMode(RELAY_PIN, OUTPUT);
   relay(false);
 
-  servo.setPeriodHertz(50);
-  servo.attach(SERVO_PIN, 500, 2400);  // pulse range in microseconds for SG90-class servos
-  servo.write(90);
+  servoAttach(SERVO_PIN);
+  servoWrite(SERVO_PIN, 90);
   Serial.println("ready: type angle 0 to 180, relay on or relay off");
 }
 
@@ -1277,7 +1332,7 @@ void loop() {
     line.trim();
     if (line.startsWith("angle ")) {
       int angle = constrain(line.substring(6).toInt(), 0, 180);
-      servo.write(angle);
+      servoWrite(SERVO_PIN, angle);
       Serial.printf("servo %d deg\n", angle);
     } else if (line == "relay on") {
       relay(true);
@@ -1289,14 +1344,14 @@ void loop() {
     line = "";
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Type the commands into the bench's send box: angle 45, relay on, relay off. The bench sends a line ending, which ends each command.",
       "Relay modules carry the transistor and the flyback diode a relay coil needs. A bare relay on a GPIO pin will not switch and its coil's voltage spike can kill the pin: use a module, or add an NPN transistor and a diode across the coil.",
       "Many cheap blue relay modules are made for 5 V logic and switch on when IN is pulled low. Some will not switch reliably from 3.3 V; a module sold as 3 V-ready avoids the guesswork.",
       "Mains voltage can kill. Keep relay projects to low-voltage loads unless you are qualified to wire mains, and never leave mains terminals exposed.",
       "A servo that twitches or resets the board is drawing more current than USB can give. Power it separately and join the grounds.",
-      "If a servo buzzes at the ends of its travel, narrow the 500 to 2400 µs pulse range in attach() until it stops.",
+      "If a servo buzzes at the ends of its travel, narrow the 500 to 2400 µs pulse range (SERVO_MIN_US and SERVO_MAX_US) until it stops.",
     ],
     sample: [
       "relay off",
@@ -1414,7 +1469,7 @@ void loop() {
     Serial.printf("display refreshed, %lu so far\n", (unsigned long)refreshes);
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "E-paper panels look alike but use different driver chips. If the screen stays blank or shows noise, the display class is wrong: GxEPD2's examples include a list that maps panel part numbers to classes.",
       "A full refresh takes about two seconds and flashes black and white. That is normal. Panels are rated for a limited number of refreshes, which is why the sketch only redraws when the reading moves.",
@@ -1528,7 +1583,7 @@ void loop() {
     Serial.printf("t %.2f C  h %.1f %%  p %.1f hPa\n", bme.readTemperature(), bme.readHumidity(), bme.readPressure() / 100.0f);
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Open the address the bench prints, such as http://192.168.1.80/, from any phone or computer on the same network. The chart keeps the last five minutes in the browser.",
       "Many cheap purple breakouts sold as BME280 carry a BMP280, which has no humidity sensor. The library refuses it, and the sketch says so. The chip markings tell them apart.",
@@ -1591,7 +1646,7 @@ void loop() {
   Serial.printf("temp_c = %.2f  humidity = %.1f  pressure_hpa = %.2f  dew_point_c = %.1f\n", t, h, p, dewPoint(t, h));
   delay(2000);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The same sensor and wiring as the BME280 web dashboard, without the Wi-Fi: a first check that the breakout answers before building the dashboard.",
       "Many cheap purple breakouts sold as BME280 carry a BMP280, which has no humidity sensor. The library refuses it, and the sketch says so. The chip markings tell them apart.",
@@ -1731,7 +1786,7 @@ void loop() {
   if (isMax31855) Serial.printf("  chip_c = %.2f", chipC);
   Serial.println();
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The sketch starts out set to the MAX6675. For a MAX31855, type max31855 on the bench and press Enter. The choice is saved, so the prebuilt firmware works with either module. If a MAX31855 reads about half the real temperature, or keeps switching between that and thermocouple open, the sketch is still set to MAX6675.",
       "The MAX6675 reads 0 to 1024 °C. The MAX31855 also reads below zero and up to 1350 °C, and can tell an open thermocouple from a shorted one. Both read in steps of 0.25 °C, and the probe and its cable often have a much lower limit than the chip.",
@@ -1935,7 +1990,7 @@ void setup() {
 void loop() {
   displayLoop();
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "One sketch, two boards. Flash it to the station unchanged, then set IS_DISPLAY to true and flash the display. Pick each board on this page before copying, so the I2C pins are right for it.",
       "Put the sensor in the radiation shield, not the board: the stack of rings keeps sun and rain off while air flows past. Mount it about 1.5 m up, away from walls that warm in the sun. The 3D-printable parts page has the rings, the top and the base.",
@@ -2086,7 +2141,7 @@ void loop() {
     Serial.printf("online, rssi %d dBm\n", WiFi.RSSI());
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "First start: join the ESP32-Setup network from a phone with the password bench1234. Most phones open the setup page by themselves; if not, browse to http://192.168.4.1.",
       "The network list comes from a scan when the portal starts. Type the name instead if yours is hidden.",
@@ -2272,7 +2327,7 @@ void loop() {
   delay(100);
 }`,
     settings: WIFI,
-    open: ["Not tested on hardware yet. Compiles for the AI Thinker ESP32-CAM with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for the AI Thinker ESP32-CAM with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Select AI Thinker ESP32-CAM as the board. It turns PSRAM on, which the camera needs for VGA and larger frames.",
       "To flash: tie IO0 to GND, press RST, upload, then remove the wire and press RST again. The bench shows the address once it joins Wi-Fi.",
@@ -2385,7 +2440,7 @@ void loop() {
   waitForRelease();
   delay(1500);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The classic ESP32-DevKitC V4 has no user LED. Many 30-pin clones have one on GPIO 2; otherwise add an LED and a 220 Ω resistor from GPIO 2 to GND.",
       "The S3, C3, S2 and C6 DevKits have an addressable RGB LED instead, driven with rgbLedWrite(). On the first S3-DevKitC-1 revision it is on GPIO 48, not 38.",
@@ -2493,7 +2548,7 @@ void loop() {
   }
   delay(2);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Start slowly and evenly. The decoder takes a dash as anything longer than two dots, and adjusts the dot length after every symbol.",
       "A gap of three dots ends a letter and seven dots ends a word, as in real Morse. Speed is printed as words per minute at the end of each word.",
@@ -2647,7 +2702,7 @@ void loop() {
   }
   delay(700);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The buttons use the chip's internal pull-ups, so each one only needs a wire to its GPIO and one to GND.",
       "On the C3 the red button is on GPIO 2, a strapping pin that must be high at reset. An open button does not change that; just do not hold it while the board starts.",
@@ -2731,7 +2786,7 @@ void loop() {
   Serial.printf("distance_cm=%.1f, freq=%d\n", cm < 0 ? 0.0f : cm, hz);
   delay(60);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The HC-SR04's echo pin is 5 V. The 1 kΩ and 2 kΩ divider brings it down to about 3.3 V, the same as the HC-SR04 distance project.",
       "Set SNAP to false for a smooth, swooping theremin sound instead of notes.",
@@ -2883,7 +2938,7 @@ void loop() {
   display.display();
   delay(16);  // about 60 frames a second
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The knobs are on ADC1 pins. On the classic ESP32 those are GPIO 32 to 39; GPIO 34 and 35 are input only, which is all a knob needs.",
       "Wire the knobs' outer pins to 3V3 and GND. Using 5V would put 5 V on the GPIO when the knob is turned all the way.",
@@ -3004,7 +3059,7 @@ void loop() {
   while (digitalRead(BUTTON) == LOW) delay(10);
   delay(50);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "esp_random() uses the chip's hardware random number generator, which is truly random while the radio is on and plenty good for dice when it is off.",
       "With two dice, 7 should come up most often: about one roll in six. The summary every 12 rolls lets you watch that happen.",
@@ -3123,7 +3178,7 @@ void loop() {
   }
   delay(200);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Change TZ_RULE for your time zone. Examples: Central US \"CST6CDT,M3.2.0,M11.1.0\", Pacific US \"PST8PDT,M3.2.0,M11.1.0\", UK \"GMT0BST,M3.5.0/1,M10.5.0\", Central Europe \"CET-1CEST,M3.5.0,M10.5.0/3\", Japan \"JST-9\".",
       "The ESP32 re-syncs with the time servers about once an hour. If Wi-Fi drops, the clock keeps running on its own crystal and a * appears after the date.",
@@ -3243,7 +3298,7 @@ void loop() {
   }
   delay(lava ? 30 : 16);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Each LED can draw about 60 mA at full white. Thirty LEDs at this brightness are fine on USB; at full brightness use a separate 5 V supply and a 1000 µF capacitor across it.",
       "WS2812B LEDs on 5 V expect data near 5 V. Most accept 3.3 V; if the first LED flickers or stays dark, put a 74AHCT125 level shifter in the data line.",
@@ -3335,7 +3390,7 @@ void loop() {
   }
   delay(EVERY_MS);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Every sensor reads a little differently. Set AIR_RAW and WATER_RAW to the raw values you see in dry air and in a glass of water, and the percentages start to mean something.",
       "Wetter soil gives a lower raw number on capacitive sensors, which is why WATER_RAW is the smaller one.",
@@ -3365,7 +3420,7 @@ void loop() {
       esp32s3: { SERVO: "5", IR: "2" },
       esp32c3: { SERVO: "4", IR: "3" },
     },
-    pins: ["5V", "GND", "%SERVO%", "%IR%"], libs: ["ESP32Servo"], baud: 115200,
+    pins: ["5V", "GND", "%SERVO%", "%IR%"], libs: [], baud: 115200,
     parts: [
       [1, "ESP32 dev board", BOM.esp32DevKit],
       [1, "Sharp GP2Y0A21YK0F IR distance sensor, 10 to 80 cm", BOM.sharpIr],
@@ -3385,8 +3440,6 @@ void loop() {
     code: R`// IR sonar sweep: a servo swings a Sharp IR distance sensor from side to side
 // and maps what it sees. Open the bench: angle and cm chart live, and each sweep
 // ends with a little top-down map.
-#include <ESP32Servo.h>
-
 const int SERVO_PIN = %SERVO%;
 const int IR_PIN = %IR%;               // an ADC1 pin: the sensor's analog output
 const int STEP_DEG = 10;               // degrees per step
@@ -3394,8 +3447,20 @@ const int SETTLE_MS = 60;              // let the servo arrive and the sensor up
 const int SAMPLES = 8;                 // readings averaged per step: the sensor is noisy
 const float MIN_CM = 10, MAX_CM = 80;  // the GP2Y0A21's useful range
 
-Servo servo;
 float distances[180 / STEP_DEG + 1];
+
+// Drives hobby servos with the core's own PWM, so no servo library is needed.
+// One 14-bit PWM cycle at 50 Hz lasts 20,000 microseconds.
+const int SERVO_MIN_US = 500, SERVO_MAX_US = 2400;  // pulse range for SG90-class servos
+
+void servoAttach(int pin) {
+  ledcAttach(pin, 50, 14);
+}
+
+void servoWrite(int pin, int angle) {
+  const uint32_t us = map(constrain(angle, 0, 180), 0, 180, SERVO_MIN_US, SERVO_MAX_US);
+  ledcWrite(pin, us * 16384 / 20000);
+}
 
 // The GP2Y0A21YK's output falls as distance rises, roughly as a power curve.
 // cm = 27.86 * V^-1.15 is a common fit to the datasheet's typical curve from
@@ -3438,9 +3503,8 @@ void drawMap() {
 void setup() {
   Serial.begin(115200);
   analogSetPinAttenuation(IR_PIN, ADC_11db);  // the full 0 to 3.1 V range
-  servo.setPeriodHertz(50);
-  servo.attach(SERVO_PIN, 500, 2400);  // pulse range for SG90-class servos
-  servo.write(0);
+  servoAttach(SERVO_PIN);
+  servoWrite(SERVO_PIN, 0);
   delay(500);
   Serial.println("IR sweep ready");
 }
@@ -3454,7 +3518,7 @@ void loop() {
   int nearestAt = -1;
   for (int i = 0; i * STEP_DEG <= 180; i++) {
     const int angle = forward ? i * STEP_DEG : 180 - i * STEP_DEG;
-    servo.write(angle);
+    servoWrite(SERVO_PIN, angle);
     delay(SETTLE_MS);
     const float cm = readCm();
     distances[angle / STEP_DEG] = cm;
@@ -3469,7 +3533,7 @@ void loop() {
     Serial.printf("sweep = %d, nearest_cm = %.1f, nearest_angle = %d\n", sweep, nearest, nearestAt);
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Stick the IR sensor on the servo horn with tape or a dab of hot glue so it points the way the horn turns.",
       "The Sharp sensor draws its current in short bursts, which makes its output jumpy. The 100 µF capacitor across its power pins smooths that; the sketch also averages eight readings per step.",
@@ -3533,7 +3597,7 @@ void loop() {
       esp32s3: { SDA: "8", SCL: "9", SX: "5", SY: "6" },
       esp32c3: { SDA: "6", SCL: "7", SX: "4", SY: "5" },
     },
-    pins: ["3V3", "GND", "%SDA%", "%SCL%", "%SX%", "%SY%"], libs: ["Wire (built in)", "ESP32Servo"], baud: 115200,
+    pins: ["3V3", "GND", "%SDA%", "%SCL%", "%SX%", "%SY%"], libs: ["Wire (built in)"], baud: 115200,
     parts: [
       [1, "ESP32 dev board", BOM.esp32DevKit],
       [1, "MPU-6050 accelerometer and gyro board (GY-521)"],
@@ -3557,7 +3621,6 @@ void loop() {
 // tilted, and two servos tilt the plate the other way so it stays level.
 // Talks to the MPU-6050 directly over I2C, so no extra library is needed.
 #include <Wire.h>
-#include <ESP32Servo.h>
 
 const int SDA_PIN = %SDA%;
 const int SCL_PIN = %SCL%;
@@ -3572,11 +3635,23 @@ const bool INVERT_X = false;   // flip if a servo makes the tilt worse instead o
 const bool INVERT_Y = false;
 const int CENTER = 90, TRAVEL = 45;  // servo centre and how far either way it may go
 
-Servo servoX, servoY;
 float gyroBiasX = 0, gyroBiasY = 0;
 float pitch = 0, roll = 0;          // filtered tilt, degrees
 float pitchZero = 0, rollZero = 0;  // the tilt at start-up counts as level
 unsigned long lastUs = 0;
+
+// Drives hobby servos with the core's own PWM, so no servo library is needed.
+// One 14-bit PWM cycle at 50 Hz lasts 20,000 microseconds.
+const int SERVO_MIN_US = 500, SERVO_MAX_US = 2400;  // pulse range for SG90-class servos
+
+void servoAttach(int pin) {
+  ledcAttach(pin, 50, 14);
+}
+
+void servoWrite(int pin, int angle) {
+  const uint32_t us = map(constrain(angle, 0, 180), 0, 180, SERVO_MIN_US, SERVO_MAX_US);
+  ledcWrite(pin, us * 16384 / 20000);
+}
 
 void writeReg(uint8_t reg, uint8_t value) {
   Wire.beginTransmission(MPU);
@@ -3619,12 +3694,10 @@ void setup() {
   writeReg(0x1B, 0x00);  // GYRO_CONFIG: ±250 °/s
   writeReg(0x1C, 0x00);  // ACCEL_CONFIG: ±2 g
 
-  servoX.setPeriodHertz(50);
-  servoY.setPeriodHertz(50);
-  servoX.attach(SERVO_X_PIN, 500, 2400);
-  servoY.attach(SERVO_Y_PIN, 500, 2400);
-  servoX.write(CENTER);
-  servoY.write(CENTER);
+  servoAttach(SERVO_X_PIN);
+  servoAttach(SERVO_Y_PIN);
+  servoWrite(SERVO_X_PIN, CENTER);
+  servoWrite(SERVO_Y_PIN, CENTER);
 
   // Calibrate: hold still for two seconds while the gyro's drift and the
   // starting tilt are measured.
@@ -3681,8 +3754,8 @@ void loop() {
   const float tiltX = roll - rollZero, tiltY = pitch - pitchZero;
   const int sx = constrain((int)roundf(CENTER + (INVERT_X ? 1 : -1) * GAIN_X * tiltX), CENTER - TRAVEL, CENTER + TRAVEL);
   const int sy = constrain((int)roundf(CENTER + (INVERT_Y ? 1 : -1) * GAIN_Y * tiltY), CENTER - TRAVEL, CENTER + TRAVEL);
-  servoX.write(sx);
-  servoY.write(sy);
+  servoWrite(SERVO_X_PIN, sx);
+  servoWrite(SERVO_Y_PIN, sy);
 
   if (millis() - lastPrint >= 100) {
     lastPrint = millis();
@@ -3690,7 +3763,7 @@ void loop() {
   }
   delay(5);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Fix the MPU-6050 to the base, not the plate. The sketch measures how far the base tilts and turns the servos the other way.",
       "Keep the base still and level for the first two seconds after power-up: the sketch measures the gyro's drift and takes the starting position as level.",
@@ -3727,7 +3800,7 @@ void loop() {
       esp32s3: { JX: "1", JY: "2", JB: "4", PAN: "5", TILT: "6", SDA: "8", SCL: "9" },
       esp32c3: { JX: "0", JY: "1", JB: "10", PAN: "4", TILT: "5", SDA: "6", SCL: "7" },
     },
-    pins: ["3V3", "5V", "GND", "%JX%", "%JY%", "%JB%", "%PAN%", "%TILT%"], libs: ["Wire (built in)", "ESP32Servo"], baud: 115200,
+    pins: ["3V3", "5V", "GND", "%JX%", "%JY%", "%JB%", "%PAN%", "%TILT%"], libs: ["Wire (built in)"], baud: 115200,
     parts: [
       [1, "ESP32 dev board", BOM.esp32DevKit],
       [1, "Analog thumb joystick with select button", BOM.thumbJoystick],
@@ -3754,7 +3827,6 @@ void loop() {
 // to switch to tilt mode, where an MPU-6050 in your hand steers instead (if one
 // is wired; without it the button does nothing).
 #include <Wire.h>
-#include <ESP32Servo.h>
 
 const int JOY_X = %JX%;     // ADC1 pins
 const int JOY_Y = %JY%;
@@ -3770,11 +3842,23 @@ const int MIN_ANGLE = 10, MAX_ANGLE = 170;
 const float TILT_GAIN = 1.5f;    // tilt mode: servo degrees per degree of hand tilt
 const uint8_t MPU = 0x68;
 
-Servo pan, tilt;
 float panAngle = 90, tiltAngle = 90;
 int centerX = 2048, centerY = 2048;
 bool hasMpu = false, tiltMode = false;
 unsigned long lastMs = 0, lastPrint = 0;
+
+// Drives hobby servos with the core's own PWM, so no servo library is needed.
+// One 14-bit PWM cycle at 50 Hz lasts 20,000 microseconds.
+const int SERVO_MIN_US = 500, SERVO_MAX_US = 2400;  // pulse range for SG90-class servos
+
+void servoAttach(int pin) {
+  ledcAttach(pin, 50, 14);
+}
+
+void servoWrite(int pin, int angle) {
+  const uint32_t us = map(constrain(angle, 0, 180), 0, 180, SERVO_MIN_US, SERVO_MAX_US);
+  ledcWrite(pin, us * 16384 / 20000);
+}
 
 int averageRead(int pin) {
   long sum = 0;
@@ -3811,12 +3895,10 @@ void setup() {
   analogSetPinAttenuation(JOY_X, ADC_11db);
   analogSetPinAttenuation(JOY_Y, ADC_11db);
 
-  pan.setPeriodHertz(50);
-  tilt.setPeriodHertz(50);
-  pan.attach(PAN_PIN, 500, 2400);
-  tilt.attach(TILT_PIN, 500, 2400);
-  pan.write(90);
-  tilt.write(90);
+  servoAttach(PAN_PIN);
+  servoAttach(TILT_PIN);
+  servoWrite(PAN_PIN, 90);
+  servoWrite(TILT_PIN, 90);
 
   // The stick rests at its centre now: remember where that is.
   delay(300);
@@ -3860,8 +3942,8 @@ void loop() {
   }
   panAngle = constrain(panAngle, (float)MIN_ANGLE, (float)MAX_ANGLE);
   tiltAngle = constrain(tiltAngle, (float)MIN_ANGLE, (float)MAX_ANGLE);
-  pan.write((int)roundf(panAngle));
-  tilt.write((int)roundf(tiltAngle));
+  servoWrite(PAN_PIN, (int)roundf(panAngle));
+  servoWrite(TILT_PIN, (int)roundf(tiltAngle));
 
   if (now - lastPrint >= 150) {
     lastPrint = now;
@@ -3869,7 +3951,7 @@ void loop() {
   }
   delay(15);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Leave the stick alone while the board starts: it reads the resting position as the centre, so the turret does not creep.",
       "In stick mode the turret moves faster the further you push and stays where it is when you let go. Change MAX_SPEED to taste, and DEADZONE if it drifts with the stick at rest.",
@@ -4056,7 +4138,7 @@ void loop() {
   }
   delay(20);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The shift register turns three ESP32 pins into eight outputs: the sketch clocks one byte into SER with SRCLK, then pulses RCLK so all eight segments change at once.",
       "Not sure whether your digit is common cathode or common anode? Wire the common pin to GND and run it. If everything except the right segments lights, move the common pin to 3V3 and set COMMON_ANODE to true.",
@@ -4190,7 +4272,7 @@ void loop() {
   }
   delay(500);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Never run a motor straight from a GPIO pin. The transistor switches the motor's current from the 5 V supply; the pin only drives the transistor's base through 470 Ω. With 1 kΩ the transistor may not switch fully on and runs warm.",
       "The diode matters: a motor is a coil, and when the transistor switches it off the coil kicks back a voltage spike. The diode, stripe towards 5 V, gives that spike somewhere harmless to go.",
@@ -4382,7 +4464,7 @@ void loop() {
   }
 }
 `,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The RC522 runs on 3.3 V only. Its pins are not 5 V tolerant, so power it from 3V3 and never from 5V.",
       "The pin labelled SDA on the RC522 is the SPI chip select here, not I2C. IRQ stays unconnected.",
@@ -4507,7 +4589,7 @@ void loop() {
   irrecv.resume();
 }
 `,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Bare VS1838B and TSOP-style receivers have different pin orders. Look up yours, or use a 3-pin module with the pins labelled.",
       "Most receivers run fine at 3.3 V. A receiver powered from 5 V would send 5 V into the ESP32, so keep it on 3V3.",
@@ -4623,7 +4705,7 @@ void loop() {
   moving = now;
 }
 `,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "Power the ULN2003 board from a 5 V supply, never from the ESP32's 3V3 pin. Join the supply's ground to the ESP32's ground, or the board will not see the step signals.",
       "In half steps the output shaft turns once in nominally 4096 steps. The gearbox is really about 63.68:1, so expect a full turn to be closer to 4076, and allow for a little backlash when changing direction.",
@@ -4660,7 +4742,7 @@ void loop() {
       esp32s3: { RA: "4", RB: "5", RC: "6", RD: "7", CA: "15", CB: "16", CC: "17", CD: "10", SERVO: "11", BUZZ: "12" },
     },
     pins: ["5V", "GND", "%RA%", "%RB%", "%RC%", "%RD%", "%CA%", "%CB%", "%CC%", "%CD%", "%SERVO%", "%BUZZ%"],
-    libs: ["Keypad", "ESP32Servo", "Preferences (built in)"], baud: 115200,
+    libs: ["Keypad", "Preferences (built in)"], baud: 115200,
     parts: [
       [1, "ESP32 dev board", BOM.esp32DevKit],
       [1, "4x4 membrane keypad"],
@@ -4687,7 +4769,6 @@ void loop() {
 // * starts a code change: old code #, new code #. C clears, A locks again.
 // Wrong codes lock the keypad out, for longer each time.
 #include <Keypad.h>
-#include <ESP32Servo.h>
 #include <Preferences.h>
 
 const byte ROWS = 4, COLS = 4;
@@ -4704,13 +4785,25 @@ const int LOCKED_ANGLE = 0, OPEN_ANGLE = 90;
 const unsigned long RELOCK_MS = 5000;
 
 Keypad keypad = Keypad(makeKeymap(KEYS), rowPins, colPins, ROWS, COLS);
-Servo latch;
 Preferences prefs;
 String code, entry;
 enum Mode { ENTER, CHANGE_OLD, CHANGE_NEW } mode = ENTER;
 int wrong = 0;
 unsigned long lockedUntil = 0, openedAt = 0;
 bool isOpen = false;
+
+// Drives hobby servos with the core's own PWM, so no servo library is needed.
+// One 14-bit PWM cycle at 50 Hz lasts 20,000 microseconds.
+const int SERVO_MIN_US = 544, SERVO_MAX_US = 2400;  // pulse range for SG90-class servos
+
+void servoAttach(int pin) {
+  ledcAttach(pin, 50, 14);
+}
+
+void servoWrite(int pin, int angle) {
+  const uint32_t us = map(constrain(angle, 0, 180), 0, 180, SERVO_MIN_US, SERVO_MAX_US);
+  ledcWrite(pin, us * 16384 / 20000);
+}
 
 void beep(int hz, int ms) {
   tone(BUZZER, hz, ms);
@@ -4719,7 +4812,7 @@ void beep(int hz, int ms) {
 
 void setOpen(bool on) {
   isOpen = on;
-  latch.write(on ? OPEN_ANGLE : LOCKED_ANGLE);
+  servoWrite(SERVO_PIN, on ? OPEN_ANGLE : LOCKED_ANGLE);
   openedAt = millis();
   Serial.println(on ? "unlocked" : "locked");
 }
@@ -4774,7 +4867,7 @@ void setup() {
   Serial.begin(115200);
   prefs.begin("lock", false);
   code = prefs.getString("code", "1234");
-  latch.attach(SERVO_PIN);
+  servoAttach(SERVO_PIN);
   setOpen(false);
   Serial.printf("Keypad lock ready, code length %u. Type the code and #\n", code.length());
   if (code == "1234") Serial.println("Still on the default code 1234: press * to change it");
@@ -4808,7 +4901,7 @@ void loop() {
   }
 }
 `,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The keypad needs eight GPIOs, plus the servo and the buzzer. The ESP32-C3 DevKitM has only eight pins free of boot, USB and console duties, so this project is for the classic ESP32 and the S3.",
       "Most 4x4 membrane keypads put the four row wires first and the four column wires last, counting from the left with the keys facing you. If keys come out mixed up, swap the row and column groups in the sketch.",
@@ -5255,7 +5348,7 @@ void loop() {
       "Temperatures at or below FREEZE_F (35 °F, or the same in °C when the sensor reports Celsius), water on a flood sensor and lost power flash the screen. Probes meant to be cold are left out of the freeze warning: any sensor or device named with a word from COLD_ON_PURPOSE (Freezer and Fridge to start with). Readings older than STALE_MINUTES are marked stale, which usually means the probe has gone quiet.",
       "Door, power, flood and motion sensors show OPEN or CLOSED, ON or OFF, WET or DRY and MOTION or CLEAR, as on the ProbeHarbor dashboard.",
     ],
-    open: ["Not tested on hardware or against a real ProbeHarbor share link yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware or against a real ProbeHarbor share link yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     settings: [
       ...WIFI,
       {
@@ -5791,7 +5884,7 @@ void loop() {
       "The ESP32-C3 has eight pins free of boot, USB and serial duties, and this project needs nine, so on the C3 the board's BOOT button stands in for the encoder's push switch and the backlight blink is left out. Do not hold BOOT while the board resets.",
       "GPIO 14 on the classic ESP32 wiggles briefly at power-up. On the LCD's E pin that is harmless: the screen is cleared when the sketch starts.",
     ],
-    open: ["Not tested on hardware or against a real ProbeHarbor share link yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware or against a real ProbeHarbor share link yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     settings: [
       ...WIFI,
       {
@@ -6066,7 +6159,7 @@ void loop() {
       "Which leg is common? On most 5 mm RGB LEDs it is the longest. If green shows as everything-but-green, you have a common-anode LED: set COMMON_ANODE to true and move the common leg to 3V3.",
       "PIR sensors see warm moving bodies, so heaters, sunlight on a wall or a draught from a vent can trigger them. Point it away from windows and heat sources.",
     ],
-    open: ["Not tested on hardware or with ProbeHarbor yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware or with ProbeHarbor yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     settings: [
       ...WIFI,
       {
@@ -6304,7 +6397,7 @@ void loop() {
       "The packet is a packed struct with fixed-size fields, so the 8-bit Uno and the 32-bit ESP32 agree on its layout. Keep the two structs identical if you add fields.",
       "On the bench, light and button are charted as they arrive, and missed counts packets that never made it.",
     ],
-    open: ["Not tested on hardware yet. The ESP32 sketch compiles for every board listed with Arduino-ESP32 core 3.3.12, and the Uno sketch compiles for the Arduino Uno (PlatformIO Atmel AVR 5.3.0)."],
+    open: ["Not tested on hardware yet. The ESP32 sketch compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0, and the Uno sketch compiles for the Arduino Uno (PlatformIO Atmel AVR 5.3.0)."],
     settings: [
       ...WIFI,
     ],
@@ -6428,7 +6521,7 @@ void loop() {
     }
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The module runs on 5 V, but the ESP32's data lines are 3.3 V. That is just under the MAX7219's rated high level when it runs on 5 V. Most modules work anyway; if the display shows garbage or stays dark, put a 74AHCT125 level shifter on DIN, CLK and CS, or try powering the matrix from 3.3 V at low brightness.",
       "Each lit LED adds current. Four modules at full brightness can draw close to 1 A, more than a computer's USB port should give. The sketch starts at brightness 2; for a bright sign, use a separate 5 V supply with its GND joined to the ESP32's GND.",
@@ -6577,7 +6670,7 @@ void loop() {
     }
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "On first start, or after the coin cell ran flat, the clock is set from the time the sketch was compiled. Send set 2026-11-13 14:30:00 (your own date and time) on the bench to correct it; it then keeps time through power cuts on the coin cell.",
       "The popular ZS-042 module has a resistor and diode that trickle-charge the coin cell from VCC, meant for a rechargeable LIR2032. Never let it charge a normal CR2032. Powered from 3.3 V, as here, the diode drop leaves too little voltage to charge a 3 V cell, so a CR2032 is safe. If you run the module from 5 V with a CR2032, remove the charging diode or its resistor first, or fit an LIR2032.",
@@ -6725,7 +6818,7 @@ void loop() {
     Serial.printf("fps = %.1f, uptime_s = %lu\n", fps, (unsigned long)(now / 1000));
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The pins called SCL and SDA on these boards are SPI clock and data, not I2C. They go to the board's SPI clock and MOSI pins.",
       "Set TFT_W and TFT_H to your screen: 240 by 320 for 2.0 inch boards, 240 by 240 for 1.3 and 1.54 inch ones. Many 1.3 inch boards have no CS pin; tie nothing and pass -1 as CS in the constructor.",
@@ -6896,7 +6989,7 @@ void loop() {
   if (isnan(temp)) Serial.printf("light = %d, heap_free = %lu\n", light, (unsigned long)heap);
   else Serial.printf("light = %d, heap_free = %lu, chip_temp_c = %.1f\n", light, (unsigned long)heap, temp);
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "SD modules come in two kinds. The common blue module with a small three-pin regulator chip and a level-shifter chip wants 5 V on VCC: at 3.3 V its regulator leaves the card underpowered. A bare 3.3 V breakout has no regulator and must go to 3V3, never 5 V. Adafruit's breakout works on either.",
       "Format the card FAT32. Cards larger than 32 GB come as exFAT and usually need reformatting with a FAT32 tool first.",

@@ -30,6 +30,7 @@
   },
   "hugeApp": [
     "ble-scan",
-    "ble-control"
+    "ble-control",
+    "ph-ds18b20-portal"
   ]
 }
