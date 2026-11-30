@@ -20,8 +20,3 @@ export function clipText(text: string, max: number): string {
   const cut = text.lastIndexOf(" ", max - 1);
   return `${text.slice(0, cut > 0 ? cut : max - 1).replace(/[\s,;:]+$/, "")}…`;
 }
-
-/** The first of `candidates` that fits, else the last one clipped to fit. */
-export function fitDescription(...candidates: string[]): string {
-  return candidates.find((c) => c.length <= MAX_DESCRIPTION) ?? clipText(candidates[candidates.length - 1], MAX_DESCRIPTION);
-}

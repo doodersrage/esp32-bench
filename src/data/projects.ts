@@ -19,6 +19,8 @@ export interface Project {
   /** Slug used in the URL: /projects/<id> */
   id: string;
   name: string;
+  /** Page title for search results (at most 60 characters), when `name` leaves out the part people search for */
+  searchTitle?: string;
   level: "Starter" | "Intermediate" | "Advanced";
   /** Rough build time in minutes */
   mins: number;
@@ -764,6 +766,7 @@ void loop() {
   },
   {
     id: "neopixel", needs: [["neopixel"]], name: "NeoPixel effects", level: "Starter", mins: 15, tags: ["lights"],
+    searchTitle: "ESP32 NeoPixel (WS2812) LED strip effects",
     sum: "Drive a strip or stick of WS2812 LEDs through a color wipe, a rainbow and a theater chase.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: { esp32: { PIX: "16" }, esp32s3: { PIX: "5" }, esp32c3: { PIX: "4" } },
@@ -2870,6 +2873,7 @@ void loop() {
   },
   {
     id: "ntp-clock", needs: [["oled"]], name: "NTP internet clock", level: "Starter", mins: 20, tags: ["display", "wireless", "logging"],
+    searchTitle: "ESP32 Wi-Fi clock with NTP time and an OLED",
     sum: "A desk clock that sets itself from the internet and handles daylight saving on its own. Big digits and the date on a small OLED.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: { esp32: { SDA: "21", SCL: "22" }, esp32s3: { SDA: "8", SCL: "9" }, esp32c3: { SDA: "6", SCL: "7" } },
@@ -3365,6 +3369,7 @@ void loop() {
   },
   {
     id: "level-platform", needs: [["mpu6050"], ["servo"]], name: "Self-levelling platform", level: "Intermediate", mins: 45, tags: ["sensors", "motion"],
+    searchTitle: "ESP32 MPU-6050 self-levelling servo platform",
     sum: "Tilt the base and two servos tilt the plate the other way, so a marble stays put. An MPU-6050 measures the tilt and a complementary filter keeps it steady.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: {
@@ -4058,6 +4063,7 @@ void loop() {
   },
   {
     id: "rfid-reader", needs: [["rc522"], ["led"], ["buzzer"]], name: "RFID card reader", level: "Intermediate", mins: 30, tags: ["input"], added: "2026-11-13",
+    searchTitle: "ESP32 RFID card reader with an RC522 (MFRC522)",
     sum: "Tap a card or key fob to read its ID. A master card adds and removes cards from an allowed list that survives a power cut, with a green or red light and a beep.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: {
@@ -4244,6 +4250,7 @@ void loop() {
   },
   {
     id: "ir-remote", needs: [["irreceiver"], ["led"]], name: "IR remote decoder", level: "Starter", mins: 20, tags: ["input", "lights"], added: "2026-11-13",
+    searchTitle: "ESP32 IR receiver: decode any remote control",
     sum: "Point any TV or kit remote at an IR receiver and see each button's protocol and code on the bench. Teach it three buttons and they switch three LEDs.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: {
@@ -4369,6 +4376,7 @@ void loop() {
   },
   {
     id: "stepper-28byj", needs: [["stepper"]], name: "Stepper motor control", level: "Intermediate", mins: 25, tags: ["motion"], added: "2026-11-13",
+    searchTitle: "ESP32 28BYJ-48 stepper motor with a ULN2003 driver",
     sum: "Drive the 28BYJ-48 stepper from almost every starter kit through its ULN2003 board: smooth acceleration, exact positions, and commands typed on the bench.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: {
@@ -4488,6 +4496,7 @@ void loop() {
   },
   {
     id: "keypad-lock", needs: [["keypad"], ["servo"], ["buzzer"]], name: "Keypad code lock", level: "Intermediate", mins: 35, tags: ["input", "motion", "games"], added: "2026-11-13",
+    searchTitle: "ESP32 4x4 keypad code lock with a servo",
     sum: "A 4x4 keypad and a servo latch make a code lock. Change the code from the keypad; wrong guesses lock it out for longer each time.",
     boards: ["esp32", "esp32s3"],
     vars: {
@@ -5932,6 +5941,7 @@ void loop() {
   },
   {
     id: "nrf24-link", needs: [["nrf24"]], name: "Arduino Uno to ESP32 radio link", level: "Intermediate", mins: 45, tags: ["wireless", "sensors"],
+    searchTitle: "ESP32 nRF24L01 radio link to an Arduino Uno",
     sum: "Give an old Arduino Uno a radio: two nRF24L01+ modules carry a light sensor and a button from the Uno to an ESP32, which plots them on the bench and serves them on a web page.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: {
@@ -6165,6 +6175,7 @@ void loop() {
   },
   {
     id: "led-matrix", needs: [["max7219"]], name: "Scrolling LED matrix", level: "Starter", mins: 20, tags: ["display", "lights"], added: "2026-11-13",
+    searchTitle: "ESP32 MAX7219 LED matrix with scrolling text",
     sum: "Scroll your own text across a chain of MAX7219 8x8 LED matrix modules. Type a new message on the bench and it scrolls straight away.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: {
@@ -6434,6 +6445,7 @@ void loop() {
   },
   {
     id: "tft-display", needs: [["tft"]], name: "Colour TFT dashboard", level: "Intermediate", mins: 25, tags: ["display"], added: "2026-11-13",
+    searchTitle: "ESP32 ST7789 colour TFT display dashboard",
     sum: "Drive a 2 inch ST7789 colour screen: a sweeping colour gauge, a bouncing ball and a live frame-rate counter, with no sensors or Wi-Fi needed.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: {

@@ -159,7 +159,7 @@ const previewable = Boolean(labExpect && labExpect.needs === "none" && !(labExpe
 const previewBoards = Object.fromEntries(BOARDS.filter((b) => b.id === "esp32" || b.id === "esp32s3" || b.id === "esp32c3").map((b) => [b.id, b.name]));
 ---
 
-<Base title={t("pageTitle", { name })} description={description} current="library" image={`/og/projects/${p.id}.png`} jsonLd={howTo} article={{ published: p.added }}>
+<Base title={p.searchTitle ? tc(p.searchTitle) : t("pageTitle", { name })} description={description} current="library" image={`/og/projects/${p.id}.png`} jsonLd={howTo} article={{ published: p.added }}>
   <section class="view">
     <a class="back" href={link("/")}>{t("back")}</a>
 
