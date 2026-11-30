@@ -1594,6 +1594,153 @@ void loop() {
     ],
   },
   {
+    id: "thermocouple", needs: [["max6675", "max31855"]], name: "MAX6675 or MAX31855 thermocouple", level: "Starter", mins: 15, tags: ["sensors"], added: "2026-11-30",
+    sum: "Read a K-type thermocouple through a MAX6675 or MAX31855 module and print the temperature every second, with clear fault messages. No library or Wi-Fi needed.",
+    boards: ["esp32", "esp32s3", "esp32c3"],
+    vars: {
+      esp32: { CS: "5", SCK: "18", SO: "19" },
+      esp32s3: { CS: "10", SCK: "12", SO: "13" },
+      esp32c3: { CS: "7", SCK: "4", SO: "5" },
+    },
+    pins: ["3V3", "GND", "%CS%", "%SCK%", "%SO%"], libs: ["Preferences (built in)"], baud: 115200,
+    parts: [
+      [1, "ESP32 dev board", BOM.esp32DevKit],
+      [1, "MAX6675 module with K-type thermocouple"],
+      [1, "or a MAX31855 module with K-type thermocouple"],
+      [5, "Jumper wires"],
+    ],
+    wiring: [
+      ["Module VCC or VIN", "3V3", "3.3 V, not 5 V: a module on 5 V can send 5 V into the ESP32"],
+      ["Module GND", "GND", ""],
+      ["Module CS", "GPIO %CS%", ""],
+      ["Module SCK or CLK", "GPIO %SCK%", ""],
+      ["Module SO or DO", "GPIO %SO%", ""],
+    ],
+    code: R`// Thermocouple reader for a MAX6675 or MAX31855 module, with no library.
+// Type max6675 or max31855 to say which module is fitted. The choice is kept
+// in flash, so it survives a power cut.
+#include <Preferences.h>
+
+const int PIN_CS = %CS%, PIN_SCK = %SCK%, PIN_SO = %SO%;
+const unsigned long READ_MS = 1000;  // the MAX6675 needs about 0.22 s per reading
+
+Preferences prefs;
+bool isMax31855 = false;
+unsigned long lastRead = 0;
+String line;
+
+const char* chipName() { return isMax31855 ? "MAX31855" : "MAX6675"; }
+
+// Both chips put out the next bit when the clock falls. Read it, then pulse the clock.
+uint32_t readBits(int bits) {
+  uint32_t value = 0;
+  digitalWrite(PIN_CS, LOW);
+  delayMicroseconds(2);
+  for (int i = 0; i < bits; i++) {
+    value = (value << 1) | (uint32_t)digitalRead(PIN_SO);
+    digitalWrite(PIN_SCK, HIGH);
+    delayMicroseconds(2);
+    digitalWrite(PIN_SCK, LOW);
+    delayMicroseconds(2);
+  }
+  digitalWrite(PIN_CS, HIGH);  // starts the next measurement
+  return value;
+}
+
+// Each decoder returns nullptr and fills in the temperature, or returns what is wrong.
+const char* decode6675(uint32_t raw, float& tempC) {
+  if (raw & 0x8002) return "no answer";         // bits 15 and 1 are always 0
+  if (raw & 0x0004) return "thermocouple open";
+  tempC = ((raw >> 3) & 0x0FFF) * 0.25f;
+  return nullptr;
+}
+
+const char* decode31855(uint32_t raw, float& tempC, float& chipC) {
+  if (raw == 0 || (raw & 0x00020008)) return "no answer";  // bits 17 and 3 are always 0
+  if (raw & 0x00010000) {
+    if (raw & 1) return "thermocouple open";
+    if (raw & 2) return "thermocouple shorted to GND";
+    if (raw & 4) return "thermocouple shorted to VCC";
+    return "unknown fault";
+  }
+  tempC = ((int32_t)raw >> 18) * 0.25f;               // signed, top 14 bits
+  chipC = ((int32_t)(raw << 16) >> 20) * 0.0625f;     // signed, bits 15 to 4
+  return nullptr;
+}
+
+void command(String text) {
+  text.trim();
+  text.toLowerCase();
+  if (text == "max6675" || text == "max31855") {
+    isMax31855 = text == "max31855";
+    prefs.putBool("is31855", isMax31855);
+    Serial.printf("Module set to %s\n", chipName());
+  } else if (text.length()) {
+    Serial.println("Commands: max6675, max31855");
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_CS, OUTPUT);
+  digitalWrite(PIN_CS, HIGH);
+  pinMode(PIN_SCK, OUTPUT);
+  digitalWrite(PIN_SCK, LOW);
+  pinMode(PIN_SO, INPUT_PULLUP);  // reads all ones when no module is connected
+  prefs.begin("thermocouple");
+  isMax31855 = prefs.getBool("is31855", false);
+  delay(500);
+  Serial.printf("Thermocouple reader, module set to %s\n", chipName());
+  Serial.println("Commands: max6675, max31855");
+}
+
+void loop() {
+  while (Serial.available()) {
+    const char c = Serial.read();
+    if (c == '\n' || c == '\r') {
+      command(line);
+      line = "";
+    } else if (line.length() < 20) {
+      line += c;
+    }
+  }
+
+  if (millis() - lastRead < READ_MS) return;
+  lastRead = millis();
+
+  float tempC = 0, chipC = 0;
+  const char* fault = isMax31855 ? decode31855(readBits(32), tempC, chipC) : decode6675(readBits(16), tempC);
+  if (fault) {
+    Serial.printf("%s: %s\n", chipName(), fault);
+    return;
+  }
+  // name = value pairs, so the Arduino serial plotter draws each one.
+  Serial.printf("temp_c = %.2f  temp_f = %.2f", tempC, tempC * 9.0f / 5.0f + 32.0f);
+  if (isMax31855) Serial.printf("  chip_c = %.2f", chipC);
+  Serial.println();
+}`,
+    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 core 3.3.12."],
+    notes: [
+      "The sketch starts out set to the MAX6675. For a MAX31855, type max31855 on the bench and press Enter. The choice is saved, so the prebuilt firmware works with either module. If a MAX31855 reads about half the real temperature, or keeps switching between that and thermocouple open, the sketch is still set to MAX6675.",
+      "The MAX6675 reads 0 to 1024 °C. The MAX31855 also reads below zero and up to 1350 °C, and can tell an open thermocouple from a shorted one. Both read in steps of 0.25 °C, and the probe and its cable often have a much lower limit than the chip.",
+      "The MAX31855 comes in a version for each thermocouple type. Use the K version (MAX31855K) with a K-type probe.",
+      "If the reading falls as the tip gets hotter, swap the two thermocouple wires. Wire colours differ between countries, so go by the + and - marks.",
+      "If a MAX31855 reports a short with a metal-sheathed probe, its tip may be joined to the sheath. Use an insulated (ungrounded) probe, or keep the sheath away from anything grounded.",
+      "Never use this as the only safety control for an oven, kiln or heater. Fit a separate over-temperature cutoff.",
+      "To send readings to ProbeHarbor, use its MAX6675 or MAX31855 project instead. On the classic ESP32 the wiring is the same.",
+    ],
+    sample: [
+      "Thermocouple reader, module set to MAX6675",
+      "Commands: max6675, max31855",
+      "temp_c = 23.50  temp_f = 74.30",
+      "temp_c = 23.75  temp_f = 74.75",
+      "temp_c = 61.25  temp_f = 142.25",
+      "MAX6675: thermocouple open",
+      "Module set to MAX31855",
+      "temp_c = 98.75  temp_f = 209.75  chip_c = 24.06",
+    ],
+  },
+  {
     id: "outdoor-weather", needs: [["i2c"], ["oled"]], name: "Outdoor weather station with indoor display", level: "Intermediate", mins: 60, tags: ["sensors", "wireless", "display"], added: "2026-11-20",
     sum: "A BME280 outside in a 3D-printed radiation shield wakes every five minutes, sends temperature, humidity and pressure over ESP-NOW and sleeps again. A second ESP32 indoors shows the latest reading on an OLED.",
     boards: ["esp32", "esp32s3", "esp32c3"],
