@@ -37,6 +37,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    env:
+      # Arduino core 3.3.12. "stable" is now core 4.x, which does not build every
+      # sketch yet, and one failure stops the whole library from publishing. The
+      # weekly check still uses "stable", so it reports what 4.x breaks.
+      PIOARDUINO_PLATFORM: https://github.com/pioarduino/platform-espressif32/releases/download/55.03.312-1/platform-espressif32.zip
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
@@ -55,8 +60,9 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.platformio
-          key: pioarduino-${{ hashFiles('scripts/lib/sketch-build.mjs') }}
-          restore-keys: pioarduino-
+          # This file holds the pinned version, so a new pin starts a new cache. There
+          # are no restore-keys: an older cache could hold a different core.
+          key: pioarduino-${{ hashFiles('.github/workflows/firmware-library.yml', 'scripts/lib/sketch-build.mjs') }}
 
       - name: Install
         run: |
