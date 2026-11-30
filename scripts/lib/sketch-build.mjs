@@ -65,6 +65,11 @@ export function loadSketches(dump, only = "") {
   return sketches;
 }
 
+// The core's USB library needs FS.h, but PlatformIO does not give it FS's include
+// path, and including FS.h in the sketch does not help. compile/container/templates.py
+// has the same flag.
+const FS_INCLUDE = "-I$PROJECT_PACKAGES_DIR/framework-arduinoespressif32/libraries/FS/src";
+
 /** Write a PlatformIO project for one sketch on one board. Throws on an unknown library or board. */
 export function prepareProject(s, dir) {
   mkdirSync(join(dir, "src"), { recursive: true });
@@ -89,6 +94,7 @@ export function prepareProject(s, dir) {
       `board = ${BOARDS[s.board]}`,
       "extra_scripts = post:elf_sha.py",
       ...(HUGE_APP.has(s.id) ? ["board_build.partitions = huge_app.csv"] : []),
+      ...(s.libs.includes("USB (built in)") ? [`build_flags = ${FS_INCLUDE}`] : []),
       ...(libs.length ? ["lib_deps =", ...libs.map((l) => `  ${l}`)] : []),
       "",
     ].join("\n"),
