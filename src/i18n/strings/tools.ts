@@ -98,7 +98,7 @@ export const TOOLS_UI = defineStrings({
     flTitle: "ESP32 web flasher: flash your own .bin from the browser",
     flDescription:
       "Flash your own ESP32 firmware .bin files from Chrome or Edge with no install: a merged image, or bootloader, partitions and app at the right offsets.",
-    flH1: "Flash your own firmware",
+    flH1: "Flash a .bin file to an ESP32",
     flLede:
       "Write .bin files to an ESP32 straight from the browser, the way <code>esptool.py write_flash</code> does. Your files go from this page to the board over USB and nowhere else.",
     flUnsupported:
@@ -121,6 +121,21 @@ export const TOOLS_UI = defineStrings({
     flDisconnect: "Disconnect",
     flStall:
       'If connecting stalls, hold BOOT, tap EN or RST, then let go of BOOT and try again. Close any serial monitor first, including the <a href="{bench}">bench</a>: only one program can use the port.',
+    flHowH: "How to flash a .bin file",
+    flHow1:
+      "Get the .bin. In the Arduino IDE, use Sketch > Export Compiled Binary and take the file ending in <code>.merged.bin</code> from the sketch's build folder. PlatformIO puts <code>bootloader.bin</code>, <code>partitions.bin</code> and <code>firmware.bin</code> in <code>.pio/build/</code>, in a folder named after your board's environment.",
+    flHow2:
+      "Add the files above and check each offset. Use a merged image on its own at 0x0. An app file on its own, such as PlatformIO's <code>firmware.bin</code>, only works if the board already has a matching bootloader and partition table.",
+    flHow3:
+      "Plug in the board, press Connect board and pick its port. Check that the chip shown is the one the firmware was built for.",
+    flHow4:
+      "Press Flash and keep the board plugged in until it finishes. It then restarts with the new firmware.",
+    flOffH: "Which offset does each .bin file use?",
+    flOffLede:
+      "These are the usual offsets for Arduino and PlatformIO builds. A custom partition table can move the app and OTA data, so check your build output.",
+    flCliH: "The same with esptool",
+    flCliLede:
+      "To flash a merged image from the command line, use your own port and file name. This is for esptool 5; on version 4 or older, use <code>esptool.py</code> and <code>write_flash</code>.",
     flWhatIs: "What {file} is",
     flOffsetFor: "Offset for {file}",
     flAutoTitle: "Set by the chip: 0x1000 on ESP32 and S2, 0x0 on S3, C3, C6 and H2",
@@ -321,7 +336,7 @@ export const TOOLS_UI = defineStrings({
     flTitle: "Grabador web para ESP32: graba tu .bin desde el navegador",
     flDescription:
       "Graba tus .bin de firmware ESP32 desde Chrome o Edge sin instalar nada: una imagen fusionada, o bootloader, particiones y app en los offsets correctos.",
-    flH1: "Graba tu propio firmware",
+    flH1: "Graba un archivo .bin en un ESP32",
     flLede:
       "Escribe archivos .bin en un ESP32 directamente desde el navegador, como hace <code>esptool.py write_flash</code>. Tus archivos van de esta página a la placa por USB y a ningún otro sitio.",
     flUnsupported:
@@ -344,6 +359,21 @@ export const TOOLS_UI = defineStrings({
     flDisconnect: "Desconectar",
     flStall:
       'Si la conexión se queda colgada, mantén pulsado BOOT, pulsa EN o RST, suelta BOOT y vuelve a intentarlo. Cierra antes cualquier monitor serie, incluido el <a href="{bench}">banco</a>: solo un programa puede usar el puerto.',
+    flHowH: "Cómo grabar un archivo .bin",
+    flHow1:
+      "Consigue el .bin. En el IDE de Arduino, usa Programa > Exportar binario compilado y toma el archivo que termina en <code>.merged.bin</code> de la carpeta build del sketch. PlatformIO deja <code>bootloader.bin</code>, <code>partitions.bin</code> y <code>firmware.bin</code> en <code>.pio/build/</code>, en una carpeta con el nombre del entorno de tu placa.",
+    flHow2:
+      "Añade los archivos arriba y comprueba cada offset. Usa una imagen fusionada sola, en 0x0. Un archivo de app solo, como el <code>firmware.bin</code> de PlatformIO, únicamente funciona si la placa ya tiene un bootloader y una tabla de particiones compatibles.",
+    flHow3:
+      "Conecta la placa por USB, pulsa el botón de conectar y elige su puerto. Comprueba que el chip que aparece es el mismo para el que se compiló el firmware.",
+    flHow4:
+      "Pulsa Grabar y no desconectes la placa hasta que termine. Después se reinicia con el firmware nuevo.",
+    flOffH: "¿Qué offset usa cada archivo .bin?",
+    flOffLede:
+      "Estos son los offsets habituales de Arduino y PlatformIO. Una tabla de particiones propia puede mover la app y los datos OTA, así que consulta la salida de tu compilación.",
+    flCliH: "Lo mismo con esptool",
+    flCliLede:
+      "Para grabar una imagen fusionada desde la línea de comandos, pon tu puerto y tu nombre de archivo. Esto es para esptool 5; en la versión 4 o anterior, usa <code>esptool.py</code> y <code>write_flash</code>.",
     flWhatIs: "Qué es {file}",
     flOffsetFor: "Offset de {file}",
     flAutoTitle: "Lo fija el chip: 0x1000 en ESP32 y S2, 0x0 en S3, C3, C6 y H2",
@@ -543,7 +573,7 @@ export const TOOLS_UI = defineStrings({
     flTitle: "ESP32-Web-Flasher: deine eigene .bin aus dem Browser flashen",
     flDescription:
       "Flashe eigene ESP32-.bin-Dateien aus Chrome oder Edge ohne Installation: ein Gesamt-Image oder Bootloader, Partitionen und App an den richtigen Offsets.",
-    flH1: "Eigene Firmware flashen",
+    flH1: "Eine .bin-Datei auf einen ESP32 flashen",
     flLede:
       "Schreib .bin-Dateien direkt aus dem Browser auf einen ESP32, so wie <code>esptool.py write_flash</code>. Deine Dateien gehen von dieser Seite über USB zum Board und nirgendwo sonst hin.",
     flUnsupported:
@@ -566,6 +596,21 @@ export const TOOLS_UI = defineStrings({
     flDisconnect: "Trennen",
     flStall:
       'Wenn das Verbinden hängt, halte BOOT gedrückt, tippe EN oder RST, lass BOOT los und versuch es noch einmal. Schließe vorher jeden seriellen Monitor, auch die <a href="{bench}">Werkbank</a>: Nur ein Programm kann den Port nutzen.',
+    flHowH: "So flashst du eine .bin-Datei",
+    flHow1:
+      "Besorge die .bin-Datei. Nutze in der Arduino IDE Sketch > Kompilierte Binärdatei exportieren und nimm die Datei mit der Endung <code>.merged.bin</code> aus dem build-Ordner des Sketches. PlatformIO legt <code>bootloader.bin</code>, <code>partitions.bin</code> und <code>firmware.bin</code> unter <code>.pio/build/</code> ab, in einem Ordner mit dem Namen der Umgebung deines Boards.",
+    flHow2:
+      "Füge die Dateien oben hinzu und prüfe jeden Offset. Ein zusammengeführtes Image kommt allein an 0x0. Eine einzelne App-Datei wie die <code>firmware.bin</code> von PlatformIO funktioniert nur, wenn das Board schon einen passenden Bootloader und eine passende Partitionstabelle hat.",
+    flHow3:
+      "Schließ das Board an, drück auf den Verbinden-Knopf und wähle seinen Port. Prüfe, ob der angezeigte Chip der ist, für den die Firmware gebaut wurde.",
+    flHow4:
+      "Drück auf Flashen und lass das Board angeschlossen, bis der Vorgang fertig ist. Danach startet es mit der neuen Firmware.",
+    flOffH: "Welchen Offset braucht welche .bin-Datei?",
+    flOffLede:
+      "Das sind die üblichen Offsets für Arduino- und PlatformIO-Builds. Eine eigene Partitionstabelle kann App und OTA-Daten verschieben, also prüfe deine Build-Ausgabe.",
+    flCliH: "Dasselbe mit esptool",
+    flCliLede:
+      "Um ein zusammengeführtes Image über die Kommandozeile zu flashen, setze deinen Port und Dateinamen ein. Das gilt für esptool 5; bei Version 4 oder älter nimm <code>esptool.py</code> und <code>write_flash</code>.",
     flWhatIs: "Was {file} ist",
     flOffsetFor: "Offset für {file}",
     flAutoTitle: "Vom Chip bestimmt: 0x1000 bei ESP32 und S2, 0x0 bei S3, C3, C6 und H2",
@@ -765,7 +810,7 @@ export const TOOLS_UI = defineStrings({
     flTitle: "Flasheur web ESP32 : flashez votre .bin depuis le navigateur",
     flDescription:
       "Flashez vos fichiers .bin ESP32 depuis Chrome ou Edge sans rien installer : une image fusionnée, ou bootloader, partitions et app aux bons offsets.",
-    flH1: "Flasher votre propre firmware",
+    flH1: "Flasher un fichier .bin sur un ESP32",
     flLede:
       "Écrivez des fichiers .bin sur un ESP32 directement depuis le navigateur, comme le fait <code>esptool.py write_flash</code>. Vos fichiers vont de cette page à la carte par USB, et nulle part ailleurs.",
     flUnsupported:
@@ -788,6 +833,21 @@ export const TOOLS_UI = defineStrings({
     flDisconnect: "Déconnecter",
     flStall:
       'Si la connexion bloque, maintenez BOOT, appuyez sur EN ou RST, relâchez BOOT et réessayez. Fermez d’abord tout moniteur série, y compris l’<a href="{bench}">établi</a> : un seul programme peut utiliser le port.',
+    flHowH: "Comment flasher un fichier .bin",
+    flHow1:
+      "Récupérez le .bin. Dans l’IDE Arduino, utilisez Croquis > Exporter le binaire compilé et prenez le fichier qui se termine par <code>.merged.bin</code> dans le dossier build du sketch. PlatformIO place <code>bootloader.bin</code>, <code>partitions.bin</code> et <code>firmware.bin</code> dans <code>.pio/build/</code>, dans un dossier qui porte le nom de l’environnement de votre carte.",
+    flHow2:
+      "Ajoutez les fichiers ci-dessus et vérifiez chaque offset. Une image fusionnée se flashe seule, à 0x0. Un fichier d’app seul, comme le <code>firmware.bin</code> de PlatformIO, ne fonctionne que si la carte a déjà un bootloader et une table de partitions compatibles.",
+    flHow3:
+      "Branchez la carte, cliquez sur le bouton de connexion et choisissez son port. Vérifiez que la puce affichée est bien celle pour laquelle le firmware a été compilé.",
+    flHow4:
+      "Lancez le flashage et laissez la carte branchée jusqu’à la fin. Elle redémarre ensuite avec le nouveau firmware.",
+    flOffH: "Quel offset pour chaque fichier .bin ?",
+    flOffLede:
+      "Ce sont les offsets habituels des compilations Arduino et PlatformIO. Une table de partitions personnalisée peut déplacer l’app et les données OTA, alors vérifiez la sortie de votre compilation.",
+    flCliH: "La même chose avec esptool",
+    flCliLede:
+      "Pour flasher une image fusionnée en ligne de commande, indiquez votre port et votre nom de fichier. Ceci est pour esptool 5 ; avec la version 4 ou plus ancienne, utilisez <code>esptool.py</code> et <code>write_flash</code>.",
     flWhatIs: "Contenu de {file}",
     flOffsetFor: "Offset de {file}",
     flAutoTitle: "Fixé par la puce : 0x1000 sur ESP32 et S2, 0x0 sur S3, C3, C6 et H2",
@@ -987,7 +1047,7 @@ export const TOOLS_UI = defineStrings({
     flTitle: "Gravador web para ESP32: grave seu .bin pelo navegador",
     flDescription:
       "Grave seus arquivos .bin de firmware ESP32 pelo Chrome ou Edge sem instalar nada: uma imagem mesclada, ou bootloader, partições e app nos offsets certos.",
-    flH1: "Grave seu próprio firmware",
+    flH1: "Grave um arquivo .bin no ESP32",
     flLede:
       "Grave arquivos .bin em um ESP32 direto do navegador, como faz o <code>esptool.py write_flash</code>. Seus arquivos vão desta página para a placa pelo USB e para nenhum outro lugar.",
     flUnsupported:
@@ -1010,6 +1070,21 @@ export const TOOLS_UI = defineStrings({
     flDisconnect: "Desconectar",
     flStall:
       'Se a conexão travar, segure BOOT, aperte EN ou RST, solte BOOT e tente de novo. Feche antes qualquer monitor serial, inclusive a <a href="{bench}">bancada</a>: só um programa pode usar a porta.',
+    flHowH: "Como gravar um arquivo .bin",
+    flHow1:
+      "Obtenha o .bin. Na IDE do Arduino, use Rascunho > Exportar binário compilado e pegue o arquivo que termina em <code>.merged.bin</code> na pasta build do sketch. O PlatformIO deixa <code>bootloader.bin</code>, <code>partitions.bin</code> e <code>firmware.bin</code> em <code>.pio/build/</code>, numa pasta com o nome do ambiente da sua placa.",
+    flHow2:
+      "Adicione os arquivos acima e confira cada offset. Uma imagem mesclada vai sozinha, em 0x0. Um arquivo só do app, como o <code>firmware.bin</code> do PlatformIO, só funciona se a placa já tiver um bootloader e uma tabela de partições compatíveis.",
+    flHow3:
+      "Conecte a placa por USB, clique no botão de conectar e escolha a porta dela. Confira se o chip mostrado é o mesmo para o qual o firmware foi compilado.",
+    flHow4:
+      "Inicie a gravação e mantenha a placa conectada até terminar. Depois ela reinicia com o novo firmware.",
+    flOffH: "Qual offset cada arquivo .bin usa?",
+    flOffLede:
+      "Estes são os offsets comuns do Arduino e do PlatformIO. Uma tabela de partições personalizada pode mudar o lugar do app e dos dados OTA, então confira a saída da sua compilação.",
+    flCliH: "O mesmo com o esptool",
+    flCliLede:
+      "Para gravar uma imagem mesclada pela linha de comando, use a sua porta e o nome do seu arquivo. Isto é para o esptool 5; na versão 4 ou anterior, use <code>esptool.py</code> e <code>write_flash</code>.",
     flWhatIs: "O que é {file}",
     flOffsetFor: "Offset de {file}",
     flAutoTitle: "Definido pelo chip: 0x1000 no ESP32 e S2, 0x0 no S3, C3, C6 e H2",

@@ -77,6 +77,44 @@ export const getStaticPaths = localePaths;
       <pre class="term fllog" id="fl-log" aria-live="polite"></pre>
       <p class="cap left" set:html={t("flStall", { bench: link("/bench/") })} />
     </div>
+
+    <div class="stack tight">
+      <h2>{t("flHowH")}</h2>
+      <ol class="steps">
+        <li set:html={t("flHow1")} />
+        <li set:html={t("flHow2")} />
+        <li>{t("flHow3")}</li>
+        <li>{t("flHow4")}</li>
+      </ol>
+    </div>
+
+    <div class="stack tight">
+      <h2 class="h3">{t("flOffH")}</h2>
+      <p>{t("flOffLede")}</p>
+      <div class="tablebox">
+        <table>
+          <thead>
+            <tr>
+              <th>{t("flThWhat")}</th>
+              <th>{t("thOffset")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>{t("roleMerged")}</td><td class="m">0x0</td></tr>
+            <tr><td>{t("roleBootloader")}</td><td>{t("flAutoTitle")}</td></tr>
+            <tr><td>{t("rolePartitions")}</td><td class="m">0x8000</td></tr>
+            <tr><td>{t("roleBootApp0")}</td><td class="m">0xe000</td></tr>
+            <tr><td>{t("roleApp")}</td><td class="m">0x10000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="stack tight">
+      <h2 class="h3">{t("flCliH")}</h2>
+      <p set:html={t("flCliLede")} />
+      <pre class="code">esptool --port COM5 write-flash 0x0 firmware.merged.bin</pre>
+    </div>
   </section>
 </Base>
 
