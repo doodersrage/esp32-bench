@@ -73,7 +73,19 @@ const AMAZON_SEARCH: Partial<Record<IconId, string | ((text: string) => string |
   epaper: "2.9 inch e-paper module SPI 296x128",
   esp32cam: "AI-Thinker ESP32-CAM OV2640",
   uno: "Arduino Uno R3",
-  motor: "130 DC motor with propeller",
+  motor: (t) => (/water pump/i.test(t) ? "5V mini water pump with tubing" : "130 DC motor with propeller"),
+  speaker: "4 ohm 3W small speaker",
+  breakout: (t) =>
+    ([
+      [/INA219/, "INA219 current sensor module"],
+      [/HX711/, "HX711 load cell amplifier module"],
+      [/load cell/i, "5kg bar load cell"],
+      [/LD2410/, "HLK-LD2410C presence radar"],
+      [/INMP441/, "INMP441 I2S microphone module"],
+      [/MAX98357/, "MAX98357A I2S amplifier module"],
+      [/SCD4/, "SCD40 CO2 sensor module"],
+      [/VL53L0X/, "VL53L0X distance sensor module"],
+    ] as [RegExp, string][]).find(([re]) => re.test(t))?.[1] ?? null,
   transistor: "2N2222 NPN transistor",
   capacitor: (t) => {
     const m = /(\d+(?:\.\d+)?)\s*µF/.exec(t);

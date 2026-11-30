@@ -14,6 +14,21 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    id: "v0-33",
+    date: "2026-11-30",
+    title: "Version 0.33: twelve new projects",
+    summary: "Sound, weight, power, presence radar, CO2 and laser distance projects, plus Bluetooth and USB devices, a plant waterer and phone alerts.",
+    items: [
+      "Bluetooth LE control panel: switch the board's LED and watch its BOOT button from the project page, with no app or extra parts.",
+      "New sensor projects: INA219 power meter, HX711 scale, LD2410 presence radar, INMP441 sound meter, SCD40 CO2 monitor and VL53L0X laser distance sensor.",
+      "MAX98357A I2S speaker: play tones and a short tune.",
+      "USB macro pad for the ESP32-S3, and an approval key that signs a challenge only after you press BOOT.",
+      "Automatic plant waterer with short pump runs, long waits and a lockout, and phone alerts through ntfy when a door opens.",
+      "Seven new modules on the wiring pad. The new projects compile for every board they list but have not been tested on hardware yet.",
+    ],
+    link: "/projects/ble-control/",
+  },
+  {
     id: "v0-32",
     date: "2026-11-20",
     title: "Version 0.32: full lab checks with real parts",

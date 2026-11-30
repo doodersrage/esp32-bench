@@ -46,6 +46,8 @@ export const FIRMWARE = defineStrings({
     hint_ingest_url: "Dashboard, Devices, add a push device, then copy its ingest address.",
     set_sensor_key: "Sensor name",
     hint_sensor_key: 'A name containing "motion" shows up as a motion sensor.',
+    set_ntfy_topic: "ntfy topic",
+    hint_ntfy_topic: "1 to 64 letters, numbers, - or _. Make it long and hard to guess.",
 
     // settings-form.ts
     noWebSerial: "This browser has no Web Serial. Use Chrome or Edge on a desktop.",
@@ -253,6 +255,8 @@ export const FIRMWARE = defineStrings({
     hint_ingest_url: "En Dashboard, Devices, añade un dispositivo push y copia su dirección de ingesta.",
     set_sensor_key: "Nombre del sensor",
     hint_sensor_key: 'Un nombre que contenga "motion" aparece como sensor de movimiento.',
+    set_ntfy_topic: "Tema de ntfy",
+    hint_ntfy_topic: "De 1 a 64 letras, números, - o _. Que sea largo y difícil de adivinar.",
 
     noWebSerial: "Este navegador no tiene Web Serial. Usa Chrome o Edge en un ordenador.",
     sendNeedsSecure: "Enviar ajustes necesita una página segura. Abre este sitio por https o desde http://localhost.",
@@ -449,6 +453,8 @@ export const FIRMWARE = defineStrings({
     hint_ingest_url: "Unter Dashboard, Devices ein Push-Gerät hinzufügen und dann seine Ingest-Adresse kopieren.",
     set_sensor_key: "Sensorname",
     hint_sensor_key: "Ein Name mit „motion“ erscheint als Bewegungsmelder.",
+    set_ntfy_topic: "ntfy-Topic",
+    hint_ntfy_topic: "1 bis 64 Buchstaben, Ziffern, - oder _. Wähle es lang und schwer zu erraten.",
 
     noWebSerial: "Dieser Browser hat kein Web Serial. Nutze Chrome oder Edge auf einem Computer.",
     sendNeedsSecure: "Zum Senden der Einstellungen braucht es eine sichere Seite. Öffne diese Seite über https oder von http://localhost.",
@@ -645,6 +651,8 @@ export const FIRMWARE = defineStrings({
     hint_ingest_url: "Dans Dashboard, Devices, ajoutez un appareil push, puis copiez son adresse d’ingestion.",
     set_sensor_key: "Nom du capteur",
     hint_sensor_key: "Un nom contenant « motion » apparaît comme détecteur de mouvement.",
+    set_ntfy_topic: "Sujet ntfy",
+    hint_ntfy_topic: "De 1 à 64 lettres, chiffres, - ou _. Choisissez-le long et difficile à deviner.",
 
     noWebSerial: "Ce navigateur n’a pas Web Serial. Utilisez Chrome ou Edge sur un ordinateur.",
     sendNeedsSecure: "Envoyer les réglages nécessite une page sécurisée. Ouvrez ce site en https ou depuis http://localhost.",
@@ -841,6 +849,8 @@ export const FIRMWARE = defineStrings({
     hint_ingest_url: "Em Dashboard, Devices, adicione um dispositivo push e copie o endereço de ingestão.",
     set_sensor_key: "Nome do sensor",
     hint_sensor_key: 'Um nome que contenha "motion" aparece como sensor de movimento.',
+    set_ntfy_topic: "Tópico do ntfy",
+    hint_ntfy_topic: "De 1 a 64 letras, números, - ou _. Use um nome longo e difícil de adivinhar.",
 
     noWebSerial: "Este navegador não tem Web Serial. Use o Chrome ou o Edge em um computador.",
     sendNeedsSecure: "Enviar configurações exige uma página segura. Abra este site por https ou a partir de http://localhost.",

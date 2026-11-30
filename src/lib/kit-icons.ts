@@ -306,6 +306,7 @@ function body(icon: IconId, p: Palette, item?: KitItem): string {
       );
     case "ic":
       return rect(12, 16, 40, 32, p.ink, p.ink, 2) + pins(16, 10, 7, 5, p) + pins(16, 48, 7, 5, p) + circle(18, 32, 3, p.muted, "none", 0);
+    case "breakout":
     case "module":
     default:
       return rect(8, 12, 48, 40, p.pcb, p.ink, 3) + rect(24, 22, 16, 16, p.ink, p.ink, 1, 1) + pins(14, 44, 6, 6.5, p) + circle(14, 18, 2, p.gold, "none", 0) + circle(50, 18, 2, p.gold, "none", 0);
@@ -325,6 +326,6 @@ export const ALL_ICONS: IconId[] = [
   "esp32", "esp32cam", "uno", "breadboard", "wires", "usb", "usbserial", "battery", "power", "service", "hardware",
   "resistor", "led", "rgbled", "button", "pot", "encoder", "buzzer", "speaker", "oled", "lcd", "sevenseg", "neopixel",
   "epaper", "servo", "motor", "relay", "transistor", "diode", "capacitor", "ds18b20", "dht22", "i2c", "hcsr04",
-  "sharpir", "pir", "mpu6050", "joystick", "soil", "ldr", "reed", "thermocouple", "nrf24", "rfid", "irrecv", "remote", "stepper", "stepperdrv", "chassis", "linesensor", "keypad", "ic", "module",
+  "sharpir", "pir", "mpu6050", "joystick", "soil", "ldr", "reed", "thermocouple", "nrf24", "rfid", "irrecv", "remote", "stepper", "stepperdrv", "chassis", "linesensor", "keypad", "ic", "breakout", "module",
   "sharpir", "pir", "mpu6050", "joystick", "soil", "ldr", "reed", "thermocouple", "nrf24", "ledmatrix", "rtc", "tft", "sdcard", "ic", "module",
 ];

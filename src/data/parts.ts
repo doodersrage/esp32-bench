@@ -383,6 +383,71 @@ export const PARTS: Part[] = [
       { name: "RIGHT DO", kind: "out" },
     ],
   },
+  {
+    id: "ina219", name: "INA219 current sensor",
+    pins: [
+      { name: "VCC", kind: "power3", note: "Wire the supply and load to Vin+ and Vin-, never to a board pin. 26 V DC at most." },
+      { name: "GND", kind: "gnd" },
+      { name: "SDA", kind: "bidir", bus: "sda" },
+      { name: "SCL", kind: "in", bus: "scl" },
+    ],
+  },
+  {
+    id: "hx711", name: "HX711 load cell amplifier",
+    pins: [
+      { name: "VCC", kind: "power3", note: "3V3, so the data signal stays at 3.3 V." },
+      { name: "GND", kind: "gnd" },
+      { name: "DT", kind: "out" },
+      { name: "SCK", kind: "in" },
+    ],
+  },
+  {
+    id: "ld2410", name: "LD2410 presence radar",
+    pins: [
+      { name: "VCC", kind: "power5" },
+      { name: "GND", kind: "gnd" },
+      { name: "TX", kind: "out" },
+    ],
+  },
+  {
+    id: "inmp441", name: "INMP441 microphone",
+    pins: [
+      { name: "VDD", kind: "power3" },
+      { name: "GND", kind: "gnd" },
+      { name: "L/R", kind: "gnd", note: "Tie to GND for the left channel." },
+      { name: "SCK", kind: "in" },
+      { name: "WS", kind: "in" },
+      { name: "SD", kind: "out" },
+    ],
+  },
+  {
+    id: "max98357a", name: "MAX98357A amplifier",
+    pins: [
+      { name: "VIN", kind: "power5", note: "5 V. Loud sound can draw more than a USB port supplies." },
+      { name: "GND", kind: "gnd" },
+      { name: "BCLK", kind: "in" },
+      { name: "LRC", kind: "in" },
+      { name: "DIN", kind: "in" },
+    ],
+  },
+  {
+    id: "scd40", name: "SCD40 CO2 sensor",
+    pins: [
+      { name: "VCC", kind: "power3" },
+      { name: "GND", kind: "gnd" },
+      { name: "SDA", kind: "bidir", bus: "sda" },
+      { name: "SCL", kind: "in", bus: "scl" },
+    ],
+  },
+  {
+    id: "vl53l0x", name: "VL53L0X distance sensor",
+    pins: [
+      { name: "VIN", kind: "power3" },
+      { name: "GND", kind: "gnd" },
+      { name: "SDA", kind: "bidir", bus: "sda" },
+      { name: "SCL", kind: "in", bus: "scl" },
+    ],
+  },
 ];
 
 export const partById = (id: string): Part | undefined => PARTS.find((p) => p.id === id);

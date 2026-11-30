@@ -1,0 +1,32 @@
+---
+// Control panel for the ble-control project: connects to the board over Web Bluetooth.
+import { BLE_UI } from "../i18n/strings/ble-control";
+import { translator } from "../i18n/t";
+
+const t = translator(BLE_UI, Astro.currentLocale);
+---
+
+<div class="flashbox blebox" data-ble>
+  <h3 class="flat">{t("title")}</h3>
+  <p>{t("intro")}</p>
+  <div class="row">
+    <button class="btn go" type="button" data-connect>{t("connect")}</button>
+    <button class="btn" type="button" data-led disabled>{t("ledOn")}</button>
+  </div>
+  <p data-status role="status" aria-live="polite"></p>
+  <dl>
+    <div><dt>{t("led")}</dt><dd data-led-state>-</dd></div>
+    <div><dt>{t("button")}</dt><dd data-button-state>-</dd></div>
+    <div><dt>{t("uptime")}</dt><dd data-uptime>-</dd></div>
+  </dl>
+</div>
+
+<style>
+  .blebox h3 { margin-bottom: 4px; }
+  .blebox dl { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; }
+  .blebox dd { margin: 0; font-variant-numeric: tabular-nums; }
+</style>
+
+<script>
+  import "../scripts/ble-control";
+</script>
