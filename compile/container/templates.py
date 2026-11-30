@@ -26,6 +26,10 @@ def ini(board, libs):
     # table, warmed separately because a config change forces a full rebuild.
     common = [f"platform = {cfg['platform']}", "framework = arduino", f"board = {board['pio']}",
               "lib_deps ="] + [f"  {v}" for v in libs]
+    if board["chip"] in ("esp32s2", "esp32s3"):
+        # The core's USB library needs FS.h, but PlatformIO does not give it FS's
+        # include path (scripts/lib/sketch-build.mjs has the same flag).
+        common.append("build_flags = -I$PROJECT_PACKAGES_DIR/framework-arduinoespressif32/libraries/FS/src")
     return "\n".join(["[env:b]", *common, "", "[env:huge]", *common, "board_build.partitions = huge_app.csv", ""])
 
 
