@@ -161,6 +161,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const { targetId } = await send("Target.createTarget", { url: "about:blank" });
 const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
 for (const domain of ["Page", "Runtime", "Network", "Log"]) await send(`${domain}.enable`, {}, sessionId);
+// Test runs are not visits: keep them out of Google Analytics.
+await send("Network.setBlockedURLs", { urls: ["*://www.googletagmanager.com/*"] }, sessionId);
 
 let problems = [];
 listeners.push((m) => {

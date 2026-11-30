@@ -11,6 +11,8 @@ export const SITE = {
   author: { name: "Robert McDowell", url: "https://robmcd.name/" },
   /** Public source repository. */
   repo: "https://github.com/doodersrage/esp32-bench",
+  /** Google Tag Manager container, which loads Google Analytics. Empty turns it off. */
+  gtmId: "GTM-5DB72CDV",
   /** Ahrefs Web Analytics site key. Empty turns analytics off. */
   ahrefsKey: "OCD7LFsMxlGOUms5cW+xFw",
   /** Backend that emails reports to the site owner (api/ in this repository) */
