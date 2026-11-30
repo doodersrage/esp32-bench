@@ -25,6 +25,9 @@ const locale = localeOf(Astro.currentLocale);
 const t = translator(SHELL, locale);
 const desktop = translator(DESKTOP_STRINGS, locale);
 
+// Google Analytics and its cookie banner: built pages only, so local development is not counted.
+const googleTag = import.meta.env.PROD && Boolean(SITE.gtmId);
+
 type Section =
   | "library"
   | "start"
@@ -153,6 +156,30 @@ const NAV: [Exclude<Section, "none" | "about">, string, string][] = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {
+      googleTag && (
+        <>
+          <script is:inline>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            // Consent comes first: no analytics cookies unless the visitor has accepted them (src/scripts/consent.ts).
+            // The site shows no ads, so the ad settings stay denied.
+            (function () {
+              var choice = null;
+              try { choice = localStorage.getItem('bench.consent'); } catch (e) {}
+              gtag('consent', 'default', {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: choice === 'granted' ? 'granted' : 'denied'
+              });
+            })();
+            gtag('js', new Date());
+          </script>
+          <script is:inline src={`https://www.googletagmanager.com/gtm.js?id=${SITE.gtmId}`} async />
+        </>
+      )
+    }
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -284,6 +311,7 @@ const NAV: [Exclude<Section, "none" | "about">, string, string][] = [
           <a href={link("/rss.xml")}>{t("footRss")}</a>
           {SITE.repo && <a href={SITE.repo}>{t("footSource")}</a>}
           {correctionUrl && <a href={correctionUrl}>{t("footMistake")}</a>}
+          {googleTag && <button type="button" id="consent-open">{t("cookieSettings")}</button>}
         </nav>
         <p
           set:html={t("footMade", {
@@ -294,11 +322,25 @@ const NAV: [Exclude<Section, "none" | "about">, string, string][] = [
         />
       </footer>
     </div>
+    {
+      googleTag && (
+        <section class="consent" id="consent" aria-label={t("cookieSettings")} tabindex="-1" hidden>
+          <p>
+            {t("cookieText")} <a href={link("/about/#privacy")}>{t("cookieMore")}</a>
+          </p>
+          <div>
+            <button class="btn" type="button" data-consent="denied">{t("cookieReject")}</button>
+            <button class="btn" type="button" data-consent="granted">{t("cookieAccept")}</button>
+          </div>
+        </section>
+      )
+    }
   </body>
 </html>
 
 <script>
   import "../scripts/shell.ts";
+  import "../scripts/consent.ts";
   import "../scripts/search-ui.ts";
   import "../scripts/scroll-rows.ts";
   import "../scripts/sync.ts";
