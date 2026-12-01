@@ -2,6 +2,7 @@
 import { localePaths } from "../../../i18n/locales";
 import Base from "../../../layouts/Base.astro";
 import { localLink } from "../../../lib/paths";
+import { collectionLd } from "../../../lib/collection";
 import { TOOLS } from "../../../data/tools";
 import { translator } from "../../../i18n/t";
 import { TOOLS_UI, toolText } from "../../../i18n/strings/tools";
@@ -11,6 +12,9 @@ const t = translator(TOOLS_UI, Astro.currentLocale);
 const tt = (english: string) => toolText(english, Astro.currentLocale);
 
 export const getStaticPaths = localePaths;
+
+const items = TOOLS.map((tool) => ({ name: tt(tool.name), href: link(tool.href) }));
+const jsonLd = collectionLd(t("indexTitle"), t("indexDescription"), items, Astro.url, Astro.site);
 ---
 
 <Base
@@ -18,6 +22,7 @@ export const getStaticPaths = localePaths;
   current="tools"
   image="/og/tools/index.png"
   description={t("indexDescription")}
+  jsonLd={jsonLd}
 >
   <section class="view">
     <div class="stack tight">

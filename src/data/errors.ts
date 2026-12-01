@@ -121,7 +121,7 @@ export const ERRORS: ErrorEntry[] = [
       "If the PC looks random rather than zero, suspect a stack overflow and give the task a bigger stack.",
       "Decode the backtrace; the first address may be garbage, so read the ones after it.",
     ],
-    related: ["stack-canary-watchpoint", "guru-meditation-loadprohibited", "decode-esp32-backtrace"],
+    related: ["stack-canary-watchpoint", "guru-meditation-loadprohibited", "decode-esp32-backtrace", "guru-meditation-illegalinstruction"],
     keys: ["panic-fetch"],
   },
   {
@@ -381,7 +381,7 @@ export const ERRORS: ErrorEntry[] = [
       "By hand: xtensa-esp32-elf-addr2line -pfiaC -e firmware.elf 0x400d1a2b 0x400d2c3d (use riscv32-esp-elf-addr2line for the ESP32-C3).",
       "The .elf must come from exactly the build that is on the board; rebuild and reflash if unsure.",
     ],
-    related: ["guru-meditation-loadprohibited", "abort-was-called"],
+    related: ["guru-meditation-loadprohibited", "abort-was-called", "guru-meditation-integerdividebyzero"],
     keys: ["backtrace"],
   },
 
@@ -428,7 +428,7 @@ export const ERRORS: ErrorEntry[] = [
       "Read the lines above the reset; that is where the reason is.",
       "Call esp_reset_reason() in setup() and print it to log the cause of the last reset.",
     ],
-    related: ["guru-meditation-loadprohibited", "brownout-detector-was-triggered", "watchdog-reset-tg0wdt-sys-reset"],
+    related: ["guru-meditation-loadprohibited", "brownout-detector-was-triggered", "watchdog-reset-tg0wdt-sys-reset", "deepsleep-reset", "usb-uart-chip-reset"],
     keys: ["rst-SW_CPU_RESET"],
   },
   {

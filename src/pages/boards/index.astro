@@ -6,6 +6,7 @@ import { CHIPS } from "../../data/chips";
 import { PROJECTS, boardsOf } from "../../data/projects";
 import { padRows } from "../../lib/pins";
 import { localLink } from "../../lib/paths";
+import { collectionLd } from "../../lib/collection";
 
 const link = localLink(Astro.currentLocale);
 
@@ -20,12 +21,19 @@ const cards = BOARDS.map((b) => {
     projects: countFor(b.id),
   };
 });
+
+const title = "ESP32 board pinouts: DevKitC, S2, S3, C3, C6, XIAO, CAM";
+const description =
+  "Pinouts for ESP32 DevKitC, S2, S3, C3 and C6 DevKits, Seeed XIAO ESP32C3 and ESP32S3, and the ESP32-CAM, with every pin's GPIO, ADC, touch and boot role.";
+const items = cards.map(({ b }) => ({ name: b.name, href: link(`/boards/${b.id}/`) }));
+const jsonLd = collectionLd(title, description, items, Astro.url, Astro.site);
 ---
 
 <Base
-  title="ESP32 board pinouts: DevKitC, S2, S3, C3, C6, XIAO, CAM"
+  title={title}
   current="boards"
-  description="Pinouts for ESP32 DevKitC, S2, S3, C3 and C6 DevKits, Seeed XIAO ESP32C3 and ESP32S3, and the ESP32-CAM, with every pin's GPIO, ADC, touch and boot role."
+  description={description}
+  jsonLd={jsonLd}
 >
   <section class="view">
     <div class="stack tight">

@@ -473,7 +473,7 @@ export const HOME = defineStrings({
 export const SHOP = defineStrings({
   en: {
     title: "Shopping list",
-    description: "Pick ESP32 projects and get one parts list for all of them, with duplicates merged and buy links.",
+    description: "Pick ESP32 projects and get one parts list for all of them, with duplicates merged and links to buy the parts.",
     back: "← All projects",
     lede: "The parts for every project on your list, merged into one. Add projects from their pages, or here. The list is kept in this browser only.",
     addLabel: "Add a project",

@@ -19,7 +19,7 @@ import COMPILE from "../../../data/compile-libs.json";
 import { PROJECTS, boardsOf, forBoard, type Project } from "../../../data/projects";
 import { BOARDS, boardById, buildChoices, buildTarget, type BoardId } from "../../../data/boards";
 import { localLink } from "../../../lib/paths";
-import { MAX_DESCRIPTION, clipText } from "../../../lib/describe";
+import { MAX_DESCRIPTION, MIN_DESCRIPTION, clipText, clipWords } from "../../../lib/describe";
 import { DESKTOP, PROBEHARBOR, SITE, absolute, reportUrl } from "../../../lib/site";
 import { DESKTOP_STRINGS } from "../../../i18n/strings/desktop";
 import DESKTOP_SIM from "../../../data/desktop-sim.json";
@@ -131,7 +131,12 @@ const describe = (summary: string) =>
   boards.length > 1 && t("description", { summary: sum, boards: boardNames }).length > MAX_DESCRIPTION
     ? t("descriptionCount", { summary, n: boards.length })
     : t("description", { summary, boards: boardNames });
-const description = describe(clipText(sum, MAX_DESCRIPTION - describe("").length));
+// If that leaves too little, the summary goes alone: whole sentences if they
+// are long enough, otherwise cut at a word.
+const withBoards = describe(clipText(sum, MAX_DESCRIPTION - describe("").length));
+const summaryOnly = [clipText(sum, MAX_DESCRIPTION), clipWords(sum, MAX_DESCRIPTION)];
+const description =
+  [withBoards, ...summaryOnly].find((text) => text.length >= MIN_DESCRIPTION) ?? withBoards;
 // "What it prints": only projects that need nothing attached can have a QEMU preview (scripts/emulate-firmware.mjs).
 // Structured data: the project as a how-to (parts, time, steps), on the first
 // board it supports, so search engines and answer engines can quote it.
