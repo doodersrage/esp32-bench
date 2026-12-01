@@ -59,6 +59,7 @@ export const PROBEHARBOR_SKETCHES: Project[] = [
     notes: [
       "Set INGEST_URL at the top of the sketch. Wi-Fi is not compiled in.",
       "On first boot, join the ProbeHarbor-Setup network from a phone, enter your home Wi-Fi and let the board restart.",
+      "The sketch is too big for the default app partition on some boards with Arduino-ESP32 core 4. In the Arduino IDE, pick Tools, Partition Scheme, Huge APP.",
     ],
     sample: ["WiFi ok", 'POST 200 {"temp1":68.45,"rssi":-58}', 'POST 200 {"temp1":68.34,"rssi":-57}'],
   },
