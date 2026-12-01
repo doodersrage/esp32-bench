@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro";
 import { ERRORS, GROUPS } from "../../data/errors";
 import { checkErrors } from "../../lib/errors-check";
 import { localLink } from "../../lib/paths";
+import { collectionLd } from "../../lib/collection";
 
 const link = localLink(Astro.currentLocale);
 
@@ -10,11 +11,18 @@ checkErrors();
 
 const groups = GROUPS.map(([id, name, blurb]) => ({ id, name, blurb, items: ERRORS.filter((e) => e.group === id) }));
 const searchText = (e: (typeof ERRORS)[number]) => [e.title, e.match, e.means, ...e.example].join(" ").toLowerCase();
+
+const title = "ESP32 error reference";
+const description =
+  "Plain-language explanations and fixes for ESP32 errors: Guru Meditation panics, watchdog and brownout resets, boot messages and upload failures.";
+const items = groups.flatMap((g) => g.items).map((e) => ({ name: e.title, href: link(`/errors/${e.slug}/`) }));
+const jsonLd = collectionLd(title, description, items, Astro.url, Astro.site);
 ---
 
 <Base
-  title="ESP32 error reference"
-  description="Plain-language explanations and fixes for ESP32 errors: Guru Meditation panics, watchdog and brownout resets, boot messages and upload failures."
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
   current="errors"
 >
   <section class="view">

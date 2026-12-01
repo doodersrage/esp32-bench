@@ -117,13 +117,14 @@ const breadcrumbLd = crumbs.length
   : undefined;
 const imageUrl = absolute(image, Astro.site);
 // An article node for guides and reference pages, next to any how-to or FAQ data the page gives.
+// Plain Article, not TechArticle: Google lists only Article, NewsArticle and BlogPosting.
 const published = typeof article === "object" ? article.published : undefined;
 const author = { "@type": "Person", name: SITE.author.name, url: SITE.author.url };
 const articleLd =
   article && title
     ? {
         "@context": "https://schema.org",
-        "@type": "TechArticle",
+        "@type": "Article",
         headline: title,
         description,
         image: imageUrl,
