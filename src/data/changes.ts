@@ -14,6 +14,19 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    id: "v0-35",
+    date: "2026-12-02",
+    title: "Version 0.35: firmware and online builds use Arduino-ESP32 core 4",
+    summary: "The prebuilt firmware library and the in-browser build now use Arduino-ESP32 core 4.0.0 instead of 3.3.12.",
+    items: [
+      "Every project's firmware was rebuilt with core 4.0.0. In the emulator, every ESP32, S3 and C3 image boots as it did with 3.3.12.",
+      "Core 4 makes Wi-Fi sketches that use HTTPS bigger. Phone alerts and the ProbeHarbor display, LCD, motion and DS18B20 projects now use the Huge APP partition layout, which leaves room to grow. None of them update over Wi-Fi, and saved settings are kept.",
+      "If you build these projects in the Arduino IDE with core 4, choose Tools, Partition Scheme, Huge APP if you see “Sketch too big”.",
+      "On a real ESP32-S3 with the new firmware, the 54 projects that need no Wi-Fi settings all started and printed what they should, with nothing attached. We also tested the Bluetooth control panel’s LED and BOOT button, and pairing and signing with the USB approval key.",
+    ],
+    link: "/projects/phone-alert/",
+  },
+  {
     id: "v0-34",
     date: "2026-11-30",
     title: "Version 0.34: projects compile with Arduino-ESP32 core 4",

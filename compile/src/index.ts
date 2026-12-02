@@ -1,5 +1,5 @@
 // esp32-bench-compile: compiles Arduino-ESP32 sketches for esp32bench.dev in a
-// container (PlatformIO, Arduino core 3.x) and returns a merged flash image.
+// container (PlatformIO, Arduino core 4.0.0) and returns a merged flash image.
 //
 //   POST /compile  {board, code, libs?, partitions?}  -> see README.md
 //   GET  /health   -> {ok, state: "ready" | "sleeping" | ..., core}

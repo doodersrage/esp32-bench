@@ -221,7 +221,7 @@ void loop() {
   if (changed || millis() - lastSent >= 1000) sendState(pressed);
   delay(20);
 }`,
-    open: ["Connecting, switching the LED state and live updates work over Bluetooth on an ESP32, an S3 and a C3. Seeing the LED light, pressing BOOT and using this page's panel have not been tested yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
+    open: ["Connecting, switching the LED state and live updates work over Bluetooth on an ESP32, an S3 and a C3. On an S3 with core 4.0.0, the RGB LED lit when switched and every BOOT press was reported. This page's panel has not been tested in a browser yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "The control panel needs Web Bluetooth: Chrome or Edge on a computer, or Chrome on Android. Safari and Firefox do not have it, and Chrome on Linux may need it turned on in chrome://flags.",
       "There is no pairing or password, so anyone in range can connect and switch the LED. Add authentication before you use this to control anything that matters.",
@@ -1172,7 +1172,7 @@ void loop() {
   }
   delay(5);
 }`,
-    open: ["The start-up check and commands work on an ESP32, an S3 and a C3. Pressing BOOT, pairing and making a signature on a real board have not been tested yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
+    open: ["The start-up check and commands work on an ESP32, an S3 and a C3. On an S3 with core 4.0.0, pairing and signing worked only after a BOOT press, every signature was correct, and the secret was kept after a restart. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
     notes: [
       "This is for learning only. Anyone who can plug in the board may be able to read the secret from its flash or replace the sketch. To protect an account, use a certified FIDO2 security key.",
       "Type pair, press BOOT and copy the secret. It appears only once, but the bench log may keep it, so clear the log and never share it. Pairing again replaces the old secret.",

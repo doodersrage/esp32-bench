@@ -3,7 +3,7 @@
 Compiles Arduino-ESP32 sketches for the site's in-browser editor and returns a
 merged flash image. A Worker (`esp32-bench-compile`, https://compile.esp32bench.dev)
 forwards each build to a container running PlatformIO with the pioarduino platform
-(Arduino core 3.x), the toolchains for the ESP32, S2, S3, C3 and C6, and every
+(Arduino core 4.0.0), the toolchains for the ESP32, S2, S3, C3 and C6, and every
 library the site's projects use, all pre-installed and pre-built.
 
 ## How a build runs
@@ -58,7 +58,7 @@ image out of the answer.
 ```json
 {
   "ok": true,
-  "board": "esp32c3", "chip": "esp32c3", "core": "3.3.12",
+  "board": "esp32c3", "chip": "esp32c3", "core": "4.0.0",
   "seconds": 9.4, "totalSeconds": 10.1,
   "errors": [{ "file": "main.ino", "line": 12, "col": 5, "message": "'fooBar' was not declared in this scope", "inSketch": true }],
   "warnings": [],
@@ -117,7 +117,7 @@ deploy; unchanged layers come from Docker's cache. The library list is the site'
 picker: add a library there, run `node scripts/sync-libs.mjs`, and redeploy. The test
 fails if the copy in `container/` drifts from it. A library that does not build for a
 chip is left out of that chip's template in `container/templates.py` (`CHIP_SKIP`;
-OneWire and DallasTemperature on the ESP32-C6 today).
+OneWire and DallasTemperature on the ESP32-C6, and ESP32Servo on the ESP32-S3 with core 4).
 
 To try the container locally:
 

@@ -31,6 +31,11 @@
   "hugeApp": [
     "ble-scan",
     "ble-control",
-    "ph-ds18b20-portal"
+    "ph-ds18b20-portal",
+    "ph-display",
+    "ph-ds18b20",
+    "ph-lcd",
+    "ph-motion",
+    "phone-alert"
   ]
 }

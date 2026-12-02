@@ -1,4 +1,4 @@
-# Arduino-ESP32 compile service: PlatformIO + pioarduino (Arduino core 3.x) with
+# Arduino-ESP32 compile service: PlatformIO + pioarduino (Arduino core 4.0.0) with
 # the toolchains, framework and the site's libraries installed and pre-built,
 # serving POST /compile on port 8080. See ../README.md.
 FROM python:3.12-slim-bookworm

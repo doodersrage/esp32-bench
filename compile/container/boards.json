@@ -1,5 +1,5 @@
 {
-  "platform": "https://github.com/pioarduino/platform-espressif32/releases/download/55.03.312-1/platform-espressif32.zip",
+  "platform": "https://github.com/pioarduino/platform-espressif32/releases/download/61.04.00/platform-espressif32.zip",
   "boards": {
     "esp32": {
       "pio": "esp32dev",
