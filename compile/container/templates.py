@@ -34,8 +34,10 @@ def ini(board, libs):
 
 
 # Libraries that do not build on every chip; the warm build leaves them out there.
-CHIP_SKIP = {"esp32c6": {"OneWire.h", "DallasTemperature.h"}}
-SKIP_LIBS = {"OneWire.h": "OneWire", "DallasTemperature.h": "DallasTemperature"}
+# ESP32Servo 3.2.1 includes driver/mcpwm.h on the S3, which core 4 removed. No site
+# project uses it since the servo projects moved to the core's own PWM.
+CHIP_SKIP = {"esp32c6": {"OneWire.h", "DallasTemperature.h"}, "esp32s3": {"ESP32Servo.h"}}
+SKIP_LIBS = {"OneWire.h": "OneWire", "DallasTemperature.h": "DallasTemperature", "ESP32Servo.h": "ESP32Servo"}
 
 
 def warm_libs(chip):
@@ -46,7 +48,8 @@ def warm_libs(chip):
 def warm_sketch(chip, includes):
     text = "".join(f"#include <{i}>\n" for i in includes if i not in CHIP_SKIP.get(chip, set()))
     if chip != "esp32s2":  # the S2 has no Bluetooth
-        text += "#include <BLEDevice.h>\n"
+        # Core 4 replaced the BLE library (BLE.h); the guard matches the site's BLE sketches.
+        text += "#if ESP_ARDUINO_VERSION_MAJOR >= 4\n#include <BLE.h>\n#else\n#include <BLEDevice.h>\n#endif\n"
     return text + BLINK
 
 

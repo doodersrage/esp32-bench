@@ -43,7 +43,7 @@ const p = (name: string, type: PartType, subtype: string, offset: number, size: 
   flags: "",
 });
 
-// Copied from tools/partitions/*.csv in Arduino-ESP32 core 3.3.12.
+// Copied from tools/partitions/*.csv in Arduino-ESP32 core 3.3.12 (the same in 4.0.0).
 export const PRESETS: Preset[] = [
   {
     id: "default",
