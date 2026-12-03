@@ -14,6 +14,20 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    id: "v0-36",
+    date: "2026-12-03",
+    title: "Version 0.36: more 3D-printable parts",
+    summary: "Eight new parts to print, for projects that had none, and a new Project parts section on the prints page.",
+    items: [
+      "A pan and tilt mount for two SG90 servos, for the joystick turret, and a one-servo mount with holes for the Sharp IR sensor, for the IR sweep.",
+      "A base and platform for the load cell scale, with pads that leave the cell’s middle free to bend.",
+      "A frame with a stand for the 16x2 LCD.",
+      "New cases: the S3 with a display window, and the DevKitC with a button hole, alone or beside a display. The theremin now offers the HC-SR04 bracket.",
+      "Like the other parts, they are drafts: made from published sizes and checked in code for fit, not printed yet. Change any measurement in the part maker before printing.",
+    ],
+    link: "/prints/",
+  },
+  {
     id: "v0-35",
     date: "2026-12-02",
     title: "Version 0.35: firmware and online builds use Arduino-ESP32 core 4",
