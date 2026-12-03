@@ -32,7 +32,7 @@ export interface PrintItem {
   /** a parts line this can stand in for, wholly or partly; the project page offers it there (text: replace.<id>) */
   replaces?: RegExp;
   /** catalog section */
-  group?: "start" | "robots" | "weather" | "cases";
+  group?: "start" | "robots" | "projects" | "weather" | "cases";
   /** how many to print for one build */
   copies?: number;
   material: string;
@@ -53,7 +53,7 @@ const WEATHER = ["outdoor-weather", "bme280-web"];
 export const PRINTS: PrintItem[] = [
   { id: "fit-test", part: "fit-test", group: "start", material: "PLA", layer: 0.2, infill: 20, walls: 3 },
   { id: "chassis-plate", part: "chassis-plate", projects: CARS, replaces: /robot car chassis/i, material: "PLA or PETG", layer: 0.2, infill: 25, walls: 3 },
-  { id: "sonar-bracket", part: "sonar-bracket", projects: ["obstacle-car", "hcsr04"], material: "PLA", layer: 0.2, infill: 30, walls: 3 },
+  { id: "sonar-bracket", part: "sonar-bracket", projects: ["obstacle-car", "hcsr04", "theremin"], material: "PLA", layer: 0.2, infill: 30, walls: 3 },
   { id: "line-mount", part: "line-mount", projects: ["line-follower"], material: "PLA", layer: 0.2, infill: 30, walls: 3 },
   { id: "balance-base", part: "balance-base", projects: ["balance-bot"], material: "PLA or PETG", layer: 0.2, infill: 30, walls: 3 },
   { id: "balance-deck", part: "balance-deck", projects: ["balance-bot"], copies: 2, material: "PLA", layer: 0.2, infill: 20, walls: 3 },
@@ -93,6 +93,32 @@ export const PRINTS: PrintItem[] = [
     infill: 15,
     walls: 3,
   },
+  {
+    id: "case-esp32s3-oled",
+    part: "board-case",
+    values: { board: "esp32s3", length: 62.7, width: 28, rows: 25.4, oled: true },
+    forParts: /SSD1306 OLED/,
+    material: "PLA",
+    layer: 0.2,
+    infill: 15,
+    walls: 3,
+  },
+  { id: "case-esp32-button", part: "board-case", values: { board: "esp32", button: 12 }, projects: ["deep-sleep"], material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  {
+    id: "case-esp32-oled-button",
+    part: "board-case",
+    values: { board: "esp32", oled: true, button: 12 },
+    projects: ["dice"],
+    material: "PLA",
+    layer: 0.2,
+    infill: 15,
+    walls: 3,
+  },
+  { id: "pan-tilt", part: "pan-tilt", projects: ["joystick-turret"], replaces: /pan-tilt bracket/i, group: "projects", material: "PLA or PETG", layer: 0.2, infill: 30, walls: 3 },
+  { id: "servo-mount", part: "pan-tilt", values: { tilt: false }, projects: ["ir-sweep"], group: "projects", material: "PLA or PETG", layer: 0.2, infill: 30, walls: 3 },
+  { id: "scale-base", part: "scale-base", projects: ["scale"], replaces: /stiff plates/i, group: "projects", material: "PETG or PLA", layer: 0.2, infill: 40, walls: 4 },
+  { id: "scale-top", part: "scale-top", projects: ["scale"], group: "projects", material: "PETG or PLA", layer: 0.2, infill: 40, walls: 4 },
+  { id: "lcd-frame", part: "display-frame", projects: ["ph-lcd"], group: "projects", material: "PLA", layer: 0.2, infill: 20, walls: 3 },
 ];
 
 export const printById = (id: string) => PRINTS.find((p) => p.id === id);

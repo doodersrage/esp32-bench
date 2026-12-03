@@ -3,7 +3,7 @@
 // come from the same layouts the fit tests check, so the picture shows what
 // the tests prove. Rendered at build time to /prints/<id>-assembly.png.
 import type { Kernel, Manifold } from "./kernel";
-import { caseLayout, defaults, lineLayout, motorLayout, partDef, shieldLayout, sonarLayout, balanceAxleX, type Values } from "./parts.ts";
+import { LCD1602, caseLayout, defaults, frameLayout, lineLayout, motorLayout, partDef, scaleLayout, servoLayout, shieldLayout, sonarLayout, balanceAxleX, type Values } from "./parts.ts";
 
 export type Colour = [number, number, number];
 export const COLOURS = {
@@ -16,7 +16,7 @@ export const COLOURS = {
 };
 
 /** Parts that have an assembly picture. */
-export const HAS_ASSEMBLY = new Set(["chassis-plate", "balance-base", "balance-deck", "shield-plate", "shield-top", "shield-base", "board-case", "sonar-bracket", "line-mount"]);
+export const HAS_ASSEMBLY = new Set(["chassis-plate", "balance-base", "balance-deck", "shield-plate", "shield-top", "shield-base", "board-case", "sonar-bracket", "line-mount", "pan-tilt", "scale-base", "scale-top", "display-frame"]);
 
 export interface Piece {
   solid: Manifold;
@@ -130,6 +130,36 @@ export function assembly(k: Kernel, part: string, v: Values): Piece[] | undefine
     // A TCRT5000 module on the front of each tab, hanging down.
     for (const s of [-1, 1]) out.push({ solid: turnOver(cube(k, (s * L.spacing) / 2 - 7, -1.6, L.bar + 2, 14, 1.6, 32), 0), colour: COLOURS.pcb });
     return out;
+  }
+
+  if (part === "pan-tilt") {
+    const S = servoLayout(v);
+    // The base with the pan servo standing in it; the other pieces lie beside it as printed.
+    const out: Piece[] = [{ solid: made(), colour: COLOURS.part }];
+    out.push({ solid: cube(k, -S.l / 2, -S.w / 2, S.t, S.l, S.w, S.body.h), colour: COLOURS.pcb });
+    out.push({ solid: cube(k, -S.body.tabL / 2, -S.w / 2, S.t + S.tabZ, S.body.tabL, S.w, S.body.tabT), colour: COLOURS.pcb });
+    out.push({ solid: k.Manifold.cylinder(4, 2.4, 2.4, 24).translate([S.body.shaftX, 0, S.t + S.body.h]), colour: COLOURS.metal });
+    return out;
+  }
+
+  if (part === "scale-base" || part === "scale-top") {
+    const S = scaleLayout(v);
+    const top = S.t + S.pad + S.cw + S.pad + S.t; // the platform's top face
+    return [
+      { solid: partDef("scale-base")!.make(k, v), colour: part === "scale-base" ? COLOURS.part : COLOURS.part2 },
+      { solid: cube(k, -S.cl / 2, -S.cw / 2, S.t + S.pad, S.cl, S.cw, S.cw), colour: COLOURS.metal },
+      { solid: turnOver(partDef("scale-top")!.make(k, v), top + 30), colour: part === "scale-top" ? COLOURS.part : COLOURS.part2 },
+    ];
+  }
+
+  if (part === "display-frame") {
+    const F = frameLayout(v);
+    // As printed, face down: the display's frame on the back of the front, its board on the posts.
+    return [
+      { solid: made(), colour: COLOURS.part },
+      { solid: cube(k, -LCD1602.frame[0] / 2, -LCD1602.frame[1] / 2, F.t, LCD1602.frame[0], LCD1602.frame[1], F.depth), colour: COLOURS.metal },
+      { solid: cube(k, -F.pcb[0] / 2, -F.pcb[1] / 2, F.t + F.depth, F.pcb[0], F.pcb[1], 1.6), colour: COLOURS.pcb },
+    ];
   }
 
   return undefined;

@@ -5,7 +5,7 @@
 //   node --experimental-strip-types tests/prints.test.ts
 import assert from "node:assert/strict";
 import { build, loadKernel, type Kernel, type Manifold } from "../src/lib/print/kernel.ts";
-import { CASE_BOARDS, FIT_TEST, PART_DEFS, balanceAxleX, caseLayout, cleanValues, defaults, fitPocketX, lineLayout, motorLayout, partDef, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
+import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, caseLayout, cleanValues, defaults, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
 import { BED, CASE_FOR_BOARD, PRINTS } from "../src/data/prints.ts";
 import { parseStl, to3mf, toStl } from "../src/lib/print/formats.ts";
 import { renderPng } from "../src/lib/print/render.ts";
@@ -46,10 +46,11 @@ for (const item of PRINTS) {
   });
   test(`${item.id}: builds, one solid per piece, fits the bed`, () => {
     const def = partDef(item.part)!;
-    const { mesh } = build(k, (k) => def.make(k, cleanValues(def, { ...defaults(def), ...item.values })));
+    const values = cleanValues(def, { ...defaults(def), ...item.values });
+    const { mesh } = build(k, (k) => def.make(k, values));
     assert.ok(mesh.volume > 1000, `volume ${mesh.volume}`);
     assert.ok(mesh.size[0] <= BED.x && mesh.size[1] <= BED.y && mesh.size[2] <= BED.z, `too big for the bed: ${mesh.size.join(" x ")}`);
-    assert.equal(mesh.pieces, item.part === "board-case" || item.part === "fit-test" ? 2 : 1, "pieces on the bed");
+    assert.equal(mesh.pieces, pieceCount(item.part, values), "pieces on the bed");
     // Formats round-trip.
     const stl = toStl(mesh, item.id);
     const back = parseStl(stl.buffer as ArrayBuffer);
@@ -270,6 +271,84 @@ test("radiation shield: rings stack on their posts with air between, rods pass t
     }
   }
 });
+
+for (const extra of [{}, { tilt: false }, { bodyLength: 23.5, bodyWidth: 13, tabHeight: 16.5, holeSpacing: 28.5, clearance: 0.5 }] as Values[]) {
+  test(`pan and tilt mount ${JSON.stringify(extra)}: servos, tabs, screws and cable fit`, () => {
+    const v = valuesOf("pan-tilt", extra);
+    const S = servoLayout(v);
+    build(k, (kk) => partDef("pan-tilt")!.make(kk, v), (solid) => {
+      assert.equal(solid.decompose().length, pieceCount("pan-tilt", v));
+      // The pan servo stands on the base between the walls, its tabs on the bridges.
+      assert.ok(overlap(solid, cube(k, -S.l / 2, -S.w / 2, S.t, S.l, S.w, S.body.h)) < 0.01, "the pan servo's body hits the base");
+      assert.ok(overlap(solid, cube(k, -S.body.tabL / 2, -S.w / 2, S.t + S.tabZ, S.body.tabL, S.w, S.body.tabT)) < 0.01, "the tabs hit the base");
+      for (const s of [-1, 1]) {
+        assert.ok(overlap(solid, cube(k, (s * S.holes) / 2 - 1.5, -S.w / 2, S.t + S.tabZ - 0.3, 3, S.w, 0.3)) > 0.1, "nothing under a tab");
+        assert.ok(overlap(solid, k.Manifold.cylinder(4, 0.6, 0.6, 12).translate([(s * S.holes) / 2, 0, S.t + S.tabZ - 3.5])) < 0.01, "no hole for a tab screw");
+        // The cable leaves the body's end under the bridge.
+        assert.ok(overlap(solid, cube(k, s > 0 ? S.l / 2 : -S.reach - 1, -2, S.t + 0.5, S.reach - S.l / 2 + 1, 4, 3)) < 0.01, "no way out for the cable");
+      }
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+        assert.ok(overlap(solid, k.Manifold.cylinder(20, 1.5, 1.5, 16).translate([sx * S.base.bolts[0], sy * S.base.bolts[1], -1])) < 0.01, "no hole for a base bolt");
+      }
+      if (S.tilt) {
+        // The tilt servo goes through the bracket's window, its tabs flat on the face on the bed.
+        const y = S.tiltY + S.winYc;
+        assert.ok(overlap(solid, cube(k, -S.w / 2, y - S.l / 2, -(S.body.h - S.tabZ), S.w, S.l, S.body.h)) < 0.01, "the tilt servo does not go through the window");
+        for (const s of [-1, 1]) assert.ok(overlap(solid, k.Manifold.cylinder(5, 0.6, 0.6, 12).translate([0, y + (s * S.holes) / 2, -1])) < 0.01, "no hole for a tilt tab screw");
+        assert.ok(overlap(solid, cube(k, -S.body.tabL / 2, y - 2, 0, S.body.tabL, 4, 0.5)) > 0.1, "the tabs have nothing to screw to");
+      }
+      // The head plate's holes for the horn and the Sharp sensor are open.
+      for (const x of [0, -18.5, 18.5]) assert.ok(overlap(solid, k.Manifold.cylinder(10, 1.4, 1.4, 16).translate([x, S.headY, -1])) < 0.01, `no hole at ${x} in the head plate`);
+      return null;
+    });
+  });
+}
+
+for (const extra of [{}, { cellLength: 60, cellWidth: 10, boltSpacing: 10 }, { cellLength: 100, cellWidth: 20, pad: 3, thickness: 10 }] as Values[]) {
+  test(`scale plates ${JSON.stringify(extra)}: the load cell bolts to both pads and its middle is free`, () => {
+    const v = valuesOf("scale-base", extra);
+    const S = scaleLayout(v);
+    build(k, (kk) => {
+      const base = partDef("scale-base")!.make(kk, v);
+      const top = partDef("scale-top")!.make(kk, v);
+      const z = S.t + S.pad; // the cell's underside
+      const cell = cube(k, -S.cl / 2, -S.cw / 2, z, S.cl, S.cw, S.cw);
+      const platform = top.rotate([180, 0, 0]).translate([0, 0, z + S.cw + S.pad + S.t]);
+      assert.ok(overlap(base, cell) < 0.01 && overlap(platform, cell) < 0.01, "the cell hits a plate");
+      assert.ok(overlap(base, cube(k, -S.cl / 2, -S.cw / 2, z - 0.3, 10, S.cw, 0.3)) > 1, "the base's pad does not hold the cell");
+      assert.ok(overlap(platform, cube(k, S.cl / 2 - 10, -S.cw / 2, z + S.cw, 10, S.cw, 0.3)) > 1, "the platform's pad does not hold the cell");
+      // The middle of the cell can bend: nothing within 2 mm of it between the pads.
+      const mid = cube(k, -S.cl / 2 + S.padL + 0.5, -S.cw / 2 - 2, z - 2, S.cl - 2 * S.padL - 1, S.cw + 4, S.cw + 4);
+      assert.ok(overlap(base, mid) < 0.01 && overlap(platform, mid) < 0.01, "a plate touches the middle of the cell");
+      for (const hx of S.holesX) {
+        assert.ok(overlap(base, k.Manifold.cylinder(z + 1, S.baseHole / 2 - 0.2, S.baseHole / 2 - 0.2, 16).translate([hx, 0, -0.5])) < 0.01, "no bolt hole in the base");
+        assert.ok(overlap(platform, k.Manifold.cylinder(S.pad + S.t + 1, S.topHole / 2 - 0.2, S.topHole / 2 - 0.2, 16).translate([-hx, 0, z + S.cw])) < 0.01, "no bolt hole in the platform");
+      }
+      return base;
+    });
+  });
+}
+
+for (const extra of [{}, { stand: false }, { boardWidth: 60, boardHeight: 40, holesX: 54, holesY: 34, windowWidth: 45, windowHeight: 30, depth: 4 }] as Values[]) {
+  test(`display frame ${JSON.stringify(extra)}: the display and its board fit, screws reach the posts`, () => {
+    const v = valuesOf("display-frame", extra);
+    const F = frameLayout(v);
+    build(k, (kk) => partDef("display-frame")!.make(kk, v), (frame) => {
+      assert.ok(overlap(frame, cube(k, -F.pcb[0] / 2 - 0.3, -F.pcb[1] / 2 - 0.3, F.t + F.depth, F.pcb[0] + 0.6, F.pcb[1] + 0.6, 1.6)) < 0.01, "the board hits the frame");
+      assert.ok(overlap(frame, cube(k, -F.pcb[0] / 2, -F.pcb[1] / 2, F.t + F.depth - 0.3, F.pcb[0], F.pcb[1], 0.3)) > 1, "the posts do not reach the board");
+      if (!("boardWidth" in extra)) {
+        assert.ok(overlap(frame, cube(k, -LCD1602.frame[0] / 2, -LCD1602.frame[1] / 2, F.t, LCD1602.frame[0], LCD1602.frame[1], F.depth)) < 0.01, "the LCD's metal frame hits a post");
+      }
+      assert.ok(overlap(frame, cube(k, F.winX - F.win[0] / 2 + 0.5, F.winY - F.win[1] / 2 + 0.5, -1, F.win[0] - 1, F.win[1] - 1, F.t + 2)) < 0.01, "the window is blocked");
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+        const screw = k.Manifold.cylinder(F.depth + 3, 1.2, 1.2, 16).translate([(sx * F.holes[0]) / 2, (sy * F.holes[1]) / 2, F.t + 0.7]);
+        assert.ok(overlap(frame, screw) < 0.01, "no pilot hole in a post");
+      }
+      assert.equal(frame.boundingBox().max[2] > F.t + F.depth + 1, F.stand, "legs only with the stand");
+      return null;
+    });
+  });
+}
 
 for (const def of PART_DEFS) {
   test(`${def.id}: assembly picture ${HAS_ASSEMBLY.has(def.id) ? "builds" : "is not offered"}`, () => {

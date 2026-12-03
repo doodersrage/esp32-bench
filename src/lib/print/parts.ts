@@ -403,6 +403,190 @@ export const balanceAxleX = (v: Values) => {
   return Math.max(-length / 2 + num(v, "axleInset") + 4, num(v, "axleInset") - num(v, "motorLength") / 2);
 };
 
+// --- Servo mounts: SG90 pan and tilt ------------------------------------------------
+
+/**
+ * Every measurement of the pan and tilt mount, shared with the tests. The servo
+ * is an SG90 class micro servo: `tabZ` is the underside of its mounting tabs
+ * above the bottom of its body, and the output shaft sits off-centre, 5.9 mm
+ * from one end. Pieces lie side by side on the bed, each centred on x = 0.
+ */
+export function servoLayout(v: Values) {
+  const l = num(v, "bodyLength");
+  const w = num(v, "bodyWidth");
+  const tabZ = num(v, "tabHeight");
+  const holes = num(v, "holeSpacing");
+  const c = num(v, "clearance");
+  const tilt = on(v, "tilt");
+  const t = 3;
+  const body = { h: 22.5, tabT: 2.5, tabL: holes + 4.7, shaftX: l / 2 - 5.9 };
+  // Pan base: a plate with two side walls and a bridge under each tab.
+  const wallY = w / 2 + c; // inner face of each side wall
+  const reach = Math.max(holes / 2 + 3, l / 2 + c + 3); // the walls' ends
+  const base = { l: Math.max(56, 2 * reach + 12), w: 36, bridge: 4, bolts: [20, 10] as [number, number] };
+  // Tilt bracket: a wall the tilt servo goes through, printed flat, with a foot
+  // standing up from one edge that screws to the pan servo's horn.
+  const wallW = Math.max(30, w + 2 * c + 12);
+  const winY0 = t + 4 + holes / 2 - (l / 2 + c); // the window's lower edge, above the foot
+  const winYc = t + 4 + holes / 2;
+  const wallH = winYc + holes / 2 + 4;
+  const foot = 30;
+  const tiltY = base.w / 2 + 8; // where the bracket sits on the bed
+  // Head plate: screws to the last horn; holes for the Sharp IR sensor and the 10 mm grid.
+  const head = { l: 50, w: 24, sharp: 37 };
+  const headY = (tilt ? tiltY + wallH : base.w / 2) + 8 + head.w / 2;
+  return { l, w, tabZ, holes, c, tilt, t, body, wallY, reach, base, wallW, winY0, winYc, wallH, foot, tiltY, head, headY };
+}
+
+/** A hole for the horn's hub screw, and a slot either side for the screws through the horn's arm. */
+function hornHoles(k: Kernel, x: number, y: number, z0: number, z1: number, along: "x" | "y"): Manifold {
+  const out = [zHole(k, x, y, 7, z0, z1)];
+  for (const s of [-1, 1]) out.push(zSlot(k, along === "x" ? x + s * 9 : x, along === "y" ? y + s * 9 : y, 2, 10, along, z0, z1));
+  return k.Manifold.union(out);
+}
+
+function panTilt(k: Kernel, v: Values): Manifold {
+  const S = servoLayout(v);
+  const t = S.t;
+  const parts: Manifold[] = [];
+
+  // Pan base. The servo stands on the plate, shaft up, between the walls; its tabs
+  // rest on the bridges, and its cable leaves under a bridge.
+  let base = roundedRect(k, -S.base.l / 2, -S.base.w / 2, S.base.l, S.base.w, 3).extrude(t);
+  for (const s of [-1, 1]) {
+    const y0 = s > 0 ? S.wallY : -S.wallY - 3;
+    base = base.add(box(k, -S.reach, y0, t - 0.01, 2 * S.reach, 3, S.tabZ + 0.01));
+    const x0 = s > 0 ? S.l / 2 + S.c : -S.reach;
+    base = base.add(box(k, x0, -S.wallY - 3, t + S.tabZ - S.base.bridge, S.reach - S.l / 2 - S.c, 2 * S.wallY + 6, S.base.bridge));
+  }
+  for (const s of [-1, 1]) base = base.subtract(zHole(k, (s * S.holes) / 2, 0, 1.8, t + S.tabZ - S.base.bridge - 1));
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) base = base.subtract(zHole(k, sx * S.base.bolts[0], sy * S.base.bolts[1], 3.4));
+  parts.push(base);
+
+  if (S.tilt) {
+    // The bracket's wall lies on the bed; the servo's body goes through the window,
+    // long side up in use, and its tabs screw to the face on the bed.
+    let wall = roundedRect(k, -S.wallW / 2, 0, S.wallW, S.wallH, 2).extrude(t);
+    wall = wall.subtract(roundedRect(k, -(S.w / 2 + S.c), S.winY0, S.w + 2 * S.c, S.l + 2 * S.c, 1).extrude(t + 2).translate([0, 0, -1]));
+    for (const s of [-1, 1]) wall = wall.subtract(zHole(k, 0, S.winYc + (s * S.holes) / 2, 1.8));
+    // The foot stands up from the bottom edge; in use it lies on the pan servo's horn.
+    let foot = box(k, -S.wallW / 2, 0, 0, S.wallW, t, S.foot);
+    const footHoles = [zHole(k, 0, 0, 7, -1, t + 1).rotate([-90, 0, 0]).translate([0, 0, S.foot / 2])];
+    for (const s of [-1, 1]) footHoles.push(yOpening(k, -1, t + 1, 0, S.foot / 2 + s * 9, 2, 10, 1));
+    foot = foot.subtract(k.Manifold.union(footHoles));
+    let bracket = wall.add(foot);
+    // Gussets at both sides, clear of the servo's body.
+    const g = 12;
+    const tri = k.CrossSection.ofPolygons([[[0, 0], [g, 0], [0, g]]]);
+    for (const x of [-S.wallW / 2, S.wallW / 2 - 3]) bracket = bracket.add(alongX(tri.translate([t - 0.01, t - 0.01]), x, x + 3));
+    parts.push(bracket.translate([0, S.tiltY, 0]));
+  }
+
+  // Head plate, for the last horn: what the turret aims, or the IR sensor.
+  let head = roundedRect(k, -S.head.l / 2, -S.head.w / 2, S.head.l, S.head.w, 3).extrude(t);
+  head = head.subtract(hornHoles(k, 0, 0, -1, t + 1, "x"));
+  for (const s of [-1, 1]) head = head.subtract(zHole(k, (s * S.head.sharp) / 2, 0, 3.4));
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) head = head.subtract(zHole(k, sx * 10, sy * 8, 3.4));
+  parts.push(head.translate([0, S.headY, 0]));
+  return k.Manifold.union(parts);
+}
+
+// --- Scale plates: a bar load cell between a base and a platform -------------------------
+
+/**
+ * Every measurement of the scale plates, shared with the tests. The bar load
+ * cell is centred under the plates: one end is bolted to a pad on the base,
+ * the other to a pad under the platform, so the middle (where the strain
+ * gauges are) is free to bend.
+ */
+export function scaleLayout(v: Values) {
+  const size = num(v, "size");
+  const t = num(v, "thickness");
+  const pad = num(v, "pad");
+  const cl = num(v, "cellLength");
+  const cw = num(v, "cellWidth");
+  const spacing = Math.min(num(v, "boltSpacing"), cl / 2 - num(v, "boltInset") - 6);
+  const inset = num(v, "boltInset");
+  const padL = inset + spacing + 5;
+  /** x of the two holes at the base's end of the cell; the platform's are their mirror image. */
+  const holesX = [-cl / 2 + inset, -cl / 2 + inset + spacing];
+  return { size, t, pad, cl, cw, spacing, inset, padL, holesX, baseHole: num(v, "baseHole"), topHole: num(v, "topHole") };
+}
+
+function scalePlate(k: Kernel, v: Values, which: "base" | "top"): Manifold {
+  const S = scaleLayout(v);
+  const side = which === "base" ? 1 : -1; // the platform's pad is at the other end
+  const hole = which === "base" ? S.baseHole : S.topHole;
+  let plate = roundedRect(k, -S.size / 2, -S.size / 2, S.size, S.size, 8).extrude(S.t);
+  const x0 = side > 0 ? -S.cl / 2 : S.cl / 2 - S.padL;
+  plate = plate.add(roundedRect(k, x0, -(S.cw / 2 + 3), S.padL, S.cw + 6, 1).extrude(S.pad + 0.01).translate([0, 0, S.t - 0.01]));
+  for (const hx of S.holesX) {
+    const x = side * hx;
+    plate = plate.subtract(zHole(k, x, 0, hole));
+    // Room for the bolt's head in the outside face, which is on the bed.
+    plate = plate.subtract(k.Manifold.cylinder(Math.min(3, S.t - 2) + 1, hole / 2 + 2, hole / 2 + 2, HOLE_SEG).translate([x, 0, -1]));
+  }
+  return plate;
+}
+
+const scaleParams = (): Param[] => [
+  { key: "size", kind: "number", value: 120, min: 100, max: 200, step: 1 },
+  { key: "thickness", kind: "number", value: 6, min: 5, max: 10, step: 0.5 },
+  { key: "pad", kind: "number", value: 6, min: 3, max: 12, step: 0.5 },
+  { key: "cellLength", kind: "number", value: 80, min: 60, max: 100, step: 0.5 },
+  { key: "cellWidth", kind: "number", value: 12.7, min: 10, max: 20, step: 0.1 },
+  { key: "boltSpacing", kind: "number", value: 15, min: 8, max: 25, step: 0.5 },
+  { key: "boltInset", kind: "number", value: 5, min: 3, max: 10, step: 0.5 },
+  { key: "baseHole", kind: "number", value: 4.4, min: 3.4, max: 6.5, step: 0.1 },
+  { key: "topHole", kind: "number", value: 5.4, min: 3.4, max: 6.5, step: 0.1 },
+];
+
+// --- Display frame: a front for a display module, with a stand ---------------------
+
+/**
+ * Every measurement of the display frame, shared with the tests. The defaults
+ * are a 16x2 character LCD (HD44780): an 80 x 36 mm board with M3 holes 75 x 31
+ * apart, and a metal frame 71 x 24 mm standing about 7 mm off the board's front.
+ */
+export const LCD1602 = { frame: [71.2, 24.2] as [number, number] };
+
+export function frameLayout(v: Values) {
+  const pcb = [num(v, "boardWidth"), num(v, "boardHeight")] as [number, number];
+  const holes = [Math.min(num(v, "holesX"), pcb[0] - 2), Math.min(num(v, "holesY"), pcb[1] - 2)] as [number, number];
+  const win = [Math.min(num(v, "windowWidth"), pcb[0] - 4), Math.min(num(v, "windowHeight"), pcb[1] - 4)] as [number, number];
+  const border = num(v, "border");
+  const t = num(v, "thickness");
+  const depth = num(v, "depth");
+  const outer = [pcb[0] + 2 * border, pcb[1] + 2 * border] as [number, number];
+  const legT = Math.min(3, border - 1);
+  return { pcb, holes, win, winX: num(v, "windowX"), winY: num(v, "windowY"), border, t, depth, outer, legT, stand: on(v, "stand"), pilot: num(v, "pilot") };
+}
+
+function displayFrame(k: Kernel, v: Values): Manifold {
+  const F = frameLayout(v);
+  // The front, face down on the bed.
+  let frame = roundedRect(k, -F.outer[0] / 2, -F.outer[1] / 2, F.outer[0], F.outer[1], 3).extrude(F.t);
+  // Posts the board screws to from behind; the screws cut their own thread.
+  const posts: Manifold[] = [];
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) posts.push(k.Manifold.cylinder(F.depth + 0.01, 3, 3, SEG).translate([(sx * F.holes[0]) / 2, (sy * F.holes[1]) / 2, F.t - 0.01]));
+  frame = frame.add(k.Manifold.union(posts));
+  if (F.stand) {
+    // A leg at each end, beside the board: it props the frame up, leaning back about 20 degrees.
+    const y0 = -F.outer[1] / 2;
+    const d = 30;
+    const a = Math.min(30, F.outer[1] * 0.7);
+    const e = (F.t + d) * Math.tan((20 * Math.PI) / 180);
+    const tri = k.CrossSection.ofPolygons([[[y0, F.t - 0.01], [y0 + a, F.t - 0.01], [y0 - e, F.t + d]]]);
+    for (const s of [-1, 1]) {
+      const x0 = s > 0 ? F.pcb[0] / 2 + 0.5 : -F.pcb[0] / 2 - 0.5 - F.legT;
+      frame = frame.add(alongX(tri, x0, x0 + F.legT));
+    }
+  }
+  frame = frame.subtract(roundedRect(k, F.winX - F.win[0] / 2, F.winY - F.win[1] / 2, F.win[0], F.win[1], 1).extrude(F.t + F.depth + 2).translate([0, 0, -1]));
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) frame = frame.subtract(zHole(k, (sx * F.holes[0]) / 2, (sy * F.holes[1]) / 2, F.pilot, F.t + 0.6));
+  return frame;
+}
+
 // --- Fit test -------------------------------------------------------------------
 
 /**
@@ -582,7 +766,47 @@ export const PART_DEFS: PartDef[] = [
   { id: "shield-top", params: shieldParams(), make: (k, v) => shieldPiece(k, v, "top") },
   { id: "shield-base", params: shieldParams(), make: (k, v) => shieldPiece(k, v, "base") },
   { id: "fit-test", params: [], make: (k) => fitTest(k) },
+  {
+    id: "pan-tilt",
+    params: [
+      { key: "bodyLength", kind: "number", value: 22.8, min: 20, max: 26, step: 0.1 },
+      { key: "bodyWidth", kind: "number", value: 12.6, min: 11, max: 15, step: 0.1 },
+      { key: "tabHeight", kind: "number", value: 15.8, min: 12, max: 20, step: 0.1 },
+      { key: "holeSpacing", kind: "number", value: 27.8, min: 26, max: 32, step: 0.1 },
+      { key: "clearance", kind: "number", value: 0.3, min: 0.1, max: 1, step: 0.05 },
+      { key: "tilt", kind: "bool", value: true },
+    ],
+    make: panTilt,
+  },
+  { id: "scale-base", params: scaleParams(), make: (k, v) => scalePlate(k, v, "base") },
+  { id: "scale-top", params: scaleParams(), make: (k, v) => scalePlate(k, v, "top") },
+  {
+    id: "display-frame",
+    params: [
+      { key: "boardWidth", kind: "number", value: 80, min: 30, max: 160, step: 0.1 },
+      { key: "boardHeight", kind: "number", value: 36, min: 20, max: 100, step: 0.1 },
+      { key: "holesX", kind: "number", value: 75, min: 20, max: 155, step: 0.1 },
+      { key: "holesY", kind: "number", value: 31, min: 10, max: 95, step: 0.1 },
+      { key: "windowWidth", kind: "number", value: 66, min: 10, max: 150, step: 0.5 },
+      { key: "windowHeight", kind: "number", value: 17, min: 5, max: 90, step: 0.5 },
+      { key: "windowX", kind: "number", value: 0, min: -20, max: 20, step: 0.5 },
+      { key: "windowY", kind: "number", value: 0, min: -20, max: 20, step: 0.5 },
+      { key: "depth", kind: "number", value: 7.5, min: 2, max: 20, step: 0.5 },
+      { key: "border", kind: "number", value: 5, min: 4, max: 15, step: 0.5 },
+      { key: "thickness", kind: "number", value: 2.5, min: 2, max: 5, step: 0.5 },
+      { key: "pilot", kind: "number", value: 2.6, min: 2, max: 3.4, step: 0.1 },
+      { key: "stand", kind: "bool", value: true },
+    ],
+    make: displayFrame,
+  },
 ];
+
+/** How many separate pieces a part prints as. */
+export function pieceCount(part: string, v: Values): number {
+  if (part === "board-case" || part === "fit-test") return 2;
+  if (part === "pan-tilt") return on(v, "tilt") ? 3 : 2;
+  return 1;
+}
 
 export const partDef = (id: string): PartDef | undefined => PART_DEFS.find((d) => d.id === id);
 
