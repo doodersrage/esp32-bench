@@ -14,18 +14,18 @@
     "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
-    "@codemirror/commands": "6.11.1",
+    "@codemirror/commands": "6.11.2",
     "@codemirror/lang-cpp": "6.0.3",
     "@codemirror/language": "6.13.1",
-    "@codemirror/lint": "6.9.7",
+    "@codemirror/lint": "6.9.8",
     "@codemirror/state": "6.7.6",
-    "@codemirror/view": "6.43.15",
+    "@codemirror/view": "6.44.2",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@fontsource/saira-condensed": "^5.3.0",
     "@lezer/highlight": "1.2.5",
     "@resvg/resvg-js": "2.6.2",
-    "astro": "^7.2.0",
+    "astro": "^7.4.13",
     "esp-web-tools": "^10.5.2",
     "esptool-js": "0.7.1",
     "fflate": "0.8.3",
@@ -33,7 +33,7 @@
     "satori": "0.63.2"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "ajv": "8.20.0"
   },
   "overrides": {
