@@ -25,7 +25,7 @@ export const TOOL_CARDS: Record<string, { name: string; sum: string; meta: Tag[]
   },
   prints: {
     name: "3D-printable parts for ESP32 projects",
-    sum: "Board cases, a robot car chassis, sensor mounts and a balance bot frame. Change any measurement, then download 3MF or STL.",
+    sum: "Board cases, a robot car chassis, a pan-tilt mount, scale plates and an LCD frame. Change any measurement, then download 3MF or STL.",
     meta: [{ text: "3MF + STL", tone: "ink" }, { text: "Made from code", tone: "ok" }, { text: "Customise in the browser" }],
   },
   partitions: {
