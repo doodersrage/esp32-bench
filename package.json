@@ -30,7 +30,7 @@
     "esptool-js": "0.7.1",
     "fflate": "0.8.3",
     "manifold-3d": "3.5.5",
-    "satori": "0.63.2"
+    "satori": "0.64.1"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
