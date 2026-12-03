@@ -27,7 +27,7 @@ const PAGES: [string, string, string, string][] = [
   ["/tools/", "Tools", "Backtrace decoder, flasher, partition builder and more.", "tools"],
   ["/flames/", "Hall of flames", "Real ESP32 failures and what was actually wrong.", "failures debugging stories"],
   ["/about/", "About ESP32 Bench", "How projects are tested, privacy, buy links and credits.", "about privacy affiliate license probeharbor"],
-  ["/prints/", "3D-printable parts", "Cases for the boards, a robot car chassis, sensor mounts and a balance bot frame, as 3MF and STL.", "3d print printer printable stl 3mf case enclosure box chassis bracket mount frame lid"],
+  ["/prints/", "3D-printable parts", "Cases for the boards, a robot car chassis, a servo pan-tilt mount, scale plates, an LCD frame and sensor mounts, as 3MF and STL.", "3d print printer printable stl 3mf case enclosure box chassis bracket mount frame lid servo pan tilt scale load cell lcd"],
   ["/prints/make/", "Part maker", "Change the measurements of a printable case, chassis or mount and download it.", "3d print customise customize parametric openscad size measurements"],
   ["/shop/", "Shopping list", "One merged parts list, with buy links, for the projects you pick.", "shopping list parts buy bom order kit"],
   ["/changes/", "What's new", "Release notes, newest first. Also an RSS feed.", "changelog release notes rss news"],
