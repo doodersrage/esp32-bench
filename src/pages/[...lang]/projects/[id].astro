@@ -45,6 +45,8 @@ interface Props {
 }
 
 const { p } = Astro.props;
+/** Guides for projects without a ProbeHarbor block go at the end of the field notes. */
+const noteGuides = p.tags.includes("probeharbor") ? [] : (p.phGuides ?? []);
 // Boards the desktop app's library sweep saw this project print its expected output on,
 // in its simulator (src/data/desktop-sim.json, from esp32-desktop's tests/library/site_runs.py).
 const simBoards = ((DESKTOP_SIM.runs as Record<string, string[]>)[p.id] ?? []).map((b) => boardById(b as BoardId)?.short ?? b);
@@ -208,7 +210,8 @@ const previewBoards = Object.fromEntries(BOARDS.filter((b) => b.id === "esp32" |
       <p class="cap left" data-keep-status role="status" hidden></p>
       {
         p.tags.includes("probeharbor") && (
-          <p class="phcredit">
+          <div class="phcredit">
+          <p>
             <Fragment set:html={t(p.probeharbor ? "phFor" : "phFrom", { ph: `<a href="${PROBEHARBOR.url}">ProbeHarbor</a>`, blurb: t("phBlurb") })} />{" "}
             <Fragment
               set:html={
@@ -220,6 +223,17 @@ const previewBoards = Object.fromEntries(BOARDS.filter((b) => b.id === "esp32" |
               }
             />
           </p>
+          {p.phGuides && p.phGuides.length > 0 && (
+            <>
+              <p class="phguides-title">{t("phGuides")}</p>
+              <ul class="phguides">
+                {p.phGuides.map((g) => (
+                  <li><a href={g.href} hreflang="en">{tc(g.label)}</a></li>
+                ))}
+              </ul>
+            </>
+          )}
+          </div>
         )
       }
     </div>
@@ -535,11 +549,14 @@ const previewBoards = Object.fromEntries(BOARDS.filter((b) => b.id === "esp32" |
     </div>
 
     {
-      p.notes && (
+      (p.notes || noteGuides.length > 0) && (
         <div>
           <h2 class="h3 mb">{t("fieldNotes")}</h2>
           <ul class="notes">
-            {p.notes.map((n) => <li>{tc(n)}</li>)}
+            {(p.notes ?? []).map((n) => <li>{tc(n)}</li>)}
+            {noteGuides.map((g) => (
+              <li set:html={t("phGuideNote", { link: `<a href="${escapeHtml(g.href)}" hreflang="en">${escapeHtml(tc(g.label))}</a>` })} />
+            ))}
           </ul>
         </div>
       )
@@ -579,6 +596,9 @@ const previewBoards = Object.fromEntries(BOARDS.filter((b) => b.id === "esp32" |
   .kicon :global(svg) { width: 28px; height: 28px; }
   .phcredit { padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ok); font-size: 0.92rem; max-width: 75ch; }
   .phcredit a { color: var(--accent); }
+  .phcredit p { margin: 0; max-width: none; }
+  .phcredit .phguides-title { margin-top: 8px; }
+  .phcredit .phguides { margin: 4px 0 0; padding-left: 1.2em; }
   .labrun { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ok); min-width: 0; }
   .labrun :global(.labhead) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .labrun :global(.labwhen) { font: 400 0.8rem/1.2 var(--mono); color: var(--muted); margin-left: auto; }

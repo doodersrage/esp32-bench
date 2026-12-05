@@ -402,7 +402,7 @@ export const ABOUT = defineStrings({
       "In Chrome or Edge, use the {install} button in the header, or the install icon in the address bar. The installed app opens in its own window, and pages you have opened work without a connection.",
     probeH: "ProbeHarbor",
     probe:
-      "The hardware-tested pins, the probe firmware, the ProbeHarbor sketches and several failures in the Hall of Flames come from <a href='{probeUrl}'>ProbeHarbor</a>, open-source freeze and flood monitoring for garages, workshops, attics and crawlspaces, with live charts and alerts. Its code is on <a href='{probeRepo}'>GitHub</a>.",
+      "The hardware-tested pins, the probe firmware, the ProbeHarbor sketches and several failures in the Hall of Flames come from <a href='{probeUrl}'>ProbeHarbor</a>, source-available freeze and flood monitoring for garages, workshops, attics and crawlspaces, with live charts and alerts. Its code is on <a href='{probeRepo}'>GitHub</a>.",
     sourceH: "Source and contributing",
     source:
       "ESP32 Bench is open source: the site, the sketches, the report API, the uptime monitor and the hardware lab runner are all in the <a href='{repo}'>esp32-bench repository</a> on GitHub. Corrections, new projects and build reports are welcome as issues or pull requests; the repository's CONTRIBUTING guide explains how. Comments on the site's pages live separately, in the <a href='{discussions}'>esp32-bench-community</a> discussions.",
@@ -447,7 +447,7 @@ export const ABOUT = defineStrings({
       "En Chrome o Edge, usa el botón {install} de la cabecera o el icono de instalar de la barra de direcciones. La app instalada se abre en su propia ventana, y las páginas que ya abriste funcionan sin conexión.",
     probeH: "ProbeHarbor",
     probe:
-      "Los pines probados en hardware, el firmware de la sonda, los sketches de ProbeHarbor y varios fallos del Hall of Flames vienen de <a href='{probeUrl}'>ProbeHarbor</a>, un sistema de código abierto que vigila heladas e inundaciones en garajes, talleres, desvanes y sótanos, con gráficas en vivo y alertas. Su código está en <a href='{probeRepo}'>GitHub</a>.",
+      "Los pines probados en hardware, el firmware de la sonda, los sketches de ProbeHarbor y varios fallos del Hall of Flames vienen de <a href='{probeUrl}'>ProbeHarbor</a>, un sistema de código fuente disponible que vigila heladas e inundaciones en garajes, talleres, desvanes y sótanos, con gráficas en vivo y alertas. Su código está en <a href='{probeRepo}'>GitHub</a>.",
     sourceH: "Código fuente y cómo contribuir",
     source:
       "ESP32 Bench es de código abierto: el sitio, los sketches, la API de informes, el monitor de disponibilidad y el ejecutor del laboratorio de hardware están todos en el <a href='{repo}'>repositorio esp32-bench</a> de GitHub. Las correcciones, los proyectos nuevos y los informes de montaje son bienvenidos como issues o pull requests; la guía CONTRIBUTING del repositorio explica cómo. Los comentarios de las páginas del sitio van aparte, en las discusiones de <a href='{discussions}'>esp32-bench-community</a>.",
@@ -492,7 +492,7 @@ export const ABOUT = defineStrings({
       "In Chrome oder Edge nutzt du die Schaltfläche „{install}“ in der Kopfzeile oder das Installationssymbol in der Adressleiste. Die installierte App öffnet sich in einem eigenen Fenster, und Seiten, die du schon geöffnet hast, funktionieren ohne Verbindung.",
     probeH: "ProbeHarbor",
     probe:
-      "Die auf Hardware getesteten Pins, die Sonden-Firmware, die ProbeHarbor-Sketches und mehrere Fehlschläge in der Hall of Flames stammen von <a href='{probeUrl}'>ProbeHarbor</a>, einer Open-Source-Überwachung für Frost und Wasser in Garagen, Werkstätten, Dachböden und Kriechkellern, mit Live-Diagrammen und Alarmen. Der Code liegt auf <a href='{probeRepo}'>GitHub</a>.",
+      "Die auf Hardware getesteten Pins, die Sonden-Firmware, die ProbeHarbor-Sketches und mehrere Fehlschläge in der Hall of Flames stammen von <a href='{probeUrl}'>ProbeHarbor</a>, einer Source-Available-Überwachung für Frost und Wasser in Garagen, Werkstätten, Dachböden und Kriechkellern, mit Live-Diagrammen und Alarmen. Der Code liegt auf <a href='{probeRepo}'>GitHub</a>.",
     sourceH: "Quellcode und Mitmachen",
     source:
       "ESP32 Bench ist Open Source: die Website, die Sketches, die Report-API, der Uptime-Monitor und der Runner für das Hardware-Labor liegen alle im <a href='{repo}'>esp32-bench-Repository</a> auf GitHub. Korrekturen, neue Projekte und Bauberichte sind als Issues oder Pull Requests willkommen; der CONTRIBUTING-Leitfaden im Repository erklärt, wie. Kommentare zu den Seiten der Website liegen getrennt davon in den Diskussionen von <a href='{discussions}'>esp32-bench-community</a>.",
@@ -537,7 +537,7 @@ export const ABOUT = defineStrings({
       "Dans Chrome ou Edge, utilisez le bouton « {install} » de l’en-tête, ou l’icône d’installation dans la barre d’adresse. L’application installée s’ouvre dans sa propre fenêtre, et les pages déjà ouvertes fonctionnent sans connexion.",
     probeH: "ProbeHarbor",
     probe:
-      "Les broches testées sur du matériel, le firmware de la sonde, les sketches ProbeHarbor et plusieurs échecs du Hall of Flames viennent de <a href='{probeUrl}'>ProbeHarbor</a>, une surveillance open source du gel et des inondations pour garages, ateliers, greniers et vides sanitaires, avec graphiques en direct et alertes. Son code est sur <a href='{probeRepo}'>GitHub</a>.",
+      "Les broches testées sur du matériel, le firmware de la sonde, les sketches ProbeHarbor et plusieurs échecs du Hall of Flames viennent de <a href='{probeUrl}'>ProbeHarbor</a>, une surveillance à code source disponible du gel et des inondations pour garages, ateliers, greniers et vides sanitaires, avec graphiques en direct et alertes. Son code est sur <a href='{probeRepo}'>GitHub</a>.",
     sourceH: "Code source et contributions",
     source:
       "ESP32 Bench est open source : le site, les sketches, l’API des rapports, le moniteur de disponibilité et l’exécuteur du labo matériel sont tous dans le <a href='{repo}'>dépôt esp32-bench</a> sur GitHub. Les corrections, nouveaux projets et rapports de montage sont les bienvenus sous forme d’issues ou de pull requests ; le guide CONTRIBUTING du dépôt explique comment faire. Les commentaires des pages du site sont à part, dans les discussions de <a href='{discussions}'>esp32-bench-community</a>.",
@@ -582,7 +582,7 @@ export const ABOUT = defineStrings({
       "No Chrome ou no Edge, use o botão “{install}” no cabeçalho ou o ícone de instalar na barra de endereço. O app instalado abre na própria janela, e as páginas que você já abriu funcionam sem conexão.",
     probeH: "ProbeHarbor",
     probe:
-      "Os pinos testados em hardware, o firmware da sonda, os sketches do ProbeHarbor e várias falhas do Hall of Flames vêm do <a href='{probeUrl}'>ProbeHarbor</a>, um monitoramento de código aberto contra congelamento e alagamento para garagens, oficinas, sótãos e porões, com gráficos ao vivo e alertas. O código está no <a href='{probeRepo}'>GitHub</a>.",
+      "Os pinos testados em hardware, o firmware da sonda, os sketches do ProbeHarbor e várias falhas do Hall of Flames vêm do <a href='{probeUrl}'>ProbeHarbor</a>, um monitoramento de código-fonte disponível contra congelamento e alagamento para garagens, oficinas, sótãos e porões, com gráficos ao vivo e alertas. O código está no <a href='{probeRepo}'>GitHub</a>.",
     sourceH: "Código-fonte e como contribuir",
     source:
       "O ESP32 Bench é de código aberto: o site, os sketches, a API de relatórios, o monitor de disponibilidade e o executor do laboratório de hardware estão todos no <a href='{repo}'>repositório esp32-bench</a> no GitHub. Correções, projetos novos e relatos de montagem são bem-vindos como issues ou pull requests; o guia CONTRIBUTING do repositório explica como. Os comentários das páginas do site ficam à parte, nas discussões do <a href='{discussions}'>esp32-bench-community</a>.",

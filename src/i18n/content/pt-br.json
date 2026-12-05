@@ -1283,5 +1283,10 @@
  "or ESP32-C3-DevKitM-1": "ou ESP32-C3-DevKitM-1",
  "or ESP32-S3-DevKitC-1": "ou ESP32-S3-DevKitC-1",
  "or a MAX31855 module with K-type thermocouple": "ou um módulo MAX31855 com termopar tipo K",
- "or a push button, for testing": "ou um botão, para testar"
+ "or a push button, for testing": "ou um botão, para testar",
+ "Why a DS18B20 reads -127 or 85°C": "Por que um DS18B20 mostra -127 ou 85 °C",
+ "Get a phone alert from this sensor": "Receba no celular um alerta deste sensor",
+ "Get a phone alert from your probe": "Receba no celular um alerta da sua sonda",
+ "Get the same alert on your phone": "Receba o mesmo alerta no celular",
+ "Get an alert when a probe goes quiet": "Receba um alerta quando uma sonda parar de enviar dados"
 }
