@@ -6,6 +6,7 @@ import { FLAMES } from "../../data/flames";
 import { explainLog } from "../../lib/crash";
 import { checkErrors } from "../../lib/errors-check";
 import { localLink } from "../../lib/paths";
+import { updatedOn } from "../../lib/updated";
 
 const link = localLink(Astro.currentLocale);
 
@@ -33,6 +34,8 @@ const tool = TOOL_LINKS[e.slug];
 const subject = e.match.length > 70 ? e.title : e.match;
 // Questions and answers, the way people ask about an error (and the way
 // answer engines quote a page).
+const updated = updatedOn(`errors/${e.slug}`, e);
+const updatedText = new Date(`${updated}T12:00:00Z`).toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 const faqLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -45,7 +48,7 @@ const faqLd = {
 };
 ---
 
-<Base title={e.short ?? e.title} description={e.search} current="errors" image={`/og/errors/${e.slug}.png`} jsonLd={faqLd} article>
+<Base title={e.short ?? e.title} description={e.search} current="errors" image={`/og/errors/${e.slug}.png`} jsonLd={faqLd} article={{ modified: updated }} markdown={`/errors/${e.slug}.md`}>
   <section class="view">
     <a class="back" href={link("/errors/")}>← All errors</a>
 
@@ -54,6 +57,7 @@ const faqLd = {
       <div class="meta">
         <span class="tag lvl">{group[1]}</span>
         {e.keys && <span class="tag ok">Recognised by the crash translator</span>}
+        <time class="tag" datetime={updated}>Updated {updatedText}</time>
       </div>
     </div>
 

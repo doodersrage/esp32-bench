@@ -11,7 +11,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "deploy": "astro build && cf deploy dist && node scripts/indexnow.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "stamp-updated": "node --experimental-strip-types --no-warnings --import ./scripts/lib/site-data.mjs scripts/stamp-updated.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.2",

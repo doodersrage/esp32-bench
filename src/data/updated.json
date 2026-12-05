@@ -1,0 +1,446 @@
+{
+ "boards/esp32": {
+  "hash": "58cd3a301f193dda",
+  "date": "2026-11-12"
+ },
+ "boards/esp32-cam": {
+  "hash": "11de1830ef3e7d7b",
+  "date": "2026-11-12"
+ },
+ "boards/esp32-doit": {
+  "hash": "6a12ef0670fa0604",
+  "date": "2026-11-13"
+ },
+ "boards/esp32c3": {
+  "hash": "e3edb31c87c0d8e5",
+  "date": "2026-11-12"
+ },
+ "boards/esp32c3-supermini": {
+  "hash": "ac23aa872a1f72ff",
+  "date": "2026-11-13"
+ },
+ "boards/esp32c6": {
+  "hash": "d05e68729a31d1a4",
+  "date": "2026-11-12"
+ },
+ "boards/esp32s2": {
+  "hash": "d1ec4f5b24184275",
+  "date": "2026-11-12"
+ },
+ "boards/esp32s3": {
+  "hash": "44bba5ea40e818da",
+  "date": "2026-11-12"
+ },
+ "boards/xiao-esp32c3": {
+  "hash": "7cf469c85d9c6c47",
+  "date": "2026-11-12"
+ },
+ "boards/xiao-esp32s3": {
+  "hash": "be19cd142e9dcb46",
+  "date": "2026-11-12"
+ },
+ "errors/abort-was-called": {
+  "hash": "fa59379b576a068b",
+  "date": "2026-11-30"
+ },
+ "errors/assert-failed": {
+  "hash": "4e8ccc197675d14f",
+  "date": "2026-11-30"
+ },
+ "errors/brownout-detector-was-triggered": {
+  "hash": "4baa49b69f80fe4c",
+  "date": "2026-11-30"
+ },
+ "errors/cache-disabled-but-cached-memory-region-accessed": {
+  "hash": "a8b1cffd1d9c881c",
+  "date": "2026-11-30"
+ },
+ "errors/corrupt-heap": {
+  "hash": "0ac7b2866536539c",
+  "date": "2026-11-30"
+ },
+ "errors/could-not-open-port": {
+  "hash": "f6e2a37cd1988b7f",
+  "date": "2026-11-30"
+ },
+ "errors/decode-esp32-backtrace": {
+  "hash": "023347998ca1f2f4",
+  "date": "2026-12-01"
+ },
+ "errors/deepsleep-reset": {
+  "hash": "1df504b6155d17ae",
+  "date": "2026-11-30"
+ },
+ "errors/failed-to-connect-no-serial-data-received": {
+  "hash": "aa685590b953edc3",
+  "date": "2026-11-30"
+ },
+ "errors/flash-read-err": {
+  "hash": "4bf61264d40ac500",
+  "date": "2026-11-30"
+ },
+ "errors/guru-meditation-illegalinstruction": {
+  "hash": "5a66dd1525aa50c0",
+  "date": "2026-11-30"
+ },
+ "errors/guru-meditation-instrfetchprohibited": {
+  "hash": "47f6ea258bf86e0a",
+  "date": "2026-12-01"
+ },
+ "errors/guru-meditation-integerdividebyzero": {
+  "hash": "15dc6a73d8e111f0",
+  "date": "2026-11-30"
+ },
+ "errors/guru-meditation-loadprohibited": {
+  "hash": "a99e6a738ff6e0da",
+  "date": "2026-11-30"
+ },
+ "errors/guru-meditation-storeprohibited": {
+  "hash": "c5ae4bcf6da2be7c",
+  "date": "2026-11-30"
+ },
+ "errors/interrupt-wdt-timeout": {
+  "hash": "3a41e5cefe9c71e3",
+  "date": "2026-11-30"
+ },
+ "errors/invalid-header": {
+  "hash": "8179f4f680556dfe",
+  "date": "2026-11-30"
+ },
+ "errors/rtcwdt-rtc-reset": {
+  "hash": "565f039f7e724173",
+  "date": "2026-11-30"
+ },
+ "errors/sketch-too-big": {
+  "hash": "98034df7aebcbd0e",
+  "date": "2026-11-30"
+ },
+ "errors/stack-canary-watchpoint": {
+  "hash": "1693b011e0317e7a",
+  "date": "2026-11-30"
+ },
+ "errors/stack-smashing-protect-failure": {
+  "hash": "ff44507670811f2f",
+  "date": "2026-11-30"
+ },
+ "errors/sw-cpu-reset": {
+  "hash": "cceac575adafb6ab",
+  "date": "2026-12-01"
+ },
+ "errors/task-watchdog-got-triggered": {
+  "hash": "a73bd8ed17ccab85",
+  "date": "2026-11-30"
+ },
+ "errors/timed-out-waiting-for-packet-header": {
+  "hash": "cca0bfccfc0eb9ca",
+  "date": "2026-11-30"
+ },
+ "errors/usb-uart-chip-reset": {
+  "hash": "82ae9a86e1a671c5",
+  "date": "2026-11-30"
+ },
+ "errors/waiting-for-download": {
+  "hash": "93ca4d32f1745c49",
+  "date": "2026-11-30"
+ },
+ "errors/watchdog-reset-tg0wdt-sys-reset": {
+  "hash": "b31e41e5550bcd18",
+  "date": "2026-11-30"
+ },
+ "projects/approval-key": {
+  "hash": "b506c3af3b1a0e18",
+  "date": "2026-12-02"
+ },
+ "projects/auto-fan": {
+  "hash": "dcac79b82c455ac0",
+  "date": "2026-11-30"
+ },
+ "projects/balance-bot": {
+  "hash": "6325e59032857fb4",
+  "date": "2026-11-30"
+ },
+ "projects/battery-sensor": {
+  "hash": "5d7288566ebd2275",
+  "date": "2026-12-05"
+ },
+ "projects/ble-control": {
+  "hash": "1c11d9a99a9bb14c",
+  "date": "2026-12-02"
+ },
+ "projects/ble-scan": {
+  "hash": "20cd065151ea8af5",
+  "date": "2026-11-30"
+ },
+ "projects/blink": {
+  "hash": "d3148ab1554f2100",
+  "date": "2026-11-11"
+ },
+ "projects/bme280-serial": {
+  "hash": "e9ebe559581991db",
+  "date": "2026-11-30"
+ },
+ "projects/bme280-web": {
+  "hash": "c0f2059729d4895c",
+  "date": "2026-11-30"
+ },
+ "projects/co2-monitor": {
+  "hash": "583de607629d11eb",
+  "date": "2026-11-30"
+ },
+ "projects/deep-sleep": {
+  "hash": "8e218eb15ae51887",
+  "date": "2026-11-13"
+ },
+ "projects/dht22": {
+  "hash": "f0947abccf0c1425",
+  "date": "2026-11-12"
+ },
+ "projects/dice": {
+  "hash": "f19f34436cec816a",
+  "date": "2026-11-30"
+ },
+ "projects/epaper": {
+  "hash": "f0024b6c1c2eeaa7",
+  "date": "2026-12-05"
+ },
+ "projects/esp-now": {
+  "hash": "2cac5eed15aead16",
+  "date": "2026-11-30"
+ },
+ "projects/esp32-cam-stream": {
+  "hash": "72e1ef9ea3c3748b",
+  "date": "2026-11-30"
+ },
+ "projects/fire-lamp": {
+  "hash": "984868da912e025a",
+  "date": "2026-11-30"
+ },
+ "projects/hcsr04": {
+  "hash": "ec5712559bc0dd4e",
+  "date": "2026-11-12"
+ },
+ "projects/i2c-scan": {
+  "hash": "238c11fb0840adb8",
+  "date": "2026-11-12"
+ },
+ "projects/i2s-speaker": {
+  "hash": "098a36699cc51351",
+  "date": "2026-11-30"
+ },
+ "projects/ir-remote": {
+  "hash": "a84aaab157c6ea0f",
+  "date": "2026-11-30"
+ },
+ "projects/ir-sweep": {
+  "hash": "5cd1f302205b5839",
+  "date": "2026-11-30"
+ },
+ "projects/joystick-turret": {
+  "hash": "713f723f35de773c",
+  "date": "2026-11-30"
+ },
+ "projects/keypad-lock": {
+  "hash": "e37d946004b9ea61",
+  "date": "2026-11-30"
+ },
+ "projects/laser-distance": {
+  "hash": "1a5a6263a0fe18ea",
+  "date": "2026-11-30"
+ },
+ "projects/led-matrix": {
+  "hash": "ee702bf0ad6c284c",
+  "date": "2026-11-30"
+ },
+ "projects/level-platform": {
+  "hash": "c81090f0b2471905",
+  "date": "2026-11-30"
+ },
+ "projects/line-follower": {
+  "hash": "94969fe127f190c1",
+  "date": "2026-11-30"
+ },
+ "projects/macro-pad": {
+  "hash": "107b42037154b09e",
+  "date": "2026-11-30"
+ },
+ "projects/morse-decoder": {
+  "hash": "2a7aee7396e60790",
+  "date": "2026-11-30"
+ },
+ "projects/mqtt-ha": {
+  "hash": "0fa9a4e0ee7d0166",
+  "date": "2026-12-05"
+ },
+ "projects/neopixel": {
+  "hash": "358b37e75488b8a6",
+  "date": "2026-11-30"
+ },
+ "projects/nrf24-link": {
+  "hash": "739f9274e7fc3330",
+  "date": "2026-11-30"
+ },
+ "projects/ntp-clock": {
+  "hash": "b63df8500a06f5fd",
+  "date": "2026-11-30"
+ },
+ "projects/obstacle-car": {
+  "hash": "d256fd5505b3b95f",
+  "date": "2026-11-30"
+ },
+ "projects/oled": {
+  "hash": "e8a6510dc5e771bf",
+  "date": "2026-11-11"
+ },
+ "projects/oled-pong": {
+  "hash": "0bfc618966967d11",
+  "date": "2026-11-30"
+ },
+ "projects/ota": {
+  "hash": "1908c64f919468f1",
+  "date": "2026-11-30"
+ },
+ "projects/outdoor-weather": {
+  "hash": "126f6c1ece609ddd",
+  "date": "2026-11-30"
+ },
+ "projects/ph-display": {
+  "hash": "8a5f986f83d516a0",
+  "date": "2026-12-05"
+ },
+ "projects/ph-door": {
+  "hash": "e09f11971a02ab00",
+  "date": "2026-11-13"
+ },
+ "projects/ph-ds18b20": {
+  "hash": "2da7677418e74374",
+  "date": "2026-12-05"
+ },
+ "projects/ph-ds18b20-portal": {
+  "hash": "245cdaa03cba879d",
+  "date": "2026-12-05"
+ },
+ "projects/ph-lcd": {
+  "hash": "645f8fccc77b028b",
+  "date": "2026-12-05"
+ },
+ "projects/ph-leak": {
+  "hash": "70f2c680bc1bee39",
+  "date": "2026-11-13"
+ },
+ "projects/ph-max31855": {
+  "hash": "fa17d1af057eb1e5",
+  "date": "2026-11-13"
+ },
+ "projects/ph-max6675": {
+  "hash": "db6f9034a291dda8",
+  "date": "2026-11-13"
+ },
+ "projects/ph-motion": {
+  "hash": "dfa3c0c514db62a9",
+  "date": "2026-11-30"
+ },
+ "projects/ph-power": {
+  "hash": "24ad7d0b8af3b45e",
+  "date": "2026-11-13"
+ },
+ "projects/phone-alert": {
+  "hash": "821adbdbb85373d2",
+  "date": "2026-11-30"
+ },
+ "projects/plant-waterer": {
+  "hash": "f70b53502939f46b",
+  "date": "2026-11-30"
+ },
+ "projects/power-meter": {
+  "hash": "3fa614a6fc3cdd70",
+  "date": "2026-11-30"
+ },
+ "projects/presence-radar": {
+  "hash": "d6e005d5e49ec7e9",
+  "date": "2026-11-30"
+ },
+ "projects/probeharbor-probe": {
+  "hash": "560d53546409e805",
+  "date": "2026-12-05"
+ },
+ "projects/reaction-timer": {
+  "hash": "aabe7926e6dc92e9",
+  "date": "2026-11-30"
+ },
+ "projects/relay-servo": {
+  "hash": "637b1de8e819509b",
+  "date": "2026-11-30"
+ },
+ "projects/remote-car": {
+  "hash": "5aeba22a8f3d0536",
+  "date": "2026-11-30"
+ },
+ "projects/rfid-reader": {
+  "hash": "9c9f981adb7db446",
+  "date": "2026-11-30"
+ },
+ "projects/rtc-clock": {
+  "hash": "2267032cc8c4e34d",
+  "date": "2026-11-30"
+ },
+ "projects/scale": {
+  "hash": "0f7188f6e8db6caa",
+  "date": "2026-11-30"
+ },
+ "projects/sd-logger": {
+  "hash": "11cbd0ed69088a79",
+  "date": "2026-11-30"
+ },
+ "projects/simon": {
+  "hash": "6aaf011e61243cea",
+  "date": "2026-11-30"
+ },
+ "projects/sound-meter": {
+  "hash": "eb88a8b70371a1da",
+  "date": "2026-11-30"
+ },
+ "projects/stepper-28byj": {
+  "hash": "7624e8e6a6f573cd",
+  "date": "2026-11-30"
+ },
+ "projects/talking-plant": {
+  "hash": "ff0a5a91d067b33a",
+  "date": "2026-11-30"
+ },
+ "projects/tft-display": {
+  "hash": "a26a41d69c4581ce",
+  "date": "2026-11-30"
+ },
+ "projects/theremin": {
+  "hash": "ce31307ca9192212",
+  "date": "2026-11-30"
+ },
+ "projects/thermocouple": {
+  "hash": "3c5c00ea62cbcd10",
+  "date": "2026-11-30"
+ },
+ "projects/touch-piano": {
+  "hash": "ddf9b98c4cf07571",
+  "date": "2026-11-30"
+ },
+ "projects/visitor-counter": {
+  "hash": "caa19e29a2962383",
+  "date": "2026-11-30"
+ },
+ "projects/web-led": {
+  "hash": "7487033bae385344",
+  "date": "2026-11-13"
+ },
+ "projects/wifi-car": {
+  "hash": "8946eaeac5efb5b2",
+  "date": "2026-11-30"
+ },
+ "projects/wifi-portal": {
+  "hash": "4260d64e8048b628",
+  "date": "2026-11-30"
+ },
+ "projects/wifi-scan": {
+  "hash": "6099d23464710558",
+  "date": "2026-11-13"
+ }
+}

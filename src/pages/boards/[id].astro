@@ -6,6 +6,7 @@ import { CHIPS } from "../../data/chips";
 import { PROJECTS, boardsOf } from "../../data/projects";
 import { looseRows, padRows, wiredRows } from "../../lib/pins";
 import { localLink } from "../../lib/paths";
+import { boardPage, updatedOn } from "../../lib/updated";
 import { AFFILIATE_DISCLOSURE, buyAttrs, shopVendor } from "../../lib/shop";
 
 const link = localLink(Astro.currentLocale);
@@ -42,10 +43,12 @@ const description = hasHeader
   : loose.length > 0
     ? `${b.name} pinout: every labelled pad's GPIO number, what it can do, the boot pins, and which pins are safe to use.`
     : `${b.name} pinout: which GPIOs the camera, SD card and LEDs use, which pins are left for you, and how to flash it.`;
+const updated = updatedOn(`boards/${b.id}`, boardPage(b, chip));
+const updatedText = new Date(`${updated}T12:00:00Z`).toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 const tone = { safe: "ok", care: "warnt", avoid: "bad", power: "" } as const;
 ---
 
-<Base title={title} description={description} current="boards" image={`/og/boards/${b.id}.png`} article>
+<Base title={title} description={description} current="boards" image={`/og/boards/${b.id}.png`} article={{ modified: updated }} markdown={`/boards/${b.id}.md`}>
   <section class="view">
     <a class="back" href={link("/boards/")}>← All boards</a>
 
@@ -65,6 +68,7 @@ const tone = { safe: "ok", care: "warnt", avoid: "bad", power: "" } as const;
           )
         }
         {projects.length > 0 && <a class="tag link" href={`${link("/")}?board=${b.id}`} title="Show these projects in the library">{projects.length} projects</a>}
+        <time class="tag" datetime={updated}>Updated {updatedText}</time>
       </div>
     </div>
 
