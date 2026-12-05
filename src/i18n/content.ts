@@ -32,6 +32,7 @@ export function projectPhrases(p: Project): string[] {
   for (const s of p.settings ?? []) out.push(s.label, ...(s.hint ? [s.hint] : []));
   out.push(...(p.open ?? []), ...(p.notes ?? []), ...(p.flash?.after ?? []), ...(p.verified ?? []).map((v) => v.what));
   if (p.extraCode) out.push(p.extraCode.title);
+  for (const g of p.phGuides ?? []) out.push(g.label);
   const lab = LAB_EXPECT[p.id];
   if (lab?.notes) out.push(lab.notes);
   return [...new Set(out.map((s) => s.trim()).filter((s) => s && isProse(s)))];

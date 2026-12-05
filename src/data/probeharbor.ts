@@ -21,6 +21,10 @@ const KEY_NOTE =
 export const PROBEHARBOR_SKETCHES: Project[] = [
   {
     id: "ph-ds18b20", needs: [["ds18b20"]], name: "DS18B20 to ProbeHarbor", level: "Starter", mins: 20, tags: ["probeharbor", "sensors", "wireless"],
+    phGuides: [
+      { label: "Why a DS18B20 reads -127 or 85°C", href: "https://probeharbor.dev/answers/ds18b20-reads-minus-127-or-85" },
+      { label: "Get a phone alert from this sensor", href: "https://probeharbor.dev/answers/esp32-temperature-alert-phone" },
+    ],
     sum: "Read a waterproof DS18B20 probe and post the temperature to ProbeHarbor once a minute.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     pins: ["3V3", "GND", "4"], libs: ["OneWire", "DallasTemperature"], baud: 115200,
@@ -41,6 +45,10 @@ export const PROBEHARBOR_SKETCHES: Project[] = [
   },
   {
     id: "ph-ds18b20-portal", needs: [["ds18b20"]], name: "DS18B20 with Wi-Fi portal", level: "Starter", mins: 20, tags: ["probeharbor", "sensors", "wireless"],
+    phGuides: [
+      { label: "Why a DS18B20 reads -127 or 85°C", href: "https://probeharbor.dev/answers/ds18b20-reads-minus-127-or-85" },
+      { label: "Get a phone alert from this sensor", href: "https://probeharbor.dev/answers/esp32-temperature-alert-phone" },
+    ],
     sum: "The same DS18B20 probe, but Wi-Fi is set from a phone through a captive portal instead of being compiled in.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     pins: ["3V3", "GND", "4"], libs: ["OneWire", "DallasTemperature", "WiFiManager (tzapu)"], baud: 115200,

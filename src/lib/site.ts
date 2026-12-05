@@ -49,7 +49,7 @@ export const SITE = {
 export const PROBEHARBOR = {
   url: "https://probeharbor.dev/",
   repo: "https://github.com/doodersrage/probeharbor",
-  blurb: "open-source freeze and flood monitoring for garages, workshops, attics and crawlspaces, with live charts and alerts",
+  blurb: "source-available freeze and flood monitoring for garages, workshops, attics and crawlspaces, with live charts and alerts",
 };
 
 /** The desktop app (ESP32 Bench for Windows, macOS and Linux): the latest release, for /desktop/. */

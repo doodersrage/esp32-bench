@@ -69,6 +69,12 @@ export interface Project {
    * "reads" shows readings from a share link, "sends" posts to a push device.
    */
   probeharbor?: "reads" | "sends";
+  /**
+   * Guides on probeharbor.dev for this project, listed in the ProbeHarbor
+   * block. The pages are in English; the labels are translated like other
+   * project prose.
+   */
+  phGuides?: { label: string; href: string }[];
   /** A second sketch for another board, such as the Uno end of a radio link */
   extraCode?: { title: string; board: string; code: string };
   /** Checks done on real hardware */
@@ -237,6 +243,10 @@ const R = String.raw;
 export const PROJECTS: Project[] = [
   {
     id: "probeharbor-probe", needs: [["ds18b20", "dht22", "i2c"]], name: "ProbeHarbor probe", level: "Starter", mins: 15, tags: ["probeharbor", "sensors", "wireless"],
+    phGuides: [
+      { label: "Why a DS18B20 reads -127 or 85°C", href: "https://probeharbor.dev/answers/ds18b20-reads-minus-127-or-85" },
+      { label: "Get a phone alert from your probe", href: "https://probeharbor.dev/answers/esp32-temperature-alert-phone" },
+    ],
     sum: "Prebuilt sensor firmware from the ProbeHarbor project. Flash it from this page, then it finds a temperature sensor by itself and posts a reading every minute.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: {
@@ -4929,6 +4939,10 @@ void loop() {
   {
     id: "ph-display", needs: [["oled"]], name: "ProbeHarbor readout display", level: "Intermediate", mins: 20, tags: ["probeharbor", "display", "wireless"],
     probeharbor: "reads",
+    phGuides: [
+      { label: "Get the same alert on your phone", href: "https://probeharbor.dev/answers/esp32-temperature-alert-phone" },
+      { label: "Get an alert when a probe goes quiet", href: "https://probeharbor.dev/answers/sensor-offline-alert" },
+    ],
     sum: "Show your ProbeHarbor sensors on a small OLED by the door: each probe's latest reading, how old it is, and a flashing warning for freezing, water or lost power.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: {
@@ -5388,6 +5402,9 @@ void loop() {
   {
     id: "ph-lcd", needs: [["lcd1602"], ["encoder"]], name: "ProbeHarbor on a 16x2 LCD", level: "Intermediate", mins: 40, tags: ["probeharbor", "display", "wireless", "input"],
     probeharbor: "reads",
+    phGuides: [
+      { label: "Get the same alert on your phone", href: "https://probeharbor.dev/answers/esp32-temperature-alert-phone" },
+    ],
     sum: "Your ProbeHarbor sensors on the classic 16x2 character LCD. Turn a rotary encoder to step through them, press it for the device and the reading's age, and watch for the ! that marks freezing, water or lost power.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: {
