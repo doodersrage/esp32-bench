@@ -30,6 +30,11 @@ jobs:
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
           npm ls astro esp-web-tools --depth=0
 
+      # Each project, board and error page's "Updated" date (src/data/updated.json)
+      # must move with its data. Fix with `npm run stamp-updated`.
+      - name: Check the pages' updated dates
+        run: npm run -s stamp-updated -- --check
+
       - name: Build
         run: |
           set -o pipefail

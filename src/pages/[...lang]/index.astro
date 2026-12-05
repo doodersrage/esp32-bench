@@ -6,7 +6,7 @@ import { DRAWER, DRAWER_GROUPS, LEVELS, PROJECTS, TAGS, bareBoard, boardsOf } fr
 import { BOARDS } from "../../data/boards";
 import { PATHS } from "../../data/paths";
 import { BADGES } from "../../scripts/progress";
-import { SITE, absolute } from "../../lib/site";
+import { SITE, absolute, authorLd } from "../../lib/site";
 import { localLink } from "../../lib/paths";
 import { translator } from "../../i18n/t";
 import { contentTranslator } from "../../i18n/content";
@@ -55,7 +55,7 @@ const boardOptions = BOARDS.map((b) => ({ id: b.id, name: b.name, count: PROJECT
 export const getStaticPaths = localePaths;
 
 const siteDescription = translator(SHELL, Astro.currentLocale)("description");
-const person = { "@type": "Person", name: SITE.author.name, url: SITE.author.url };
+const person = authorLd(Astro.site);
 ---
 
 <Base

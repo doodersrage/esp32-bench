@@ -22,7 +22,9 @@ npm run build     # must pass, including the error-reference consistency check
 ```
 
 Projects live in `src/data/projects.ts`, boards in `src/data/boards.ts`, errors in
-`src/data/errors.ts`. Every sketch must compile for each board it lists with the
+`src/data/errors.ts`. After changing a project, board or error, run
+`npm run stamp-updated` and commit `src/data/updated.json`: it moves that page's
+"Updated" date, and CI fails until it is done. Every sketch must compile for each board it lists with the
 current Arduino-ESP32 3.x core. Only add a `verified` entry for something that
 actually ran on hardware, and say which board and firmware.
 

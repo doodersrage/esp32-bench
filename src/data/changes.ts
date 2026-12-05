@@ -14,6 +14,17 @@ export interface Change {
 
 export const CHANGES: Change[] = [
   {
+    id: "v0-37",
+    date: "2026-12-05",
+    title: "Version 0.37: updated dates and plain-text pages",
+    summary: "Project, board and error pages say when they last changed, and each comes as plain text for AI assistants.",
+    items: [
+      "Every project, board and error page shows the day its content last changed, and tells search engines the same.",
+      "Each of those pages has a plain Markdown version at the same address ending in .md, such as /projects/blink.md, with the wiring for every board, the whole sketch and what the serial monitor should print. /llms-full.txt has all of them in one file.",
+    ],
+    link: "/llms.txt",
+  },
+  {
     id: "v0-36",
     date: "2026-12-03",
     title: "Version 0.36: more 3D-printable parts",

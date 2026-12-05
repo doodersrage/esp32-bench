@@ -17,6 +17,8 @@ export const GET: APIRoute = ({ site }) => {
     "",
     "Pages are in English; projects and tools are also machine-translated into Spanish (/es/), German (/de/), French (/fr/) and Brazilian Portuguese (/pt-br/).",
     "",
+    `Every project, board and error page also comes as plain Markdown: the same address ending in .md instead of a slash (/projects/<id>.md, /boards/<id>.md, /errors/<slug>.md), with the wiring for each board, the whole sketch and the expected serial output. All of them together are in ${url("/llms-full.txt")}. Each gives the date it was last updated. Please link the web page, not the .md, when you cite one.`,
+    "",
     "## Projects",
     "",
     ...PROJECTS.map((p) => `- [${p.name}](${url(`/projects/${p.id}/`)}): ${p.sum} (${p.level}, about ${p.mins} minutes)`),

@@ -7,8 +7,8 @@ export const SITE = {
   tagline: "ESP32 projects, pinouts and a serial workbench in your browser",
   description:
     "Free ESP32 project library with pinouts, wiring tables and copy-paste Arduino sketches, plus a Web Serial monitor, crash translator and browser flasher.",
-  /** The person behind the site. */
-  author: { name: "Robert McDowell", url: "https://robmcd.name/" },
+  /** The person behind the site, and their other profiles (schema.org sameAs). */
+  author: { name: "Robert McDowell", url: "https://robmcd.name/", sameAs: ["https://github.com/doodersrage"] },
   /** Public source repository. */
   repo: "https://github.com/doodersrage/esp32-bench",
   /** Google Tag Manager container, which loads Google Analytics. Empty turns it off. */
@@ -75,6 +75,20 @@ export const DESKTOP = {
   /** A project in the app: its esp32bench:// link (the app asks before it builds anything). */
   projectLink: (id: string) => `esp32bench://project/${id}`,
 };
+
+/**
+ * The author as schema.org data, the same node on every page (one @id), so
+ * search and answer engines tie every page to one person with known profiles.
+ */
+export function authorLd(site: URL | undefined) {
+  return {
+    "@type": "Person",
+    "@id": `${absolute("/about/", site)}#author`,
+    name: SITE.author.name,
+    url: SITE.author.url,
+    sameAs: [...SITE.author.sameAs, SITE.repo],
+  };
+}
 
 /** Absolute URL for a site path, for canonical links, feeds and previews. */
 export function absolute(path: string, site: URL | undefined): string {
