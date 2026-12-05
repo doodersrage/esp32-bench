@@ -70,9 +70,10 @@ export interface Project {
    */
   probeharbor?: "reads" | "sends";
   /**
-   * Guides on probeharbor.dev for this project, listed in the ProbeHarbor
-   * block. The pages are in English; the labels are translated like other
-   * project prose.
+   * Guides on probeharbor.dev for this project. ProbeHarbor projects list
+   * them in the ProbeHarbor block; other projects get one line at the end of
+   * their field notes. The pages are in English; the labels are translated
+   * like other project prose.
    */
   phGuides?: { label: string; href: string }[];
   /** A second sketch for another board, such as the Uno end of a radio link */
@@ -871,6 +872,7 @@ void loop() {
   },
   {
     id: "mqtt-ha", needs: [["ds18b20"]], name: "Home Assistant temperature", level: "Intermediate", mins: 30, tags: ["sensors", "wireless"],
+    phGuides: [{ label: "Why a DS18B20 reads -127 or 85°C", href: "https://probeharbor.dev/answers/ds18b20-reads-minus-127-or-85" }],
     sum: "Publish a DS18B20 reading over MQTT every 30 seconds. Home Assistant finds the sensor by itself through MQTT discovery.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     pins: ["3V3", "GND", "4"], libs: ["PubSubClient (Nick O'Leary)", "OneWire", "DallasTemperature", "WiFi (built in)"], baud: 115200,
@@ -1192,6 +1194,7 @@ void loop() {
   },
   {
     id: "battery-sensor", needs: [["ds18b20"]], name: "Battery deep-sleep sensor", level: "Intermediate", mins: 30, tags: ["logging", "sensors"],
+    phGuides: [{ label: "Why a DS18B20 reads -127 or 85°C", href: "https://probeharbor.dev/answers/ds18b20-reads-minus-127-or-85" }],
     sum: "Wake every five minutes, read a DS18B20 and the battery voltage, then go back to deep sleep. A boot counter survives in RTC memory.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: { esp32: { BAT: "35" }, esp32s3: { BAT: "7" }, esp32c3: { BAT: "3" } },
@@ -1374,6 +1377,7 @@ void loop() {
   },
   {
     id: "epaper", needs: [["epaper"], ["ds18b20"]], name: "E-paper temperature card", level: "Intermediate", mins: 30, tags: ["display", "sensors"],
+    phGuides: [{ label: "Why a DS18B20 reads -127 or 85°C", href: "https://probeharbor.dev/answers/ds18b20-reads-minus-127-or-85" }],
     sum: "Show a DS18B20 reading on a 2.9 inch e-paper panel that keeps its image with the power off, refreshing only when the value changes.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: {

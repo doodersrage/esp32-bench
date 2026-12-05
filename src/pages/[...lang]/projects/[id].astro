@@ -45,6 +45,8 @@ interface Props {
 }
 
 const { p } = Astro.props;
+/** Guides for projects without a ProbeHarbor block go at the end of the field notes. */
+const noteGuides = p.tags.includes("probeharbor") ? [] : (p.phGuides ?? []);
 // Boards the desktop app's library sweep saw this project print its expected output on,
 // in its simulator (src/data/desktop-sim.json, from esp32-desktop's tests/library/site_runs.py).
 const simBoards = ((DESKTOP_SIM.runs as Record<string, string[]>)[p.id] ?? []).map((b) => boardById(b as BoardId)?.short ?? b);
@@ -547,11 +549,14 @@ const previewBoards = Object.fromEntries(BOARDS.filter((b) => b.id === "esp32" |
     </div>
 
     {
-      p.notes && (
+      (p.notes || noteGuides.length > 0) && (
         <div>
           <h2 class="h3 mb">{t("fieldNotes")}</h2>
           <ul class="notes">
-            {p.notes.map((n) => <li>{tc(n)}</li>)}
+            {(p.notes ?? []).map((n) => <li>{tc(n)}</li>)}
+            {noteGuides.map((g) => (
+              <li set:html={t("phGuideNote", { link: `<a href="${escapeHtml(g.href)}" hreflang="en">${escapeHtml(tc(g.label))}</a>` })} />
+            ))}
           </ul>
         </div>
       )
