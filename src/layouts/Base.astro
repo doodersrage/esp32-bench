@@ -214,7 +214,8 @@ const NAV: [Exclude<Section, "none" | "about">, string, string][] = [
     <link rel="manifest" href={link("/manifest.webmanifest")} />
     <meta name="theme-color" content={SITE.themeColor} />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: what's new`} href={link("/rss.xml")} />
-    {markdown && <link rel="alternate" type="text/markdown" hreflang="en" href={absolute(markdown, Astro.site)} />}
+    {/* No hreflang: search engines would count the .md as another language version of the page, which cannot link back. */}
+    {markdown && <link rel="alternate" type="text/markdown" href={absolute(markdown, Astro.site)} />}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {articleLd && <script type="application/ld+json" set:html={JSON.stringify(articleLd)} />}
     {breadcrumbLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />}
