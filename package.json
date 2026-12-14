@@ -20,24 +20,24 @@
     "@codemirror/language": "6.13.1",
     "@codemirror/lint": "6.9.8",
     "@codemirror/state": "6.7.6",
-    "@codemirror/view": "6.44.2",
-    "@fontsource/ibm-plex-mono": "^5.3.0",
-    "@fontsource/ibm-plex-sans": "^5.3.0",
-    "@fontsource/saira-condensed": "^5.3.0",
+    "@codemirror/view": "6.44.3",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/saira-condensed": "^5.3.1",
     "@lezer/highlight": "1.2.5",
     "@resvg/resvg-js": "2.6.2",
-    "astro": "^7.4.13",
+    "astro": "^7.5.0",
     "esp-web-tools": "^10.5.2",
     "esptool-js": "0.7.1",
-    "fflate": "0.8.3",
+    "fflate": "0.8.4",
     "manifold-3d": "3.5.5",
-    "satori": "0.64.1"
+    "satori": "0.64.3"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "ajv": "8.20.0"
   },
   "overrides": {
-    "fflate": "0.8.3"
+    "fflate": "0.8.4"
   }
 }
