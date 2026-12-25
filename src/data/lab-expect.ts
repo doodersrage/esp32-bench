@@ -77,6 +77,7 @@ export const LAB_EXPECT: Record<string, LabExpect> = {
   "bme280-web": { patterns: ["(wifi joining|BME280 not found at 0x76 or 0x77)"], seconds: 20, needs: "parts", notes: "Without the sensor the sketch stops after BME280 not found; with it wired, the lab's Wi-Fi is needed for the dashboard line.", rig: { patterns: ["wifi joining", "dashboard at http://\\d+\\.\\d+\\.\\d+\\.\\d+/", "t -?\\d+\\.\\d+ C  h \\d+\\.\\d %  p \\d+\\.\\d hPa"], seconds: 45, settings: ["wifi_ssid", "wifi_pass"] } },
   "wifi-portal": { patterns: ["hold BOOT now to forget the saved network", "(portal up: join|wifi joining)"], seconds: 20, needs: "none", notes: "A bare board opens its own setup network, which needs no credentials." },
   "esp32-cam-stream": { patterns: ["(Camera ready|Camera init failed)"], seconds: 20, needs: "parts", notes: "Needs an ESP32-CAM; without a working camera the sketch reports the init error." },
+  "esp32-s3-cam-stream": { patterns: ["(Camera ready|Camera init failed)"], seconds: 20, needs: "parts", notes: "Needs an ESP32-S3-CAM (OV3660); without a working camera the sketch reports the init error." },
   "reaction-timer": { patterns: ["Reaction timer\\. Press BOOT when the LED lights\\.", "get ready\\.\\.\\."], seconds: 12, needs: "none" },
   "morse-decoder": { patterns: ["Morse decoder\\. Key with the BOOT button"], seconds: 5, needs: "none", notes: BOOT_ONLY },
   simon: { patterns: ["Simon\\. Press any button to start\\."], seconds: 5, needs: "parts", notes: BOOT_ONLY },
