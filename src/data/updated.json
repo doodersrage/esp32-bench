@@ -211,6 +211,10 @@
   "hash": "72e1ef9ea3c3748b",
   "date": "2026-11-30"
  },
+ "projects/esp32-s3-cam-stream": {
+  "hash": "0d3e5def560df9e0",
+  "date": "2026-12-25"
+ },
  "projects/fire-lamp": {
   "hash": "984868da912e025a",
   "date": "2026-11-30"
