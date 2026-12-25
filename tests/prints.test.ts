@@ -5,7 +5,7 @@
 //   node --experimental-strip-types tests/prints.test.ts
 import assert from "node:assert/strict";
 import { build, loadKernel, type Kernel, type Manifold } from "../src/lib/print/kernel.ts";
-import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, caseLayout, cleanValues, defaults, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
+import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, caseLayout, cleanValues, defaults, epaperCaseLayout, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
 import { BED, CASE_FOR_BOARD, PRINTS } from "../src/data/prints.ts";
 import { parseStl, to3mf, toStl } from "../src/lib/print/formats.ts";
 import { renderPng } from "../src/lib/print/render.ts";
@@ -153,6 +153,56 @@ for (const board of Object.keys(CASE_BOARDS)) {
         const grown = placed.translate([L.fit + 0.15, 0, 0]);
         assert.ok(overlap(base, grown) > 0.01, "the lid is loose");
         // Everything sits on the bed.
+        assert.equal(solid.boundingBox().min[2], 0);
+        return null;
+      });
+    });
+  }
+}
+
+// --- Fit: e-paper cases --------------------------------------------------------------
+
+for (const board of ["esp32", "esp32s3", "esp32c3-supermini"]) {
+  for (const extra of [{}, { tabs: true }, { probeSlot: false }] as Values[]) {
+    const shape = CASE_BOARDS[board];
+    const v = valuesOf("epaper-case", { board, length: shape.length, width: shape.width, rows: shape.rows, ...extra });
+    const L = epaperCaseLayout(v);
+    test(`epaper-case for ${board} ${JSON.stringify(extra)}: board, plug, probe, panel and lid fit`, () => {
+      build(k, (kk) => partDef("epaper-case")!.make(kk, v), (solid) => {
+        const [base, lid] = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1]);
+        // Board and header pins sit in free space, resting on the rail.
+        assert.ok(overlap(base, cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6)) < 0.01, "the board hits the case");
+        const rowY0 = L.boardY + (L.width - L.rows) / 2;
+        for (const y of [rowY0, rowY0 + L.rows]) {
+          assert.ok(overlap(base, cube(k, L.boardX, y - 1.6, L.boardZ - 11, L.length, 3.2, 11)) < 0.01, "a header row hits the rail");
+        }
+        assert.ok(overlap(base, cube(k, L.boardX, L.boardY, L.boardZ - 0.2, L.length, L.width, 0.2)) > 1, "nothing under the board");
+        // USB plug goes straight in from outside to the board's end.
+        assert.ok(overlap(base, cube(k, -5, L.outerW / 2 - 5, L.boardZ + 1.6 + 1.6 - 3, L.boardX + 5, 10, 6)) < 0.01, "the USB plug is blocked");
+        // DS18B20 probe cable passes straight through the far end wall when enabled.
+        if (L.probeSlot) {
+          assert.ok(overlap(base, cube(k, L.outerL - L.wall - 1, L.outerW / 2 - 2, L.floor + 2.5, L.wall + 5, 4, 4)) < 0.01, "the probe slot is blocked");
+        }
+        // Lid flips onto the base with zero overlap and snug lip.
+        const flipped = lid.rotate([180, 0, 0]);
+        const fb = flipped.boundingBox();
+        const placed = flipped.translate([0, -fb.min[1], L.height + 2 - fb.max[2]]);
+        assert.ok(overlap(base, placed) < 0.01, `the lid collides with the base: ${overlap(base, placed).toFixed(2)} mm³`);
+        const grown = placed.translate([L.fit + 0.15, 0, 0]);
+        assert.ok(overlap(base, grown) > 0.01, "the lid is loose");
+        // The 2.9 inch e-paper module PCB fits inside the lid lip with zero overlap.
+        const panel = cube(k, L.panelX - L.panelLength / 2, L.panelY - L.panelWidth / 2, L.height - 4 - 1.6, L.panelLength, L.panelWidth, 1.6);
+        assert.ok(overlap(placed, panel) < 0.01, "the e-paper panel hits the lid lip");
+        assert.ok(overlap(base, panel) < 0.01, "the e-paper panel hits the base");
+        // The viewing window is completely open.
+        assert.ok(overlap(lid, cube(k, L.winX - L.winL / 2 + 1, L.panelY - L.winW / 2 + 1, -1, L.winL - 2, L.winW - 2, 10)) < 0.01, "the viewing window is blocked");
+        // All four M2 screw holes are open.
+        for (const sx of [-1, 1]) {
+          for (const sy of [-1, 1]) {
+            const bolt = k.Manifold.cylinder(10, 1, 1, 16).translate([L.panelX + (sx * L.holeX) / 2, L.panelY + (sy * L.holeY) / 2, -1]);
+            assert.ok(overlap(lid, bolt) < 0.01, "an M2 mounting hole is blocked");
+          }
+        }
         assert.equal(solid.boundingBox().min[2], 0);
         return null;
       });

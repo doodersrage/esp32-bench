@@ -252,6 +252,129 @@ function boardCase(k: Kernel, v: Values): Manifold {
   return k.Manifold.union(parts);
 }
 
+// --- E-paper case ---------------------------------------------------------------
+
+/** Every measurement of an e-paper case, worked out once and shared with the tests. */
+export function epaperCaseLayout(v: Values) {
+  const length = num(v, "length");
+  const width = num(v, "width");
+  const rows = num(v, "rows");
+  const c = num(v, "clearance");
+  const wall = num(v, "wall");
+  const floor = 2;
+  const fit = num(v, "fit");
+  const under = num(v, "under");
+  const above = Math.max(num(v, "above"), 20);
+  const panelLength = num(v, "panelLength");
+  const panelWidth = num(v, "panelWidth");
+  const windowLength = num(v, "windowLength");
+  const windowWidth = num(v, "windowWidth");
+  const windowOffset = num(v, "windowOffset");
+  const holeX = num(v, "holeX");
+  const holeY = num(v, "holeY");
+  const probeSlot = on(v, "probeSlot");
+  const innerL = Math.max(length + 2 * c, panelLength + 2 * (LIP + fit + 1));
+  const innerW = Math.max(width + 2 * c, panelWidth + 2 * (LIP + fit + 1));
+  const outerL = innerL + 2 * wall;
+  const outerW = innerW + 2 * wall;
+  const height = floor + under + PCB + above;
+  const boardX = wall + c;
+  const boardY = (outerW - width) / 2;
+  const boardZ = floor + under;
+  const railW = Math.max(4, rows - 2 * (1.27 + 1.0));
+  const panelX = outerL / 2;
+  const panelY = outerW / 2;
+  const maxWinL = Math.max(10, innerL - 2 * (LIP + fit + 1.5));
+  const maxWinW = Math.max(10, innerW - 2 * (LIP + fit + 1.5));
+  const winL = Math.min(windowLength, maxWinL);
+  const winW = Math.min(windowWidth, maxWinW);
+  const winMaxShift = Math.max(0, (maxWinL - winL) / 2);
+  const winX = panelX - Math.max(-winMaxShift, Math.min(winMaxShift, windowOffset));
+  return {
+    length, width, rows, c, wall, floor, fit, under, above,
+    panelLength, panelWidth, windowLength, windowWidth, windowOffset,
+    winL, winW, winX, holeX, holeY, probeSlot,
+    innerL, innerW, outerL, outerW, height,
+    boardX, boardY, boardZ, railW, panelX, panelY,
+  };
+}
+
+function epaperCase(k: Kernel, v: Values): Manifold {
+  const L = epaperCaseLayout(v);
+  const board = CASE_BOARDS[String(v.board)] ?? CASE_BOARDS.custom;
+  const r = L.wall + 1.5;
+  const parts: Manifold[] = [];
+
+  // Base: a rounded box with the cavity cut out.
+  let base = roundedRect(k, 0, 0, L.outerL, L.outerW, r).extrude(L.height);
+  base = base.subtract(roundedRect(k, L.wall, L.wall, L.innerL, L.innerW, 1).extrude(L.height).translate([0, 0, L.floor]));
+  // Hollow rail under the ESP32 board, between the header rows.
+  const railLen = Math.max(4, L.length - 6);
+  const rail = roundedRect(k, L.boardX + 3, L.outerW / 2 - L.railW / 2, railLen, L.railW, 0.5);
+  const railHole = roundedRect(k, L.boardX + 4.6, L.outerW / 2 - L.railW / 2 + 1.6, railLen - 3.2, L.railW - 3.2, 0.5);
+  base = base.add((L.railW > 6 ? rail.subtract(railHole) : rail).extrude(L.under + 0.01).translate([0, 0, L.floor - 0.01]));
+  // USB plug openings in the left end wall.
+  const usbZ = L.boardZ + PCB + 1.6;
+  for (const u of board.usb) {
+    const w = Math.min(u.w, L.innerW - 2);
+    base = base.subtract(xOpening(k, -1, L.wall + 1, L.outerW / 2 + u.y, usbZ, w, USB_H, 2));
+  }
+  // DS18B20 probe cable slot in the far end wall.
+  if (L.probeSlot) {
+    const h = Math.max(5, Math.min(8, L.under - 3));
+    const w = Math.min(L.innerW - 4, 10);
+    base = base.subtract(xOpening(k, L.outerL - L.wall - 1, L.outerL + 1, L.outerW / 2, L.floor + 1.5 + h / 2, w, h, 2));
+  }
+  // Vents along both long walls, above the board.
+  if (on(v, "vents")) {
+    const z = L.boardZ + PCB + Math.min(L.above, 12) / 2 + 0.5;
+    const h = Math.max(1.5, Math.min(2, L.above - 4));
+    for (let x = L.wall + 8; x + 6 < L.outerL - L.wall - 6; x += 5) {
+      for (const [y0, y1] of [[-1, L.wall + 1], [L.outerW - L.wall - 1, L.outerW + 1]]) {
+        base = base.subtract(box(k, x, y0, z - h / 2, 2, y1 - y0, h));
+      }
+    }
+  }
+  // Mounting tabs on both ends, matching the 10 mm M3 grid.
+  if (on(v, "tabs")) {
+    const span = Math.ceil((L.outerL + 8) / 10) * 10;
+    const x0 = (L.outerL - span) / 2;
+    for (const hx of [x0, x0 + span]) {
+      const left = hx < L.outerL / 2;
+      const xa = left ? hx - 5 : L.outerL - 5;
+      const xb = left ? 5 : hx + 5;
+      base = base.add(roundedRect(k, xa, L.outerW / 2 - 6, xb - xa, 12, 3).extrude(3));
+    }
+    for (const hx of [x0, x0 + span]) base = base.subtract(zHole(k, hx, L.outerW / 2, 3.4));
+  }
+  parts.push(base);
+
+  // Lid, printed outside face down next to the base. Flipped over, its lip drops into the base.
+  const ly = L.outerW + 8;
+  let lid = roundedRect(k, 0, 0, L.outerL, L.outerW, r).extrude(2);
+  const lipOuter = roundedRect(k, L.wall + L.fit, L.wall + L.fit, L.innerL - 2 * L.fit, L.innerW - 2 * L.fit, 1);
+  const lipInner = roundedRect(k, L.wall + L.fit + LIP, L.wall + L.fit + LIP, L.innerL - 2 * (L.fit + LIP), L.innerW - 2 * (L.fit + LIP), 0.5);
+  lid = lid.add(lipOuter.subtract(lipInner).extrude(LIP_H).translate([0, 0, 2 - 0.01]));
+  // Viewing window for the 2.9 inch e-paper active area.
+  lid = lid.subtract(roundedRect(k, L.winX - L.winL / 2, L.panelY - L.winW / 2, L.winL, L.winW, 1).extrude(10).translate([0, 0, -1]));
+  // Four M2 mounting holes for the e-paper module PCB.
+  if (L.holeX > 0 && L.holeY > 0) {
+    const maxHX = L.innerL - 2 * (L.fit + LIP + 1.5);
+    const maxHY = L.innerW - 2 * (L.fit + LIP + 1.5);
+    const hx = Math.min(L.holeX, maxHX);
+    const hy = Math.min(L.holeY, maxHY);
+    if (hx > 10 && hy > 10) {
+      for (const sx of [-1, 1]) {
+        for (const sy of [-1, 1]) {
+          lid = lid.subtract(zHole(k, L.panelX + (sx * hx) / 2, L.panelY + (sy * hy) / 2, 2.3));
+        }
+      }
+    }
+  }
+  parts.push(lid.translate([0, ly, 0]));
+  return k.Manifold.union(parts);
+}
+
 // --- Robot plates: TT motors, wheel wells, 10 mm grid ----------------------------
 
 /** Every measurement of a plate with two TT motors under it, shared with the tests. */
@@ -695,6 +818,37 @@ export const PART_DEFS: PartDef[] = [
     make: boardCase,
   },
   {
+    id: "epaper-case",
+    params: [
+      {
+        key: "board",
+        kind: "choice",
+        value: "esp32",
+        options: Object.keys(CASE_BOARDS),
+        presets: Object.fromEntries(Object.entries(CASE_BOARDS).map(([id, b]) => [id, { length: b.length, width: b.width, rows: b.rows }])),
+      },
+      { key: "length", kind: "number", value: 55, min: 15, max: 120, step: 0.1 },
+      { key: "width", kind: "number", value: 28, min: 12, max: 60, step: 0.1 },
+      { key: "rows", kind: "number", value: 25.4, min: 7.62, max: 55, step: 0.01 },
+      { key: "clearance", kind: "number", value: 0.5, min: 0.1, max: 2, step: 0.1 },
+      { key: "under", kind: "number", value: 16, min: 8, max: 40, step: 0.5 },
+      { key: "above", kind: "number", value: 24, min: 20, max: 50, step: 0.5 },
+      { key: "wall", kind: "number", value: 2, min: 1.2, max: 4, step: 0.1 },
+      { key: "fit", kind: "number", value: 0.2, min: 0, max: 0.6, step: 0.05 },
+      { key: "panelLength", kind: "number", value: 89.5, min: 60, max: 120, step: 0.1 },
+      { key: "panelWidth", kind: "number", value: 38, min: 25, max: 70, step: 0.1 },
+      { key: "windowLength", kind: "number", value: 68.5, min: 40, max: 110, step: 0.1 },
+      { key: "windowWidth", kind: "number", value: 30.5, min: 20, max: 60, step: 0.1 },
+      { key: "windowOffset", kind: "number", value: 2.5, min: -15, max: 15, step: 0.1 },
+      { key: "holeX", kind: "number", value: 84.5, min: 0, max: 115, step: 0.1 },
+      { key: "holeY", kind: "number", value: 33, min: 0, max: 65, step: 0.1 },
+      { key: "probeSlot", kind: "bool", value: true },
+      { key: "vents", kind: "bool", value: true },
+      { key: "tabs", kind: "bool", value: false },
+    ],
+    make: epaperCase,
+  },
+  {
     id: "chassis-plate",
     params: [
       { key: "length", kind: "number", value: 160, min: 130, max: 200, step: 1 },
@@ -803,7 +957,7 @@ export const PART_DEFS: PartDef[] = [
 
 /** How many separate pieces a part prints as. */
 export function pieceCount(part: string, v: Values): number {
-  if (part === "board-case" || part === "fit-test") return 2;
+  if (part === "board-case" || part === "epaper-case" || part === "fit-test") return 2;
   if (part === "pan-tilt") return on(v, "tilt") ? 3 : 2;
   return 1;
 }

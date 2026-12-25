@@ -259,6 +259,35 @@ export const PRINTS_UI = defineStrings({
     "hw.case": "Nothing: the lid presses on",
     "note.case":
       "The board rests on a frame between its two rows of pins; a dab of hot glue or a square of foam tape keeps it in place. The room under the board fits female jumper plugs on the pins, and the slot in the far end lets the wires out.",
+    "part.epaper-case": "E-paper case",
+    "param.epaper-case.length": "Board length",
+    "param.epaper-case.width": "Board width",
+    "param.panelLength": "Display module length",
+    "param.panelWidth": "Display module width",
+    "param.windowLength": "Window length",
+    "param.windowWidth": "Window width",
+    "param.windowOffset": "Window offset from centre",
+    "param.holeX": "Screw hole spacing, length",
+    "param.holeY": "Screw hole spacing, width",
+    "param.probeSlot": "Slot for the probe cable",
+    "name.case-epaper": "Case for the e-paper temperature card",
+    "sum.case-epaper":
+      "A two-part case for the ESP32-DevKitC and a 2.9 inch SPI e-paper module (SSD1680), with a display window and M2 holes in the lid, a USB opening and a slot for the DS18B20 probe cable.",
+    "hw.case-epaper": "4 M2 screws, 6 mm, and nuts",
+    "note.case-epaper":
+      "Screw the e-paper module under the lid with the glass facing the window. The board sits on a frame at the USB end, with room at the far end for the display cable, the pull-up resistor and the jumper wires. The slot in the far end lets the DS18B20 probe cable out.",
+    "name.case-epaper-lafvin": "Case for the LAFVIN 2.9 inch e-paper module",
+    "sum.case-epaper-lafvin":
+      "A variation of the e-paper case for the 90.5 × 38 mm LAFVIN 2.9 inch 4-color SPI module: 1 mm longer inside, 6 mm taller for the rear 2×20 header, and without the Waveshare screw holes.",
+    "hw.case-epaper-lafvin": "Double-sided foam tape or a dab of hot glue for the display",
+    "note.case-epaper-lafvin":
+      "Because the LAFVIN module uses a different corner-tab hole layout (and the manufacturer does not publish the horizontal hole spacing), the lid leaves out the screw holes: hold the module behind the window with foam tape or hot glue, or measure your holes and enter them in the part maker. Note that the 4-color panel needs its own driver library instead of the project's monochrome SSD1680 sketch.",
+    "name.case-tft-2in": "Case for the 2.0 inch ST7789 TFT display",
+    "sum.case-tft-2in":
+      "A two-part case for the ESP32-DevKitC and a 2.0 inch 240×320 ST7789V SPI TFT module (GMT020-02-8P, 61.1 × 36.5 mm), with a viewing window, USB opening and vents.",
+    "hw.case-tft-2in": "Double-sided foam tape or a dab of hot glue for the display",
+    "note.case-tft-2in":
+      "The GMT020-02-8P listing does not publish the mounting hole spacing, so the lid omits the screw holes: attach the display behind the window with foam tape or hot glue, or measure your holes and window offset and enter them in the part maker.",
   },
   es: {
     title: "Piezas imprimibles en 3D para proyectos con ESP32",
@@ -510,6 +539,35 @@ export const PRINTS_UI = defineStrings({
     "hw.case": "Nada: la tapa encaja a presión",
     "note.case":
       "La placa se apoya en un marco entre sus dos filas de pines; un poco de cola caliente o un cuadrado de cinta de espuma la mantiene en su sitio. El espacio bajo la placa admite conectores dupont hembra en los pines, y la ranura del extremo deja salir los cables.",
+    "part.epaper-case": "Caja para papel electrónico",
+    "param.epaper-case.length": "Largo de la placa",
+    "param.epaper-case.width": "Ancho de la placa",
+    "param.panelLength": "Largo del módulo de pantalla",
+    "param.panelWidth": "Ancho del módulo de pantalla",
+    "param.windowLength": "Largo de la ventana",
+    "param.windowWidth": "Ancho de la ventana",
+    "param.windowOffset": "Desplazamiento de la ventana desde el centro",
+    "param.holeX": "Separación de tornillos, largo",
+    "param.holeY": "Separación de tornillos, ancho",
+    "param.probeSlot": "Ranura para el cable de la sonda",
+    "name.case-epaper": "Caja para la tarjeta de temperatura con e-paper",
+    "sum.case-epaper":
+      "Una caja de dos piezas para la ESP32-DevKitC y un módulo e-paper SPI de 2.9 pulgadas (SSD1680), con ventana y agujeros M2 en la tapa, abertura USB y ranura para el cable de la sonda DS18B20.",
+    "hw.case-epaper": "4 tornillos M2 de 6 mm con tuerca",
+    "note.case-epaper":
+      "Atornilla el módulo e-paper bajo la tapa, con el cristal hacia la ventana. La placa se apoya en un marco en el extremo USB, con espacio al otro lado para el cable de la pantalla, la resistencia pull-up y los cables dupont. La ranura del extremo deja salir el cable de la sonda DS18B20.",
+    "name.case-epaper-lafvin": "Caja para el módulo e-paper LAFVIN de 2.9 pulgadas",
+    "sum.case-epaper-lafvin":
+      "Una variante de la caja e-paper para el módulo SPI LAFVIN de 2.9 pulgadas y 4 colores (90.5 × 38 mm): 1 mm más larga, 6 mm más alta para el conector trasero 2×20 y sin los agujeros de Waveshare.",
+    "hw.case-epaper-lafvin": "Cinta de espuma de doble cara o cola caliente para la pantalla",
+    "note.case-epaper-lafvin":
+      "Como el módulo LAFVIN usa una disposición de agujeros distinta (y el fabricante no publica la separación horizontal), la tapa no incluye agujeros para tornillos: sujeta la pantalla detrás de la ventana con cinta de espuma o cola caliente, o mide los agujeros e introdúcelos en el creador de piezas. Ten en cuenta que este panel de 4 colores necesita su propia librería en lugar del sketch monocromo SSD1680.",
+    "name.case-tft-2in": "Caja para la pantalla TFT ST7789 de 2.0 pulgadas",
+    "sum.case-tft-2in":
+      "Una caja de dos piezas para la ESP32-DevKitC y un módulo TFT SPI ST7789V de 2.0 pulgadas y 240×320 (GMT020-02-8P, 61.1 × 36.5 mm), con ventana, abertura USB y ventilación.",
+    "hw.case-tft-2in": "Cinta de espuma de doble cara o cola caliente para la pantalla",
+    "note.case-tft-2in":
+      "La ficha del GMT020-02-8P no indica la separación de los agujeros de montaje, así que la tapa no incluye agujeros: fija la pantalla detrás de la ventana con cinta de espuma o cola caliente, o mide los agujeros y el desplazamiento e introdúcelos en el creador de piezas.",
   },
   de: {
     title: "3D-druckbare Teile für ESP32-Projekte",
@@ -761,6 +819,35 @@ export const PRINTS_UI = defineStrings({
     "hw.case": "Nichts: Der Deckel wird aufgesteckt",
     "note.case":
       "Das Board liegt auf einem Rahmen zwischen seinen beiden Pinreihen; ein Tupfer Heißkleber oder ein Stück Schaumstoffklebeband hält es an seinem Platz. Unter dem Board ist Platz für Jumperkabel-Buchsen auf den Pins, und durch den Schlitz am hinteren Ende kommen die Kabel heraus.",
+    "part.epaper-case": "E-Paper-Gehäuse",
+    "param.epaper-case.length": "Länge des Boards",
+    "param.epaper-case.width": "Breite des Boards",
+    "param.panelLength": "Länge des Display-Moduls",
+    "param.panelWidth": "Breite des Display-Moduls",
+    "param.windowLength": "Fensterlänge",
+    "param.windowWidth": "Fensterbreite",
+    "param.windowOffset": "Fensterversatz zur Mitte",
+    "param.holeX": "Lochabstand, Länge",
+    "param.holeY": "Lochabstand, Breite",
+    "param.probeSlot": "Schlitz für das Sondenkabel",
+    "name.case-epaper": "Gehäuse für die E-Paper-Temperaturkarte",
+    "sum.case-epaper":
+      "Ein zweiteiliges Gehäuse für das ESP32-DevKitC und ein 2,9-Zoll-SPI-E-Paper-Modul (SSD1680), mit Displayfenster und M2-Löchern im Deckel, USB-Öffnung und Schlitz für das DS18B20-Sondenkabel.",
+    "hw.case-epaper": "4 M2-Schrauben, 6 mm, mit Muttern",
+    "note.case-epaper":
+      "Schraub das E-Paper-Modul unter den Deckel, das Glas zum Fenster. Das Board liegt auf einem Rahmen am USB-Ende, mit Platz am anderen Ende für das Displaykabel, den Pull-up-Widerstand und die Jumperkabel. Durch den Schlitz hinten läuft das Kabel der DS18B20-Sonde nach draußen.",
+    "name.case-epaper-lafvin": "Gehäuse für das LAFVIN 2,9-Zoll-E-Paper-Modul",
+    "sum.case-epaper-lafvin":
+      "Eine Variante des E-Paper-Gehäuses für das 90,5 × 38 mm große LAFVIN 4-Farben-SPI-Modul: 1 mm länger, 6 mm höher für die rückseitige 2×20-Buchsenleiste und ohne die Waveshare-Schraublöcher.",
+    "hw.case-epaper-lafvin": "Doppelseitiges Schaumstoffklebeband oder Heißkleber für das Display",
+    "note.case-epaper-lafvin":
+      "Da das LAFVIN-Modul ein anderes Lochbild hat (und der Hersteller den horizontalen Lochabstand nicht angibt), verzichtet der Deckel auf die Schraublöcher: Befestige das Modul mit Schaumstoffklebeband oder Heißkleber hinter dem Fenster oder miss die Löcher aus und trage sie im Teile-Editor ein. Hinweis: Das 4-Farben-Panel benötigt eine eigene Treiberbibliothek statt des monochromen SSD1680-Sketches.",
+    "name.case-tft-2in": "Gehäuse für das 2,0-Zoll-ST7789-TFT-Display",
+    "sum.case-tft-2in":
+      "Ein zweiteiliges Gehäuse für das ESP32-DevKitC und ein 2,0-Zoll-ST7789V-SPI-TFT-Modul mit 240×320 Pixeln (GMT020-02-8P, 61,1 × 36,5 mm), mit Displayfenster, USB-Öffnung und Lüftungsschlitzen.",
+    "hw.case-tft-2in": "Doppelseitiges Schaumstoffklebeband oder Heißkleber für das Display",
+    "note.case-tft-2in":
+      "In den Angaben zum GMT020-02-8P fehlt der Lochabstand, daher hat der Deckel keine Schraublöcher: Befestige das Display mit Schaumstoffklebeband oder Heißkleber hinter dem Fenster oder miss die Löcher und den Fensterversatz aus und trage sie im Teile-Editor ein.",
   },
   fr: {
     title: "Pièces imprimables en 3D pour projets ESP32",
@@ -1012,6 +1099,35 @@ export const PRINTS_UI = defineStrings({
     "hw.case": "Rien : le couvercle s’emboîte",
     "note.case":
       "La carte repose sur un cadre entre ses deux rangées de broches ; un point de colle chaude ou un carré d’adhésif mousse la maintient en place. L’espace sous la carte accueille des fiches Dupont femelles sur les broches, et la fente au bout laisse sortir les fils.",
+    "part.epaper-case": "Boîtier e-paper",
+    "param.epaper-case.length": "Longueur de la carte",
+    "param.epaper-case.width": "Largeur de la carte",
+    "param.panelLength": "Longueur du module d’écran",
+    "param.panelWidth": "Largeur du module d’écran",
+    "param.windowLength": "Longueur de la fenêtre",
+    "param.windowWidth": "Largeur de la fenêtre",
+    "param.windowOffset": "Décalage de la fenêtre",
+    "param.holeX": "Entraxe des vis, longueur",
+    "param.holeY": "Entraxe des vis, largeur",
+    "param.probeSlot": "Fente pour le câble de la sonde",
+    "name.case-epaper": "Boîtier pour la carte température e-paper",
+    "sum.case-epaper":
+      "Un boîtier en deux parties pour l’ESP32-DevKitC et un module e-paper SPI de 2,9 pouces (SSD1680), avec fenêtre et trous M2 dans le couvercle, ouverture USB et fente pour le câble de la sonde DS18B20.",
+    "hw.case-epaper": "4 vis M2 de 6 mm et écrous",
+    "note.case-epaper":
+      "Vissez le module e-paper sous le couvercle, vitre vers la fenêtre. La carte repose sur un cadre côté USB, avec de la place au fond pour le câble d’écran, la résistance de rappel et les fils Dupont. La fente au bout laisse passer le câble de la sonde DS18B20.",
+    "name.case-epaper-lafvin": "Boîtier pour le module e-paper LAFVIN 2,9 pouces",
+    "sum.case-epaper-lafvin":
+      "Une variante du boîtier e-paper pour le module SPI LAFVIN 2,9 pouces 4 couleurs (90,5 × 38 mm) : 1 mm plus long, 6 mm plus haut pour le connecteur arrière 2×20 et sans les trous Waveshare.",
+    "hw.case-epaper-lafvin": "Adhésif mousse double face ou point de colle chaude pour l’écran",
+    "note.case-epaper-lafvin":
+      "Comme le module LAFVIN utilise des trous de fixation différents (et que l’entraxe horizontal n’est pas publié), le couvercle omet les trous de vis : fixez l’écran derrière la fenêtre avec de l’adhésif mousse ou de la colle chaude, ou mesurez vos trous dans l’éditeur de pièces. Ce panneau 4 couleurs nécessite aussi sa propre bibliothèque plutôt que le sketch monochrome SSD1680.",
+    "name.case-tft-2in": "Boîtier pour l’écran TFT ST7789 de 2,0 pouces",
+    "sum.case-tft-2in":
+      "Un boîtier en deux parties pour l’ESP32-DevKitC et un module TFT SPI ST7789V de 2,0 pouces en 240×320 (GMT020-02-8P, 61,1 × 36,5 mm), avec fenêtre, ouverture USB et aérations.",
+    "hw.case-tft-2in": "Adhésif mousse double face ou point de colle chaude pour l’écran",
+    "note.case-tft-2in":
+      "La fiche du GMT020-02-8P ne précise pas l’entraxe des trous de fixation, donc le couvercle n’en a pas : fixez l’écran derrière la fenêtre avec de l’adhésif mousse ou de la colle chaude, ou mesurez les trous et le décalage dans l’éditeur de pièces.",
   },
   "pt-br": {
     title: "Peças para impressão 3D para projetos com ESP32",
@@ -1263,6 +1379,35 @@ export const PRINTS_UI = defineStrings({
     "hw.case": "Nada: a tampa encaixa sob pressão",
     "note.case":
       "A placa fica apoiada numa moldura entre as duas fileiras de pinos; um pingo de cola quente ou um quadrado de fita dupla face de espuma a mantém no lugar. O espaço embaixo da placa cabe conectores fêmea de jumper nos pinos, e a fenda na ponta deixa os fios saírem.",
+    "part.epaper-case": "Case para e-paper",
+    "param.epaper-case.length": "Comprimento da placa",
+    "param.epaper-case.width": "Largura da placa",
+    "param.panelLength": "Comprimento do módulo de display",
+    "param.panelWidth": "Largura do módulo de display",
+    "param.windowLength": "Comprimento da janela",
+    "param.windowWidth": "Largura da janela",
+    "param.windowOffset": "Deslocamento da janela do centro",
+    "param.holeX": "Distância entre furos, comprimento",
+    "param.holeY": "Distância entre furos, largura",
+    "param.probeSlot": "Fenda para o cabo da sonda",
+    "name.case-epaper": "Case para o cartão de temperatura e-paper",
+    "sum.case-epaper":
+      "Um case em duas partes para o ESP32-DevKitC e um módulo e-paper SPI de 2,9 polegadas (SSD1680), com janela e furos M2 na tampa, abertura USB e fenda para o cabo da sonda DS18B20.",
+    "hw.case-epaper": "4 parafusos M2 de 6 mm e porcas",
+    "note.case-epaper":
+      "Parafuse o módulo e-paper embaixo da tampa, com o vidro virado para a janela. A placa fica apoiada numa moldura na ponta USB, com espaço na outra ponta para o cabo do display, o resistor pull-up e os jumpers. A fenda na ponta deixa sair o cabo da sonda DS18B20.",
+    "name.case-epaper-lafvin": "Case para o módulo e-paper LAFVIN de 2,9 polegadas",
+    "sum.case-epaper-lafvin":
+      "Uma variação do case e-paper para o módulo SPI LAFVIN de 2,9 polegadas e 4 cores (90,5 × 38 mm): 1 mm mais longo, 6 mm mais alto para o conector traseiro 2×20 e sem os furos da Waveshare.",
+    "hw.case-epaper-lafvin": "Fita dupla face de espuma ou cola quente para o display",
+    "note.case-epaper-lafvin":
+      "Como o módulo LAFVIN usa um padrão diferente de furos nos cantos (e o fabricante não divulga o espaçamento horizontal), a tampa não traz os furos de parafuso: prenda a tela atrás da janela com fita de espuma ou cola quente, ou meça os furos e informe no editor de peças. Este painel de 4 cores também precisa de biblioteca própria no lugar do sketch monocromático SSD1680.",
+    "name.case-tft-2in": "Case para o display TFT ST7789 de 2,0 polegadas",
+    "sum.case-tft-2in":
+      "Um case em duas partes para o ESP32-DevKitC e um módulo TFT SPI ST7789V de 2,0 polegadas e 240×320 (GMT020-02-8P, 61,1 × 36,5 mm), com janela, abertura USB e ventilação.",
+    "hw.case-tft-2in": "Fita dupla face de espuma ou cola quente para o display",
+    "note.case-tft-2in":
+      "A página do GMT020-02-8P não informa o espaçamento dos furos de fixação, então a tampa não inclui furos: prenda a tela atrás da janela com fita de espuma ou cola quente, ou meça os furos e o deslocamento no editor de peças.",
   },
 });
 
