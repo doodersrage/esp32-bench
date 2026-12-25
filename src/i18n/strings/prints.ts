@@ -288,6 +288,17 @@ export const PRINTS_UI = defineStrings({
     "hw.case-tft-2in": "Double-sided foam tape or a dab of hot glue for the display",
     "note.case-tft-2in":
       "The GMT020-02-8P listing does not publish the mounting hole spacing, so the lid omits the screw holes: attach the display behind the window with foam tape or hot glue, or measure your holes and window offset and enter them in the part maker.",
+    "part.cam-case": "Camera case",
+    "param.lensHole": "Camera lens hole",
+    "param.lensOffset": "Lens hole offset from centre",
+    "param.usbWidth": "USB-C opening width",
+    "param.sdSlot": "Slot for the microSD card",
+    "name.case-esp32s3-cam": "Case for the ESP32-S3-CAM (OV3660)",
+    "sum.case-esp32s3-cam":
+      "A two-part case for the 67.6 × 28.1 mm ESP32-S3-CAM (N16R8, OV3660): a wide opening for both USB-C ports, a microSD slot, vents and a lens hole in the lid.",
+    "hw.case-esp32s3-cam": "Nothing: the lid presses on",
+    "note.case-esp32s3-cam":
+      "The board rests on a frame between its pin rows with both USB-C ports at the open end. Check the lens position on your board before printing: if the OV3660 sits closer to or farther from the USB end, adjust the lens offset in the part maker.",
   },
   es: {
     title: "Piezas imprimibles en 3D para proyectos con ESP32",
@@ -568,6 +579,17 @@ export const PRINTS_UI = defineStrings({
     "hw.case-tft-2in": "Cinta de espuma de doble cara o cola caliente para la pantalla",
     "note.case-tft-2in":
       "La ficha del GMT020-02-8P no indica la separación de los agujeros de montaje, así que la tapa no incluye agujeros: fija la pantalla detrás de la ventana con cinta de espuma o cola caliente, o mide los agujeros y el desplazamiento e introdúcelos en el creador de piezas.",
+    "part.cam-case": "Caja para cámara",
+    "param.lensHole": "Agujero para el objetivo",
+    "param.lensOffset": "Desplazamiento del objetivo desde el centro",
+    "param.usbWidth": "Ancho de la abertura USB-C",
+    "param.sdSlot": "Ranura para la tarjeta microSD",
+    "name.case-esp32s3-cam": "Caja para la ESP32-S3-CAM (OV3660)",
+    "sum.case-esp32s3-cam":
+      "Una caja de dos piezas para la ESP32-S3-CAM de 67.6 × 28.1 mm (N16R8, OV3660): abertura ancha para ambos puertos USB-C, ranura microSD, ventilación y agujero para el objetivo en la tapa.",
+    "hw.case-esp32s3-cam": "Nada: la tapa encaja a presión",
+    "note.case-esp32s3-cam":
+      "La placa se apoya en un marco entre sus filas de pines, con ambos puertos USB-C en el extremo abierto. Comprueba la posición del objetivo en tu placa antes de imprimir: si el OV3660 queda más cerca o lejos del USB, ajusta el desplazamiento en el creador de piezas.",
   },
   de: {
     title: "3D-druckbare Teile für ESP32-Projekte",
@@ -848,6 +870,17 @@ export const PRINTS_UI = defineStrings({
     "hw.case-tft-2in": "Doppelseitiges Schaumstoffklebeband oder Heißkleber für das Display",
     "note.case-tft-2in":
       "In den Angaben zum GMT020-02-8P fehlt der Lochabstand, daher hat der Deckel keine Schraublöcher: Befestige das Display mit Schaumstoffklebeband oder Heißkleber hinter dem Fenster oder miss die Löcher und den Fensterversatz aus und trage sie im Teile-Editor ein.",
+    "part.cam-case": "Kameragehäuse",
+    "param.lensHole": "Objektivloch",
+    "param.lensOffset": "Versatz des Objektivlochs zur Mitte",
+    "param.usbWidth": "Breite der USB-C-Öffnung",
+    "param.sdSlot": "Schlitz für die microSD-Karte",
+    "name.case-esp32s3-cam": "Gehäuse für die ESP32-S3-CAM (OV3660)",
+    "sum.case-esp32s3-cam":
+      "Ein zweiteiliges Gehäuse für die 67,6 × 28,1 mm große ESP32-S3-CAM (N16R8, OV3660): breite Öffnung für beide USB-C-Ports, microSD-Schlitz, Lüftungsschlitze und Objektivloch im Deckel.",
+    "hw.case-esp32s3-cam": "Nichts: Der Deckel wird aufgesteckt",
+    "note.case-esp32s3-cam":
+      "Das Board liegt auf einem Rahmen zwischen seinen Pinreihen, mit beiden USB-C-Ports am offenen Ende. Prüfe die Position des Objektivs vor dem Druck und passe den Versatz bei Bedarf im Teile-Editor an.",
   },
   fr: {
     title: "Pièces imprimables en 3D pour projets ESP32",
@@ -1128,6 +1161,17 @@ export const PRINTS_UI = defineStrings({
     "hw.case-tft-2in": "Adhésif mousse double face ou point de colle chaude pour l’écran",
     "note.case-tft-2in":
       "La fiche du GMT020-02-8P ne précise pas l’entraxe des trous de fixation, donc le couvercle n’en a pas : fixez l’écran derrière la fenêtre avec de l’adhésif mousse ou de la colle chaude, ou mesurez les trous et le décalage dans l’éditeur de pièces.",
+    "part.cam-case": "Boîtier caméra",
+    "param.lensHole": "Trou d’objectif",
+    "param.lensOffset": "Décalage du trou d’objectif",
+    "param.usbWidth": "Largeur de l’ouverture USB-C",
+    "param.sdSlot": "Fente pour la carte microSD",
+    "name.case-esp32s3-cam": "Boîtier pour l’ESP32-S3-CAM (OV3660)",
+    "sum.case-esp32s3-cam":
+      "Un boîtier en deux parties pour l’ESP32-S3-CAM de 67,6 × 28,1 mm (N16R8, OV3660) : ouverture large pour les deux ports USB-C, fente microSD, aérations et trou d’objectif dans le couvercle.",
+    "hw.case-esp32s3-cam": "Rien : le couvercle s’emboîte",
+    "note.case-esp32s3-cam":
+      "La carte repose sur un cadre entre ses rangées de broches, avec les deux ports USB-C côté ouverture. Vérifiez la position de l’objectif avant d’imprimer et ajustez le décalage dans l’éditeur de pièces si besoin.",
   },
   "pt-br": {
     title: "Peças para impressão 3D para projetos com ESP32",
@@ -1408,6 +1452,17 @@ export const PRINTS_UI = defineStrings({
     "hw.case-tft-2in": "Fita dupla face de espuma ou cola quente para o display",
     "note.case-tft-2in":
       "A página do GMT020-02-8P não informa o espaçamento dos furos de fixação, então a tampa não inclui furos: prenda a tela atrás da janela com fita de espuma ou cola quente, ou meça os furos e o deslocamento no editor de peças.",
+    "part.cam-case": "Case para câmera",
+    "param.lensHole": "Furo da lente",
+    "param.lensOffset": "Deslocamento do furo da lente",
+    "param.usbWidth": "Largura da abertura USB-C",
+    "param.sdSlot": "Fenda para o cartão microSD",
+    "name.case-esp32s3-cam": "Case para a ESP32-S3-CAM (OV3660)",
+    "sum.case-esp32s3-cam":
+      "Um case em duas partes para a ESP32-S3-CAM de 67,6 × 28,1 mm (N16R8, OV3660): abertura larga para as duas portas USB-C, fenda microSD, ventilação e furo da lente na tampa.",
+    "hw.case-esp32s3-cam": "Nada: a tampa encaixa sob pressão",
+    "note.case-esp32s3-cam":
+      "A placa fica apoiada numa moldura entre as fileiras de pinos, com as duas portas USB-C na ponta aberta. Confira a posição da lente antes de imprimir e ajuste o deslocamento no editor de peças se precisar.",
   },
 });
 

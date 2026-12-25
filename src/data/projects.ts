@@ -2356,6 +2356,184 @@ void loop() {
     ],
   },
   {
+    id: "esp32-s3-cam-stream", needs: [], name: "ESP32-S3-CAM video stream", level: "Intermediate", mins: 20, tags: ["wireless", "no-parts"], added: "2026-12-25",
+    sum: "Stream live MJPEG video from an ESP32-S3-CAM (N16R8, OV3660) over Wi-Fi straight from its built-in USB-C port, with no external serial adapter.",
+    boards: ["esp32s3"],
+    pins: [],
+    libs: ["esp32-camera (built into the ESP32 core)", "WiFi (built in)"],
+    baud: 115200,
+    parts: [
+      [1, "ESP32-S3-CAM board (N16R8, OV3660 camera, dual USB-C)"],
+      [1, "USB-C data cable"],
+    ],
+    wiring: [
+      ["USB-C (TTL / CH340C)", "Computer USB", "Use the TTL port for flashing and serial output"],
+    ],
+    code: R`#include "esp_camera.h"
+#include <WiFi.h>
+#include "esp_http_server.h"
+
+const char* WIFI_SSID = "your-network";
+const char* WIFI_PASS = "your-password";
+${benchSettings(["wifi_ssid", "wifi_pass"])}
+String wifiSsid, wifiPass;
+
+// ESP32-S3-CAM (N16R8 / OV3660) pins, matching ESP32S3_EYE camera header
+#define PWDN_GPIO_NUM  -1
+#define RESET_GPIO_NUM -1
+#define XCLK_GPIO_NUM  15
+#define SIOD_GPIO_NUM  4
+#define SIOC_GPIO_NUM  5
+#define Y9_GPIO_NUM    16
+#define Y8_GPIO_NUM    17
+#define Y7_GPIO_NUM    18
+#define Y6_GPIO_NUM    12
+#define Y5_GPIO_NUM    10
+#define Y4_GPIO_NUM    8
+#define Y3_GPIO_NUM    9
+#define Y2_GPIO_NUM    11
+#define VSYNC_GPIO_NUM 6
+#define HREF_GPIO_NUM  7
+#define PCLK_GPIO_NUM  13
+
+httpd_handle_t server = nullptr;
+
+// Sends JPEG frames one after another until the browser closes the page.
+esp_err_t streamHandler(httpd_req_t* req) {
+  httpd_resp_set_type(req, "multipart/x-mixed-replace;boundary=frame");
+  char head[96];
+  while (true) {
+    camera_fb_t* fb = esp_camera_fb_get();
+    if (!fb) {
+      Serial.println("Frame capture failed");
+      return ESP_FAIL;
+    }
+    int n = snprintf(head, sizeof head, "\r\n--frame\r\nContent-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n", (unsigned)fb->len);
+    esp_err_t res = httpd_resp_send_chunk(req, head, n);
+    if (res == ESP_OK) res = httpd_resp_send_chunk(req, (const char*)fb->buf, fb->len);
+    esp_camera_fb_return(fb);
+    if (res != ESP_OK) break;
+  }
+  return ESP_OK;
+}
+
+esp_err_t indexHandler(httpd_req_t* req) {
+  static const char page[] =
+    "<!doctype html><title>ESP32-S3-CAM</title>"
+    "<body style='margin:0;background:#111'><img src='/stream' style='width:100%'>";
+  httpd_resp_set_type(req, "text/html");
+  return httpd_resp_send(req, page, HTTPD_RESP_USE_STRLEN);
+}
+
+void startServer() {
+  httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+  if (httpd_start(&server, &config) != ESP_OK) {
+    Serial.println("Web server failed to start");
+    return;
+  }
+  httpd_uri_t index = {};
+  index.uri = "/";
+  index.method = HTTP_GET;
+  index.handler = indexHandler;
+  httpd_register_uri_handler(server, &index);
+
+  httpd_uri_t stream = {};
+  stream.uri = "/stream";
+  stream.method = HTTP_GET;
+  stream.handler = streamHandler;
+  httpd_register_uri_handler(server, &stream);
+}
+
+void setup() {
+  Serial.begin(115200);
+  Serial.println();
+
+  camera_config_t config = {};
+  config.ledc_channel = LEDC_CHANNEL_0;
+  config.ledc_timer = LEDC_TIMER_0;
+  config.pin_d0 = Y2_GPIO_NUM;
+  config.pin_d1 = Y3_GPIO_NUM;
+  config.pin_d2 = Y4_GPIO_NUM;
+  config.pin_d3 = Y5_GPIO_NUM;
+  config.pin_d4 = Y6_GPIO_NUM;
+  config.pin_d5 = Y7_GPIO_NUM;
+  config.pin_d6 = Y8_GPIO_NUM;
+  config.pin_d7 = Y9_GPIO_NUM;
+  config.pin_xclk = XCLK_GPIO_NUM;
+  config.pin_pclk = PCLK_GPIO_NUM;
+  config.pin_vsync = VSYNC_GPIO_NUM;
+  config.pin_href = HREF_GPIO_NUM;
+  config.pin_sccb_sda = SIOD_GPIO_NUM;
+  config.pin_sccb_scl = SIOC_GPIO_NUM;
+  config.pin_pwdn = PWDN_GPIO_NUM;
+  config.pin_reset = RESET_GPIO_NUM;
+  config.xclk_freq_hz = 20000000;
+  config.pixel_format = PIXFORMAT_JPEG;
+  config.grab_mode = CAMERA_GRAB_LATEST;
+  config.jpeg_quality = 12;
+
+  if (psramFound()) {
+    config.frame_size = FRAMESIZE_SVGA;
+    config.fb_location = CAMERA_FB_IN_PSRAM;
+    config.fb_count = 2;
+  } else {
+    Serial.println("No PSRAM: streaming at 320x240. Enable OPI PSRAM in the board settings.");
+    config.frame_size = FRAMESIZE_QVGA;
+    config.fb_location = CAMERA_FB_IN_DRAM;
+    config.fb_count = 1;
+  }
+
+  esp_err_t err = esp_camera_init(&config);
+  if (err != ESP_OK) {
+    Serial.printf("Camera init failed: 0x%x. Check the ribbon cable and board settings.\n", err);
+    return;
+  }
+
+  sensor_t* s = esp_camera_sensor_get();
+  if (s && s->id.PID == OV3660_PID) {
+    s->set_vflip(s, 1);        // OV3660 modules are mounted upside down on these boards
+    s->set_brightness(s, 1);   // lift shadows slightly
+    s->set_saturation(s, -2);  // more natural colour
+  }
+  Serial.println("Camera ready");
+
+  benchSettingsBoot();
+  wifiSsid = benchSetting("wifi_ssid", WIFI_SSID);
+  wifiPass = benchSetting("wifi_pass", WIFI_PASS);
+  benchNeeds("Wi-Fi name", wifiSsid, "your-network", "WIFI_SSID");
+  WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
+  WiFi.setSleep(false);
+  Serial.print("Joining Wi-Fi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println();
+
+  startServer();
+  Serial.printf("Stream ready: open http://%s/ in a browser\n", WiFi.localIP().toString().c_str());
+}
+
+void loop() {
+  benchSettingsPoll();
+  delay(100);
+}`,
+    settings: WIFI,
+    open: ["Not tested on hardware yet. Pinout matches the FORIOT ESP32-S3-CAM (N16R8, OV3660) diagram."],
+    notes: [
+      "Select ESP32S3 Dev Module and set PSRAM to OPI PSRAM, Flash Size to 16MB, and Partition Scheme to Huge APP (or Default with SPIFFS).",
+      "Plug into the TTL USB-C port (CH340C) for flashing and serial logs without needing an external USB-to-serial adapter.",
+      "The OV3660 camera sensor runs vertically flipped by default; this sketch enables vflip automatically when it detects OV3660.",
+      "GPIO 38, 39 and 40 are wired to the back microSD slot, and GPIO 48 drives the onboard WS2812 RGB LED.",
+      "Camera init failed: 0x105 usually means the camera ribbon is not seated. Lift the connector latch, push the ribbon in fully and close it.",
+    ],
+    sample: [
+      "Camera ready",
+      "Joining Wi-Fi......",
+      "Stream ready: open http://192.168.1.52/ in a browser",
+    ],
+  },
+  {
     id: "reaction-timer", needs: [], name: "Reaction timer", level: "Starter", mins: 5, tags: ["games", "no-parts"],
     sum: "How fast are you? The onboard LED lights after a random wait and you slap the BOOT button. Your best time survives a power cut.",
     boards: ["esp32", "esp32s3", "esp32c3", "esp32s2", "esp32c6", "xiao-esp32s3"],

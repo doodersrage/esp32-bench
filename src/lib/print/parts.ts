@@ -252,6 +252,104 @@ function boardCase(k: Kernel, v: Values): Manifold {
   return k.Manifold.union(parts);
 }
 
+// --- Camera case ----------------------------------------------------------------
+
+/** Every measurement of an ESP32-S3-CAM case, shared with tests and assembly. */
+export function camCaseLayout(v: Values) {
+  const length = num(v, "length");
+  const width = num(v, "width");
+  const c = num(v, "clearance");
+  const wall = num(v, "wall");
+  const floor = 2;
+  const fit = num(v, "fit");
+  const under = num(v, "under");
+  const above = Math.max(num(v, "above"), 8);
+  const lensHole = num(v, "lensHole");
+  const lensOffset = num(v, "lensOffset");
+  const usbWidth = num(v, "usbWidth");
+  const sdSlot = on(v, "sdSlot");
+  const innerL = length + 2 * c;
+  const innerW = width + 2 * c;
+  const outerL = innerL + 2 * wall;
+  const outerW = innerW + 2 * wall;
+  const height = floor + under + PCB + above;
+  const boardX = wall + c;
+  const boardY = (outerW - width) / 2;
+  const boardZ = floor + under;
+  const railW = Math.max(4, width - 5.5);
+  const maxLensD = Math.max(6, innerW - 2 * (LIP + fit + 1.5));
+  const lensD = Math.min(lensHole, maxLensD);
+  const maxShift = Math.max(0, (innerL - 2 * (LIP + fit + 1.5) - lensD) / 2);
+  const lensX = outerL / 2 + Math.max(-maxShift, Math.min(maxShift, lensOffset));
+  const lensY = outerW / 2;
+  return {
+    length, width, c, wall, floor, fit, under, above,
+    lensHole, lensOffset, lensD, lensX, lensY, usbWidth, sdSlot,
+    innerL, innerW, outerL, outerW, height,
+    boardX, boardY, boardZ, railW,
+  };
+}
+
+function camCase(k: Kernel, v: Values): Manifold {
+  const L = camCaseLayout(v);
+  const r = L.wall + 1.5;
+  const parts: Manifold[] = [];
+
+  // Base: rounded box with hollow cavity.
+  let base = roundedRect(k, 0, 0, L.outerL, L.outerW, r).extrude(L.height);
+  base = base.subtract(roundedRect(k, L.wall, L.wall, L.innerL, L.innerW, 1).extrude(L.height).translate([0, 0, L.floor]));
+  // Hollow rail under the board between its two header rows.
+  const railLen = Math.max(4, L.length - 6);
+  const rail = roundedRect(k, L.boardX + 3, L.outerW / 2 - L.railW / 2, railLen, L.railW, 0.5);
+  const railHole = roundedRect(k, L.boardX + 4.6, L.outerW / 2 - L.railW / 2 + 1.6, railLen - 3.2, L.railW - 3.2, 0.5);
+  base = base.add((L.railW > 6 ? rail.subtract(railHole) : rail).extrude(L.under + 0.01).translate([0, 0, L.floor - 0.01]));
+  // Wide USB-C opening for both OTG and TTL ports at the bottom end.
+  const usbZ = L.boardZ + PCB + 1.6;
+  const usbW = Math.min(L.usbWidth, L.innerW - 2);
+  base = base.subtract(xOpening(k, -1, L.wall + 1, L.outerW / 2, usbZ, usbW, USB_H, 2));
+  // Optional microSD card slot along the side wall near the back/far end.
+  if (L.sdSlot) {
+    const slotW = Math.min(16, L.innerL - 10);
+    const slotH = Math.max(2.5, Math.min(3.5, L.under - 3));
+    const slotX = Math.max(L.wall + 6 + slotW / 2, L.outerL - L.wall - 8 - slotW / 2);
+    base = base.subtract(yOpening(k, -1, L.wall + 1, slotX, L.boardZ - slotH / 2 - 0.5, slotW, slotH, 1));
+  }
+  // Optional vents along both long walls above the board.
+  if (on(v, "vents")) {
+    const z = L.boardZ + PCB + Math.min(L.above, 10) / 2 + 0.5;
+    const h = Math.max(1.5, Math.min(2, L.above - 4));
+    for (let x = L.wall + 8; x + 6 < L.outerL - L.wall - 6; x += 5) {
+      for (const [y0, y1] of [[-1, L.wall + 1], [L.outerW - L.wall - 1, L.outerW + 1]]) {
+        base = base.subtract(box(k, x, y0, z - h / 2, 2, y1 - y0, h));
+      }
+    }
+  }
+  // Optional mounting tabs on both ends matching the 10 mm M3 grid.
+  if (on(v, "tabs")) {
+    const span = Math.ceil((L.outerL + 8) / 10) * 10;
+    const x0 = (L.outerL - span) / 2;
+    for (const hx of [x0, x0 + span]) {
+      const left = hx < L.outerL / 2;
+      const xa = left ? hx - 5 : L.outerL - 5;
+      const xb = left ? 5 : hx + 5;
+      base = base.add(roundedRect(k, xa, L.outerW / 2 - 6, xb - xa, 12, 3).extrude(3));
+    }
+    for (const hx of [x0, x0 + span]) base = base.subtract(zHole(k, hx, L.outerW / 2, 3.4));
+  }
+  parts.push(base);
+
+  // Lid, printed outside face down next to the base.
+  const ly = L.outerW + 8;
+  let lid = roundedRect(k, 0, 0, L.outerL, L.outerW, r).extrude(2);
+  const lipOuter = roundedRect(k, L.wall + L.fit, L.wall + L.fit, L.innerL - 2 * L.fit, L.innerW - 2 * L.fit, 1);
+  const lipInner = roundedRect(k, L.wall + L.fit + LIP, L.wall + L.fit + LIP, L.innerL - 2 * (L.fit + LIP), L.innerW - 2 * (L.fit + LIP), 0.5);
+  lid = lid.add(lipOuter.subtract(lipInner).extrude(LIP_H).translate([0, 0, 2 - 0.01]));
+  // Camera lens hole in the lid.
+  lid = lid.subtract(k.Manifold.cylinder(10, L.lensD / 2, L.lensD / 2, SEG).translate([L.lensX, L.lensY, -1]));
+  parts.push(lid.translate([0, ly, 0]));
+  return k.Manifold.union(parts);
+}
+
 // --- E-paper case ---------------------------------------------------------------
 
 /** Every measurement of an e-paper case, worked out once and shared with the tests. */
@@ -953,11 +1051,30 @@ export const PART_DEFS: PartDef[] = [
     ],
     make: displayFrame,
   },
+  {
+    id: "cam-case",
+    params: [
+      { key: "length", kind: "number", value: 67.6, min: 40, max: 110, step: 0.1 },
+      { key: "width", kind: "number", value: 28.1, min: 20, max: 60, step: 0.1 },
+      { key: "clearance", kind: "number", value: 0.5, min: 0.1, max: 2, step: 0.1 },
+      { key: "under", kind: "number", value: 10, min: 4, max: 30, step: 0.5 },
+      { key: "above", kind: "number", value: 14, min: 8, max: 35, step: 0.5 },
+      { key: "wall", kind: "number", value: 2, min: 1.2, max: 4, step: 0.1 },
+      { key: "fit", kind: "number", value: 0.2, min: 0, max: 0.6, step: 0.05 },
+      { key: "lensHole", kind: "number", value: 14, min: 8, max: 24, step: 0.5 },
+      { key: "lensOffset", kind: "number", value: 10, min: -30, max: 30, step: 0.5 },
+      { key: "usbWidth", kind: "number", value: 26, min: 10, max: 36, step: 0.5 },
+      { key: "sdSlot", kind: "bool", value: true },
+      { key: "vents", kind: "bool", value: true },
+      { key: "tabs", kind: "bool", value: false },
+    ],
+    make: camCase,
+  },
 ];
 
 /** How many separate pieces a part prints as. */
 export function pieceCount(part: string, v: Values): number {
-  if (part === "board-case" || part === "epaper-case" || part === "fit-test") return 2;
+  if (part === "board-case" || part === "epaper-case" || part === "cam-case" || part === "fit-test") return 2;
   if (part === "pan-tilt") return on(v, "tilt") ? 3 : 2;
   return 1;
 }

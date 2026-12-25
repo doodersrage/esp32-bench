@@ -168,6 +168,16 @@ export const PRINTS: PrintItem[] = [
     infill: 15,
     walls: 3,
   },
+  {
+    id: "case-esp32s3-cam",
+    part: "cam-case",
+    projects: ["esp32-s3-cam-stream"],
+    group: "cases",
+    material: "PLA",
+    layer: 0.2,
+    infill: 15,
+    walls: 3,
+  },
   { id: "pan-tilt", part: "pan-tilt", projects: ["joystick-turret"], replaces: /pan-tilt bracket/i, group: "projects", material: "PLA or PETG", layer: 0.2, infill: 30, walls: 3 },
   { id: "servo-mount", part: "pan-tilt", values: { tilt: false }, projects: ["ir-sweep"], group: "projects", material: "PLA or PETG", layer: 0.2, infill: 30, walls: 3 },
   { id: "scale-base", part: "scale-base", projects: ["scale"], replaces: /stiff plates/i, group: "projects", material: "PETG or PLA", layer: 0.2, infill: 40, walls: 4 },
@@ -179,7 +189,7 @@ export const printById = (id: string) => PRINTS.find((p) => p.id === id);
 
 /** The catalog section an entry is listed under. */
 export const printGroup = (item: PrintItem): NonNullable<PrintItem["group"]> =>
-  item.group ?? (item.part === "board-case" || item.part === "epaper-case" ? "cases" : "robots");
+  item.group ?? (item.part === "board-case" || item.part === "epaper-case" || item.part === "cam-case" ? "cases" : "robots");
 
 /** The board case to suggest for a board on the site, if there is one. */
 export const CASE_FOR_BOARD: Record<string, string> = {

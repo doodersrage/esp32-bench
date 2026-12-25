@@ -5,7 +5,7 @@
 //   node --experimental-strip-types tests/prints.test.ts
 import assert from "node:assert/strict";
 import { build, loadKernel, type Kernel, type Manifold } from "../src/lib/print/kernel.ts";
-import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, caseLayout, cleanValues, defaults, epaperCaseLayout, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
+import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, camCaseLayout, caseLayout, cleanValues, defaults, epaperCaseLayout, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
 import { BED, CASE_FOR_BOARD, PRINTS } from "../src/data/prints.ts";
 import { parseStl, to3mf, toStl } from "../src/lib/print/formats.ts";
 import { renderPng } from "../src/lib/print/render.ts";
@@ -208,6 +208,34 @@ for (const board of ["esp32", "esp32s3", "esp32c3-supermini"]) {
       });
     });
   }
+}
+
+// --- Fit: camera case -----------------------------------------------------------------
+
+for (const extra of [{}, { tabs: true }, { sdSlot: false }] as Values[]) {
+  const v = valuesOf("cam-case", extra);
+  const L = camCaseLayout(v);
+  test(`cam-case ${JSON.stringify(extra)}: board, dual USB-C, SD slot, lens hole and lid fit`, () => {
+    build(k, (kk) => partDef("cam-case")!.make(kk, v), (solid) => {
+      const [base, lid] = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1]);
+      // Board sits cleanly above the hollow rail with nothing colliding.
+      assert.ok(overlap(base, cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6)) < 0.01, "the board hits the case");
+      assert.ok(overlap(base, cube(k, L.boardX, L.boardY, L.boardZ - 0.2, L.length, L.width, 0.2)) > 1, "nothing under the board");
+      // Dual USB-C opening is clear.
+      assert.ok(overlap(base, cube(k, -5, L.outerW / 2 - 10, L.boardZ + 1.6 + 1.6 - 2, L.boardX + 5, 20, 4)) < 0.01, "the dual USB-C opening is blocked");
+      // Lid flips onto the base with zero overlap and snug lip.
+      const flipped = lid.rotate([180, 0, 0]);
+      const fb = flipped.boundingBox();
+      const placed = flipped.translate([0, -fb.min[1], L.height + 2 - fb.max[2]]);
+      assert.ok(overlap(base, placed) < 0.01, `the lid collides with the base: ${overlap(base, placed).toFixed(2)} mm³`);
+      const grown = placed.translate([L.fit + 0.15, 0, 0]);
+      assert.ok(overlap(base, grown) > 0.01, "the lid is loose");
+      // Camera lens hole is open.
+      assert.ok(overlap(lid, k.Manifold.cylinder(10, 4, 4, 24).translate([L.lensX, L.lensY, -1])) < 0.01, "the camera lens hole is blocked");
+      assert.equal(solid.boundingBox().min[2], 0);
+      return null;
+    });
+  });
 }
 
 // --- Fit: robot plates ------------------------------------------------------------------
