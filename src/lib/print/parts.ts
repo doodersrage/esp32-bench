@@ -468,6 +468,219 @@ function camCaseSealed(k: Kernel, v: Values): Manifold {
   return k.Manifold.union(parts);
 }
 
+// --- Weather-resistant (sealed) board case -------------------------------------
+
+/** Every measurement of the gasketed, bolted ESP32 board case. */
+export function boardCaseSealedLayout(v: Values) {
+  const length = num(v, "length");
+  const width = num(v, "width");
+  const rows = num(v, "rows");
+  const c = num(v, "clearance");
+  const wall = num(v, "wall");
+  const floor = 3.2;
+  const lidT = 3.2;
+  const under = num(v, "under");
+  const above = Math.max(num(v, "above"), 10);
+  const glandHole = num(v, "glandHole");
+  const twoGlands = on(v, "twoGlands");
+  const grooveW = 2.0;
+  const grooveD = 1.2;
+  const bossR = 5.2;
+  const bossOut = 1.8;
+  const innerL = length + 2 * c;
+  const innerW = width + 2 * c;
+  const outerL = innerL + 2 * wall;
+  const outerW = innerW + 2 * wall;
+  const minHForGland = floor + glandHole + 4;
+  const height = Math.max(floor + under + PCB + above, minHForGland);
+  const boardX = wall + c;
+  const boardY = (outerW - width) / 2;
+  const boardZ = floor + under;
+  const railW = Math.max(4, rows - 2 * (1.27 + 1.0));
+  const glandZ = Math.min(height - glandHole / 2 - 2.5, Math.max(floor + glandHole / 2 + 1.5, boardZ + PCB / 2));
+  const bolts: [number, number][] = [];
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      bolts.push([outerL / 2 + sx * (outerL / 2 + bossOut), outerW / 2 + sy * (outerW / 2 + bossOut)]);
+    }
+  }
+  return {
+    length, width, rows, c, wall, floor, lidT, under, above,
+    glandHole, glandZ, twoGlands, grooveW, grooveD,
+    bossR, bossOut, bolts,
+    innerL, innerW, outerL, outerW, height,
+    boardX, boardY, boardZ, railW,
+  };
+}
+
+function addCornerBosses(k: Kernel, solid: Manifold, outerL: number, outerW: number, wall: number, bolts: [number, number][], bossR: number, h: number): Manifold {
+  const pieces: Manifold[] = [];
+  for (const [bx, by] of bolts) {
+    pieces.push(k.Manifold.cylinder(h, bossR, bossR, SEG).translate([bx, by, 0]));
+    const cx = bx < outerL / 2 ? bx : outerL - wall;
+    const cy = by < outerW / 2 ? by : outerW - wall;
+    const wx = bx < outerL / 2 ? wall - bx + bossR : bx - (outerL - wall) + bossR;
+    const wy = by < outerW / 2 ? wall - by + bossR : by - (outerW - wall) + bossR;
+    pieces.push(box(k, bx < outerL / 2 ? bx : cx, by < outerW / 2 ? by : cy, 0, Math.max(bossR, wx - bossR), Math.max(bossR, wy - bossR), h));
+  }
+  return solid.add(k.Manifold.union(pieces));
+}
+
+function boardCaseSealed(k: Kernel, v: Values): Manifold {
+  const L = boardCaseSealedLayout(v);
+  const r = L.wall + 1.5;
+  const parts: Manifold[] = [];
+  const body = () => roundedRect(k, 0, 0, L.outerL, L.outerW, r);
+
+  let base = addCornerBosses(k, body().extrude(L.height), L.outerL, L.outerW, L.wall, L.bolts, L.bossR, L.height);
+  base = base.subtract(roundedRect(k, L.wall, L.wall, L.innerL, L.innerW, 1).extrude(L.height).translate([0, 0, L.floor]));
+  // Hollow rail under the board between its pin rows.
+  const railLen = Math.max(4, L.length - 6);
+  const rail = roundedRect(k, L.boardX + 3, L.outerW / 2 - L.railW / 2, railLen, L.railW, 0.5);
+  const railHole = roundedRect(k, L.boardX + 4.6, L.outerW / 2 - L.railW / 2 + 1.6, railLen - 3.2, L.railW - 3.2, 0.5);
+  base = base.add((L.railW > 6 ? rail.subtract(railHole) : rail).extrude(L.under + 0.01).translate([0, 0, L.floor - 0.01]));
+  // Continuous O-ring / silicone gasket groove around the top rim.
+  const gHalf = L.grooveW / 2;
+  const gOuter = roundedRect(k, L.wall / 2 - gHalf, L.wall / 2 - gHalf, L.outerL - L.wall + L.grooveW, L.outerW - L.wall + L.grooveW, 2);
+  const gInner = roundedRect(k, L.wall / 2 + gHalf, L.wall / 2 + gHalf, L.outerL - L.wall - L.grooveW, L.outerW - L.wall - L.grooveW, 1);
+  base = base.subtract(gOuter.subtract(gInner).extrude(L.grooveD + 1).translate([0, 0, L.height - L.grooveD]));
+  // Self-tapping M3 pilot holes in the four corner bosses.
+  for (const [bx, by] of L.bolts) base = base.subtract(zHole(k, bx, by, 2.6, Math.max(L.floor, L.height - 12), L.height + 1));
+  // PG7 cable gland hole on the USB end (and optional second gland on the far end for a probe cable).
+  base = base.subtract(k.Manifold.cylinder(L.wall + 4, L.glandHole / 2, L.glandHole / 2, SEG).rotate([0, 90, 0]).translate([-2, L.outerW / 2, L.glandZ]));
+  if (L.twoGlands) {
+    base = base.subtract(k.Manifold.cylinder(L.wall + 4, L.glandHole / 2, L.glandHole / 2, SEG).rotate([0, 90, 0]).translate([L.outerL - L.wall - 2, L.outerW / 2, L.glandZ]));
+  }
+  // Optional mounting tabs on both ends matching the 10 mm M3 grid.
+  if (on(v, "tabs")) {
+    const span = Math.ceil((L.outerL + 2 * (L.bossOut + L.bossR) + 6) / 10) * 10;
+    const x0 = (L.outerL - span) / 2;
+    for (const hx of [x0, x0 + span]) {
+      const left = hx < L.outerL / 2;
+      const xa = left ? hx - 5 : L.outerL - 5;
+      const xb = left ? 5 : hx + 5;
+      base = base.add(roundedRect(k, xa, L.outerW / 2 - 6, xb - xa, 12, 3).extrude(L.floor));
+    }
+    for (const hx of [x0, x0 + span]) base = base.subtract(zHole(k, hx, L.outerW / 2, 3.4, -1, L.floor + 2));
+  }
+  parts.push(base);
+
+  // Solid lid with 4 corner M3 clearance holes, printed flat.
+  const ly = L.outerW + 2 * (L.bossOut + L.bossR) + 6;
+  let lid = addCornerBosses(k, body().extrude(L.lidT), L.outerL, L.outerW, L.wall, L.bolts, L.bossR, L.lidT);
+  for (const [bx, by] of L.bolts) lid = lid.subtract(zHole(k, bx, by, 3.4, -1, L.lidT + 1));
+  parts.push(lid.translate([0, ly, 0]));
+  return k.Manifold.union(parts);
+}
+
+// --- Weather-resistant (sealed) e-paper case -----------------------------------
+
+/** Every measurement of the gasketed, bolted e-paper case. */
+export function epaperCaseSealedLayout(v: Values) {
+  const length = num(v, "length");
+  const width = num(v, "width");
+  const rows = num(v, "rows");
+  const c = num(v, "clearance");
+  const wall = num(v, "wall");
+  const floor = 3.2;
+  const lidT = 3.2;
+  const under = num(v, "under");
+  const above = Math.max(num(v, "above"), 20);
+  const panelLength = num(v, "panelLength");
+  const panelWidth = num(v, "panelWidth");
+  const windowLength = num(v, "windowLength");
+  const windowWidth = num(v, "windowWidth");
+  const windowOffset = num(v, "windowOffset");
+  const glandHole = num(v, "glandHole");
+  const twoGlands = on(v, "twoGlands");
+  const pocketDepth = 1.6;
+  const grooveW = 2.0;
+  const grooveD = 1.2;
+  const bossR = 5.2;
+  const bossOut = 1.8;
+  const innerL = Math.max(length + 2 * c, panelLength + 2);
+  const innerW = Math.max(width + 2 * c, panelWidth + 2);
+  const outerL = innerL + 2 * wall;
+  const outerW = innerW + 2 * wall;
+  const minHForGland = floor + glandHole + 4;
+  const height = Math.max(floor + under + PCB + above, minHForGland);
+  const boardX = wall + c;
+  const boardY = (outerW - width) / 2;
+  const boardZ = floor + under;
+  const railW = Math.max(4, rows - 2 * (1.27 + 1.0));
+  const panelX = outerL / 2;
+  const panelY = outerW / 2;
+  const maxWinL = Math.max(10, innerL - 6);
+  const maxWinW = Math.max(10, innerW - 6);
+  const winL = Math.min(windowLength, maxWinL);
+  const winW = Math.min(windowWidth, maxWinW);
+  const winMaxShift = Math.max(0, (maxWinL - winL) / 2);
+  const winX = panelX - Math.max(-winMaxShift, Math.min(winMaxShift, windowOffset));
+  const pocketL = Math.min(winL + 4, innerL - 2);
+  const pocketW = Math.min(winW + 4, innerW - 2);
+  const glandZ = Math.min(height - glandHole / 2 - 2.5, Math.max(floor + glandHole / 2 + 1.5, boardZ + PCB / 2));
+  const bolts: [number, number][] = [];
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      bolts.push([outerL / 2 + sx * (outerL / 2 + bossOut), outerW / 2 + sy * (outerW / 2 + bossOut)]);
+    }
+  }
+  return {
+    length, width, rows, c, wall, floor, lidT, under, above,
+    panelLength, panelWidth, windowLength, windowWidth, windowOffset,
+    winL, winW, winX, pocketL, pocketW, pocketDepth,
+    glandHole, glandZ, twoGlands, grooveW, grooveD,
+    bossR, bossOut, bolts,
+    innerL, innerW, outerL, outerW, height,
+    boardX, boardY, boardZ, railW, panelX, panelY,
+  };
+}
+
+function epaperCaseSealed(k: Kernel, v: Values): Manifold {
+  const L = epaperCaseSealedLayout(v);
+  const r = L.wall + 1.5;
+  const parts: Manifold[] = [];
+  const body = () => roundedRect(k, 0, 0, L.outerL, L.outerW, r);
+
+  let base = addCornerBosses(k, body().extrude(L.height), L.outerL, L.outerW, L.wall, L.bolts, L.bossR, L.height);
+  base = base.subtract(roundedRect(k, L.wall, L.wall, L.innerL, L.innerW, 1).extrude(L.height).translate([0, 0, L.floor]));
+  const railLen = Math.max(4, L.length - 6);
+  const rail = roundedRect(k, L.boardX + 3, L.outerW / 2 - L.railW / 2, railLen, L.railW, 0.5);
+  const railHole = roundedRect(k, L.boardX + 4.6, L.outerW / 2 - L.railW / 2 + 1.6, railLen - 3.2, L.railW - 3.2, 0.5);
+  base = base.add((L.railW > 6 ? rail.subtract(railHole) : rail).extrude(L.under + 0.01).translate([0, 0, L.floor - 0.01]));
+  // Continuous O-ring / silicone gasket groove around the top rim.
+  const gHalf = L.grooveW / 2;
+  const gOuter = roundedRect(k, L.wall / 2 - gHalf, L.wall / 2 - gHalf, L.outerL - L.wall + L.grooveW, L.outerW - L.wall + L.grooveW, 2);
+  const gInner = roundedRect(k, L.wall / 2 + gHalf, L.wall / 2 + gHalf, L.outerL - L.wall - L.grooveW, L.outerW - L.wall - L.grooveW, 1);
+  base = base.subtract(gOuter.subtract(gInner).extrude(L.grooveD + 1).translate([0, 0, L.height - L.grooveD]));
+  for (const [bx, by] of L.bolts) base = base.subtract(zHole(k, bx, by, 2.6, Math.max(L.floor, L.height - 12), L.height + 1));
+  base = base.subtract(k.Manifold.cylinder(L.wall + 4, L.glandHole / 2, L.glandHole / 2, SEG).rotate([0, 90, 0]).translate([-2, L.outerW / 2, L.glandZ]));
+  if (L.twoGlands) {
+    base = base.subtract(k.Manifold.cylinder(L.wall + 4, L.glandHole / 2, L.glandHole / 2, SEG).rotate([0, 90, 0]).translate([L.outerL - L.wall - 2, L.outerW / 2, L.glandZ]));
+  }
+  if (on(v, "tabs")) {
+    const span = Math.ceil((L.outerL + 2 * (L.bossOut + L.bossR) + 6) / 10) * 10;
+    const x0 = (L.outerL - span) / 2;
+    for (const hx of [x0, x0 + span]) {
+      const left = hx < L.outerL / 2;
+      const xa = left ? hx - 5 : L.outerL - 5;
+      const xb = left ? 5 : hx + 5;
+      base = base.add(roundedRect(k, xa, L.outerW / 2 - 6, xb - xa, 12, 3).extrude(L.floor));
+    }
+    for (const hx of [x0, x0 + span]) base = base.subtract(zHole(k, hx, L.outerW / 2, 3.4, -1, L.floor + 2));
+  }
+  parts.push(base);
+
+  // Lid, printed outer face down so the inside clear-acrylic pocket faces UP (no supports).
+  const ly = L.outerW + 2 * (L.bossOut + L.bossR) + 6;
+  let lid = addCornerBosses(k, body().extrude(L.lidT), L.outerL, L.outerW, L.wall, L.bolts, L.bossR, L.lidT);
+  for (const [bx, by] of L.bolts) lid = lid.subtract(zHole(k, bx, by, 3.4, -1, L.lidT + 1));
+  lid = lid.subtract(roundedRect(k, L.winX - L.winL / 2, L.panelY - L.winW / 2, L.winL, L.winW, 1).extrude(L.lidT + 2).translate([0, 0, -1]));
+  lid = lid.subtract(roundedRect(k, L.winX - L.pocketL / 2, L.panelY - L.pocketW / 2, L.pocketL, L.pocketW, 1.5).extrude(L.pocketDepth + 1).translate([0, 0, L.lidT - L.pocketDepth]));
+  parts.push(lid.translate([0, ly, 0]));
+  return k.Manifold.union(parts);
+}
+
 // --- E-paper case ---------------------------------------------------------------
 
 /** Every measurement of an e-paper case, worked out once and shared with the tests. */
@@ -1205,11 +1418,62 @@ export const PART_DEFS: PartDef[] = [
     ],
     make: camCaseSealed,
   },
+  {
+    id: "board-case-sealed",
+    params: [
+      {
+        key: "board",
+        kind: "choice",
+        value: "esp32",
+        options: Object.keys(CASE_BOARDS),
+        presets: Object.fromEntries(Object.entries(CASE_BOARDS).map(([id, b]) => [id, { length: b.length, width: b.width, rows: b.rows }])),
+      },
+      { key: "length", kind: "number", value: 55, min: 15, max: 120, step: 0.1 },
+      { key: "width", kind: "number", value: 28, min: 12, max: 60, step: 0.1 },
+      { key: "rows", kind: "number", value: 25.4, min: 7.62, max: 55, step: 0.01 },
+      { key: "clearance", kind: "number", value: 0.5, min: 0.1, max: 2, step: 0.1 },
+      { key: "under", kind: "number", value: 16, min: 6, max: 40, step: 0.5 },
+      { key: "above", kind: "number", value: 14, min: 10, max: 50, step: 0.5 },
+      { key: "wall", kind: "number", value: 4, min: 3, max: 5, step: 0.1 },
+      { key: "glandHole", kind: "number", value: 12.5, min: 6, max: 20, step: 0.5 },
+      { key: "twoGlands", kind: "bool", value: true },
+      { key: "tabs", kind: "bool", value: true },
+    ],
+    make: boardCaseSealed,
+  },
+  {
+    id: "epaper-case-sealed",
+    params: [
+      {
+        key: "board",
+        kind: "choice",
+        value: "esp32",
+        options: Object.keys(CASE_BOARDS),
+        presets: Object.fromEntries(Object.entries(CASE_BOARDS).map(([id, b]) => [id, { length: b.length, width: b.width, rows: b.rows }])),
+      },
+      { key: "length", kind: "number", value: 55, min: 15, max: 120, step: 0.1 },
+      { key: "width", kind: "number", value: 28, min: 12, max: 60, step: 0.1 },
+      { key: "rows", kind: "number", value: 25.4, min: 7.62, max: 55, step: 0.01 },
+      { key: "clearance", kind: "number", value: 0.5, min: 0.1, max: 2, step: 0.1 },
+      { key: "under", kind: "number", value: 16, min: 8, max: 40, step: 0.5 },
+      { key: "above", kind: "number", value: 24, min: 20, max: 50, step: 0.5 },
+      { key: "wall", kind: "number", value: 4, min: 3, max: 5, step: 0.1 },
+      { key: "panelLength", kind: "number", value: 89.5, min: 60, max: 120, step: 0.1 },
+      { key: "panelWidth", kind: "number", value: 38, min: 25, max: 70, step: 0.1 },
+      { key: "windowLength", kind: "number", value: 68.5, min: 40, max: 110, step: 0.1 },
+      { key: "windowWidth", kind: "number", value: 30.5, min: 20, max: 60, step: 0.1 },
+      { key: "windowOffset", kind: "number", value: 2.5, min: -15, max: 15, step: 0.1 },
+      { key: "glandHole", kind: "number", value: 12.5, min: 6, max: 20, step: 0.5 },
+      { key: "twoGlands", kind: "bool", value: true },
+      { key: "tabs", kind: "bool", value: true },
+    ],
+    make: epaperCaseSealed,
+  },
 ];
 
 /** How many separate pieces a part prints as. */
 export function pieceCount(part: string, v: Values): number {
-  if (part === "board-case" || part === "epaper-case" || part === "cam-case" || part === "cam-case-sealed" || part === "fit-test") return 2;
+  if (part === "board-case" || part === "board-case-sealed" || part === "epaper-case" || part === "epaper-case-sealed" || part === "cam-case" || part === "cam-case-sealed" || part === "fit-test") return 2;
   if (part === "pan-tilt") return on(v, "tilt") ? 3 : 2;
   return 1;
 }

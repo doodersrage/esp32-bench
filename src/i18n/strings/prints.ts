@@ -308,6 +308,37 @@ export const PRINTS_UI = defineStrings({
       "4 M3 screws (10–12 mm), a PG7 cable gland, 2 mm silicone O-ring cord (or RTV silicone), and a 22 mm clear acrylic or glass disc",
     "note.case-esp32s3-cam-sealed":
       "Seal the 22 mm clear disc into the lid recess with silicone, lay 2 mm cord or RTV silicone in the rim groove, and tighten the four M3 corner screws evenly. Print in PETG or ASA with 4 walls and 0.16 mm layers (a thin exterior clear coat or epoxy helps seal layer lines). Rated for rain and splashes, not submersion.",
+    "part.board-case-sealed": "Sealed board case",
+    "part.epaper-case-sealed": "Sealed e-paper case",
+    "param.twoGlands": "Second cable gland hole on the far end",
+    "name.case-esp32-cam-sealed": "Weather-resistant case for the AI-Thinker ESP32-CAM",
+    "sum.case-esp32-cam-sealed":
+      "A bolted, gasketed enclosure for the 40.5 × 27 mm AI-Thinker ESP32-CAM (OV2640): thick 4 mm walls, no vents, a PG7 cable gland hole, an O-ring groove and a recessed 20 mm lens disc pocket.",
+    "hw.case-esp32-cam-sealed":
+      "4 M3 screws (10–12 mm), a PG7 cable gland, 2 mm silicone O-ring cord (or RTV silicone), and a 20 mm clear acrylic or glass disc",
+    "note.case-esp32-cam-sealed":
+      "Seal the 20 mm clear disc into the lid recess with silicone, lay 2 mm cord or RTV silicone in the rim groove, and tighten the four M3 corner screws evenly. Print in PETG or ASA with 4 walls and 0.16 mm layers. Rated for rain and splashes, not submersion.",
+    "name.case-esp32-sealed": "Weather-resistant case for the ESP32-DevKitC",
+    "sum.case-esp32-sealed":
+      "A bolted, gasketed junction box for outdoor ESP32 projects: thick 4 mm walls, solid lid, O-ring groove around the rim, two PG7 cable gland holes (power and sensor probe), and mounting tabs.",
+    "hw.case-esp32-sealed":
+      "4 M3 screws (10–12 mm), 2 PG7 cable glands (or a plug for an unused hole), and 2 mm silicone O-ring cord (or RTV silicone)",
+    "note.case-esp32-sealed":
+      "Use one PG7 gland for power and the second for a DS18B20, BME280 or soil sensor cable (turn off the second gland in the part maker if you only need one). Print in PETG or ASA with 4 walls and 0.16 mm layers. Rated for rain and splashes, not submersion.",
+    "name.case-epaper-sealed": "Weather-resistant e-paper case (Waveshare 2.9″)",
+    "sum.case-epaper-sealed":
+      "A bolted, gasketed enclosure for the ESP32-DevKitC and a Waveshare 2.9 inch SPI e-paper module: 4 mm walls, O-ring groove, PG7 cable glands, and a recessed pocket for a clear acrylic window.",
+    "hw.case-epaper-sealed":
+      "4 M3 screws (10–12 mm), 1–2 PG7 cable glands, 2 mm silicone O-ring cord (or RTV silicone), and a clear acrylic sheet cut to the lid pocket",
+    "note.case-epaper-sealed":
+      "Silicone-seal a 1.5 mm clear acrylic sheet (about 72.5 × 34.5 mm) into the inside pocket of the lid, tape the e-paper module behind it, and run the probe/power cables through the PG7 glands. Print in PETG or ASA with 4 walls and 0.16 mm layers. Great for a porch, shed or greenhouse; not for submersion.",
+    "name.case-epaper-lafvin-sealed": "Weather-resistant e-paper case (LAFVIN 2.9″)",
+    "sum.case-epaper-lafvin-sealed":
+      "The bolted, gasketed e-paper case sized for the 90.5 × 38 mm LAFVIN 2.9 inch 4-color module: 1 mm longer inside and 6 mm taller for the rear 2×20 header.",
+    "hw.case-epaper-lafvin-sealed":
+      "4 M3 screws (10–12 mm), 1–2 PG7 cable glands, 2 mm silicone O-ring cord (or RTV silicone), and a clear acrylic sheet cut to the lid pocket",
+    "note.case-epaper-lafvin-sealed":
+      "Same sealed build as the Waveshare version, with extra room inside for the LAFVIN PCB and rear 2×20 header. Print in PETG or ASA with 4 walls and 0.16 mm layers. Great for a porch, shed or greenhouse; not for submersion.",
   },
   es: {
     title: "Piezas imprimibles en 3D para proyectos con ESP32",
@@ -608,6 +639,37 @@ export const PRINTS_UI = defineStrings({
       "4 tornillos M3 (10–12 mm), un prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y un disco transparente de acrílico o cristal de 22 mm",
     "note.case-esp32s3-cam-sealed":
       "Sella el disco de 22 mm en el rebaje interior de la tapa con silicona, coloca el cordón de 2 mm o silicona RTV en la ranura del borde y aprieta los cuatro tornillos M3 por igual. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Pensada para lluvia y salpicaduras, no para inmersión.",
+    "part.board-case-sealed": "Caja sellada para placa",
+    "part.epaper-case-sealed": "Caja sellada para e-paper",
+    "param.twoGlands": "Segundo agujero para prensaestopas en el extremo opuesto",
+    "name.case-esp32-cam-sealed": "Caja estanca para la AI-Thinker ESP32-CAM",
+    "sum.case-esp32-cam-sealed":
+      "Una caja atornillada con junta para la AI-Thinker ESP32-CAM de 40.5 × 27 mm (OV2640): paredes de 4 mm, sin ventilación, prensaestopas PG7, ranura para junta tórica y rebaje de 20 mm para cristal.",
+    "hw.case-esp32-cam-sealed":
+      "4 tornillos M3 (10–12 mm), un prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y un disco transparente de acrílico o cristal de 20 mm",
+    "note.case-esp32-cam-sealed":
+      "Sella el disco de 20 mm en el rebaje interior con silicona, coloca el cordón en la ranura y aprieta los cuatro tornillos M3 por igual. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Pensada para lluvia y salpicaduras, no para inmersión.",
+    "name.case-esp32-sealed": "Caja estanca para la ESP32-DevKitC",
+    "sum.case-esp32-sealed":
+      "Una caja de conexiones atornillada con junta para proyectos ESP32 de exterior: paredes de 4 mm, tapa ciega, ranura para junta tórica, dos agujeros PG7 y pestañas de montaje.",
+    "hw.case-esp32-sealed":
+      "4 tornillos M3 (10–12 mm), 2 prensaestopas PG7 (o tapón para el que no uses) y cordón de silicona de 2 mm (o silicona RTV)",
+    "note.case-esp32-sealed":
+      "Usa un prensaestopas PG7 para alimentación y otro para el cable de una sonda DS18B20, BME280 o humedad de suelo. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Pensada para lluvia y salpicaduras, no para inmersión.",
+    "name.case-epaper-sealed": "Caja estanca e-paper (Waveshare 2.9″)",
+    "sum.case-epaper-sealed":
+      "Una caja atornillada con junta para la ESP32-DevKitC y un módulo e-paper SPI Waveshare de 2.9 pulgadas: paredes de 4 mm, ranura tórica, prensaestopas PG7 y rebaje interior para ventana acrílica.",
+    "hw.case-epaper-sealed":
+      "4 tornillos M3 (10–12 mm), 1–2 prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y una lámina acrílica transparente",
+    "note.case-epaper-sealed":
+      "Sella una lámina acrílica de 1.5 mm (aprox. 72.5 × 34.5 mm) en el rebaje interior de la tapa con silicona, pega el módulo detrás y pasa los cables por los prensaestopas PG7. Ideal para porche, cobertizo o invernadero.",
+    "name.case-epaper-lafvin-sealed": "Caja estanca e-paper (LAFVIN 2.9″)",
+    "sum.case-epaper-lafvin-sealed":
+      "La caja e-paper estanca adaptada al módulo LAFVIN de 2.9 pulgadas y 4 colores (90.5 × 38 mm): 1 mm más larga y 6 mm más alta para el conector trasero 2×20.",
+    "hw.case-epaper-lafvin-sealed":
+      "4 tornillos M3 (10–12 mm), 1–2 prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y una lámina acrílica transparente",
+    "note.case-epaper-lafvin-sealed":
+      "Igual que la versión Waveshare pero con espacio extra para la placa LAFVIN y el conector 2×20 trasero. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm.",
   },
   de: {
     title: "3D-druckbare Teile für ESP32-Projekte",
@@ -908,6 +970,37 @@ export const PRINTS_UI = defineStrings({
       "4 M3-Schrauben (10–12 mm), eine PG7-Kabelverschraubung, 2-mm-Silikon-O-Ring-Schnur (oder RTV-Silikon) und eine klare 22-mm-Acryl- oder Glasscheibe",
     "note.case-esp32s3-cam-sealed":
       "Klebe die 22-mm-Scheibe mit Silikon in die Innenaufnahme des Deckels, lege 2-mm-Schnur oder RTV-Silikon in die Nut und ziehe die vier M3-Eckschrauben gleichmäßig an. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken. Für Regen und Spritzwasser geeignet, nicht zum Untertauchen.",
+    "part.board-case-sealed": "Abgedichtetes Board-Gehäuse",
+    "part.epaper-case-sealed": "Abgedichtetes E-Paper-Gehäuse",
+    "param.twoGlands": "Zweites Kabelverschraubungsloch gegenüber",
+    "name.case-esp32-cam-sealed": "Wetterfestes Gehäuse für die AI-Thinker ESP32-CAM",
+    "sum.case-esp32-cam-sealed":
+      "Ein verschraubtes Gehäuse mit Dichtnut für die 40,5 × 27 mm große AI-Thinker ESP32-CAM (OV2640): 4 mm Wände, ohne Lüftung, PG7-Verschraubung, O-Ring-Nut und 20-mm-Scheibenaufnahme.",
+    "hw.case-esp32-cam-sealed":
+      "4 M3-Schrauben (10–12 mm), eine PG7-Kabelverschraubung, 2-mm-Silikonschnur (oder RTV-Silikon) und eine klare 20-mm-Acryl- oder Glasscheibe",
+    "note.case-esp32-cam-sealed":
+      "Klebe die 20-mm-Scheibe mit Silikon in die Innenaufnahme, lege die Dichtungs-Schnur in die Nut und ziehe die vier M3-Schrauben gleichmäßig an. In PETG oder ASA mit 4 Wänden drucken. Für Regen und Spritzwasser geeignet.",
+    "name.case-esp32-sealed": "Wetterfestes Gehäuse für das ESP32-DevKitC",
+    "sum.case-esp32-sealed":
+      "Ein verschraubtes, abgedichtetes Gehäuse für Außenprojekte: 4 mm Wände, geschlossener Deckel, O-Ring-Nut, zwei PG7-Kabelverschraubungen (Strom und Sensor) und Befestigungslaschen.",
+    "hw.case-esp32-sealed":
+      "4 M3-Schrauben (10–12 mm), 2 PG7-Kabelverschraubungen (oder Blindstopfen) und 2-mm-Silikonschnur (oder RTV-Silikon)",
+    "note.case-esp32-sealed":
+      "Nutze eine PG7-Verschraubung für Strom und die zweite für ein DS18B20-, BME280- oder Bodensensorkabel. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken. Für Regen und Spritzwasser geeignet, nicht zum Untertauchen.",
+    "name.case-epaper-sealed": "Wetterfestes E-Paper-Gehäuse (Waveshare 2,9″)",
+    "sum.case-epaper-sealed":
+      "Ein verschraubtes Gehäuse mit Dichtnut für das ESP32-DevKitC und ein Waveshare 2,9-Zoll-E-Paper-Modul: 4 mm Wände, O-Ring-Nut, PG7-Verschraubungen und Aufnahme für eine klare Acrylscheibe.",
+    "hw.case-epaper-sealed":
+      "4 M3-Schrauben (10–12 mm), 1–2 PG7-Kabelverschraubungen, 2-mm-Silikonschnur (oder RTV-Silikon) und eine klare Acrylscheibe",
+    "note.case-epaper-sealed":
+      "Klebe eine 1,5 mm dicke Acrylscheibe (ca. 72,5 × 34,5 mm) mit Silikon in den Deckel, befestige das E-Paper dahinter und führe die Kabel durch die PG7-Verschraubungen. Ideal für Terrasse, Schuppen oder Gewächshaus.",
+    "name.case-epaper-lafvin-sealed": "Wetterfestes E-Paper-Gehäuse (LAFVIN 2,9″)",
+    "sum.case-epaper-lafvin-sealed":
+      "Das abgedichtete E-Paper-Gehäuse für das 90,5 × 38 mm große LAFVIN 4-Farben-Modul: 1 mm länger und 6 mm höher für die rückseitige 2×20-Buchsenleiste.",
+    "hw.case-epaper-lafvin-sealed":
+      "4 M3-Schrauben (10–12 mm), 1–2 PG7-Kabelverschraubungen, 2-mm-Silikonschnur (oder RTV-Silikon) und eine klare Acrylscheibe",
+    "note.case-epaper-lafvin-sealed":
+      "Gleicher Aufbau wie die Waveshare-Version, mit mehr Platz für das LAFVIN-Board und den 2×20-Header. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken.",
   },
   fr: {
     title: "Pièces imprimables en 3D pour projets ESP32",
@@ -1208,6 +1301,37 @@ export const PRINTS_UI = defineStrings({
       "4 vis M3 (10–12 mm), un presse-étoupe PG7, du cordon silicone 2 mm (ou silicone RTV) et un disque transparent acrylique ou verre de 22 mm",
     "note.case-esp32s3-cam-sealed":
       "Collez le disque de 22 mm au silicone dans le logement intérieur du couvercle, placez le cordon de 2 mm ou le silicone RTV dans la gorge et serrez les quatre vis M3 uniformément. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm. Prévu pour la pluie et les éclaboussures, pas l’immersion.",
+    "part.board-case-sealed": "Boîtier carte étanche",
+    "part.epaper-case-sealed": "Boîtier e-paper étanche",
+    "param.twoGlands": "Deuxième trou presse-étoupe à l’opposé",
+    "name.case-esp32-cam-sealed": "Boîtier étanche pour l’AI-Thinker ESP32-CAM",
+    "sum.case-esp32-cam-sealed":
+      "Un boîtier vissé avec joint pour l’AI-Thinker ESP32-CAM de 40,5 × 27 mm (OV2640) : parois de 4 mm, sans aérations, presse-étoupe PG7, gorge torique et logement de 20 mm pour vitre.",
+    "hw.case-esp32-cam-sealed":
+      "4 vis M3 (10–12 mm), un presse-étoupe PG7, cordon silicone 2 mm (ou silicone RTV) et un disque transparent acrylique ou verre de 20 mm",
+    "note.case-esp32-cam-sealed":
+      "Collez le disque de 20 mm au silicone dans le logement intérieur, placez le cordon dans la gorge et serrez les quatre vis M3 uniformément. Imprimez en PETG ou ASA avec 4 parois.",
+    "name.case-esp32-sealed": "Boîtier résistant aux intempéries pour l’ESP32-DevKitC",
+    "sum.case-esp32-sealed":
+      "Une boîte de jonction vissée avec joint pour les projets ESP32 extérieurs : parois de 4 mm, couvercle plein, gorge torique, deux presse-étoupes PG7 et pattes de fixation.",
+    "hw.case-esp32-sealed":
+      "4 vis M3 (10–12 mm), 2 presse-étoupes PG7 (ou un bouchon) et cordon silicone 2 mm (ou silicone RTV)",
+    "note.case-esp32-sealed":
+      "Utilisez un PG7 pour l’alimentation et le second pour une sonde DS18B20, BME280 ou capteur de sol. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm. Prévu pour la pluie et les éclaboussures.",
+    "name.case-epaper-sealed": "Boîtier e-paper étanche (Waveshare 2,9″)",
+    "sum.case-epaper-sealed":
+      "Un boîtier vissé avec joint pour l’ESP32-DevKitC et un module e-paper SPI Waveshare 2,9 pouces : parois de 4 mm, gorge torique, presse-étoupes PG7 et logement pour vitre acrylique.",
+    "hw.case-epaper-sealed":
+      "4 vis M3 (10–12 mm), 1–2 presse-étoupes PG7, cordon silicone 2 mm (ou silicone RTV) et une plaque acrylique transparente",
+    "note.case-epaper-sealed":
+      "Collez une plaque acrylique de 1,5 mm (environ 72,5 × 34,5 mm) au silicone dans le couvercle, fixez l’écran derrière et passez les câbles par les PG7. Idéal pour véranda, abri ou serre.",
+    "name.case-epaper-lafvin-sealed": "Boîtier e-paper étanche (LAFVIN 2,9″)",
+    "sum.case-epaper-lafvin-sealed":
+      "Le boîtier e-paper étanche adapté au module LAFVIN 2,9 pouces 4 couleurs (90,5 × 38 mm) : 1 mm plus long et 6 mm plus haut pour le connecteur arrière 2×20.",
+    "hw.case-epaper-lafvin-sealed":
+      "4 vis M3 (10–12 mm), 1–2 presse-étoupes PG7, cordon silicone 2 mm (ou silicone RTV) et une plaque acrylique transparente",
+    "note.case-epaper-lafvin-sealed":
+      "Même conception étanche que la version Waveshare, avec plus de place pour la carte LAFVIN et le connecteur 2×20. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm.",
   },
   "pt-br": {
     title: "Peças para impressão 3D para projetos com ESP32",
@@ -1508,6 +1632,37 @@ export const PRINTS_UI = defineStrings({
       "4 parafusos M3 (10–12 mm), um prensa-cabo PG7, cordão de silicone de 2 mm (ou silicone RTV) e um disco transparente de acrílico ou vidro de 22 mm",
     "note.case-esp32s3-cam-sealed":
       "Vede o disco de 22 mm no rebaixo interno da tampa com silicone, coloque o cordão de 2 mm ou silicone RTV na canaleta da borda e aperte os quatro parafusos M3 por igual. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm. Feito para chuva e respingos, não para submersão.",
+    "part.board-case-sealed": "Case selado para placa",
+    "part.epaper-case-sealed": "Case selado para e-paper",
+    "param.twoGlands": "Segundo furo para prensa-cabo na outra ponta",
+    "name.case-esp32-cam-sealed": "Case resistente à chuva para a AI-Thinker ESP32-CAM",
+    "sum.case-esp32-cam-sealed":
+      "Um case parafusado com vedação para a AI-Thinker ESP32-CAM de 40,5 × 27 mm (OV2640): paredes de 4 mm, sem ventilação, furo PG7, canaleta O-ring e rebaixo de 20 mm para disco transparente.",
+    "hw.case-esp32-cam-sealed":
+      "4 parafusos M3 (10–12 mm), um prensa-cabo PG7, cordão de silicone de 2 mm (ou silicone RTV) e um disco transparente de acrílico ou vidro de 20 mm",
+    "note.case-esp32-cam-sealed":
+      "Vede o disco de 20 mm no rebaixo interno com silicone, coloque o cordão na canaleta e aperte os quatro parafusos M3 por igual. Imprima em PETG ou ASA com 4 paredes.",
+    "name.case-esp32-sealed": "Case resistente à chuva para o ESP32-DevKitC",
+    "sum.case-esp32-sealed":
+      "Uma caixa de passagem parafusada com vedação para projetos ESP32 externos: paredes de 4 mm, tampa fechada, canaleta O-ring, dois furos para prensa-cabo PG7 e abas de fixação.",
+    "hw.case-esp32-sealed":
+      "4 parafusos M3 (10–12 mm), 2 prensa-cabos PG7 (ou tampão) e cordão de silicone de 2 mm (ou silicone RTV)",
+    "note.case-esp32-sealed":
+      "Use um PG7 para alimentação e outro para sonda DS18B20, BME280 ou sensor de solo. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm. Feito para chuva e respingos.",
+    "name.case-epaper-sealed": "Case e-paper resistente à chuva (Waveshare 2,9″)",
+    "sum.case-epaper-sealed":
+      "Um case parafusado com vedação para o ESP32-DevKitC e um módulo e-paper SPI Waveshare de 2,9 polegadas: paredes de 4 mm, canaleta O-ring, prensa-cabos PG7 e rebaixo para acrílico transparente.",
+    "hw.case-epaper-sealed":
+      "4 parafusos M3 (10–12 mm), 1–2 prensa-cabos PG7, cordão de silicone de 2 mm (ou silicone RTV) e uma chapa de acrílico transparente",
+    "note.case-epaper-sealed":
+      "Vede uma chapa de acrílico de 1,5 mm (cerca de 72,5 × 34,5 mm) no rebaixo interno da tampa com silicone, prenda a tela atrás e passe os cabos pelos PG7. Ótimo para varanda, galpão ou estufa.",
+    "name.case-epaper-lafvin-sealed": "Case e-paper resistente à chuva (LAFVIN 2,9″)",
+    "sum.case-epaper-lafvin-sealed":
+      "O case e-paper vedado ajustado para o módulo LAFVIN de 2,9 polegadas e 4 cores (90,5 × 38 mm): 1 mm mais longo e 6 mm mais alto para o conector traseiro 2×20.",
+    "hw.case-epaper-lafvin-sealed":
+      "4 parafusos M3 (10–12 mm), 1–2 prensa-cabos PG7, cordão de silicone de 2 mm (ou silicone RTV) e uma chapa de acrílico transparente",
+    "note.case-epaper-lafvin-sealed":
+      "Mesma construção vedada da versão Waveshare, com espaço extra para a placa LAFVIN e o conector 2×20. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm.",
   },
 });
 

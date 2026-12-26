@@ -5,7 +5,7 @@
 //   node --experimental-strip-types tests/prints.test.ts
 import assert from "node:assert/strict";
 import { build, loadKernel, type Kernel, type Manifold } from "../src/lib/print/kernel.ts";
-import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, camCaseLayout, camCaseSealedLayout, caseLayout, cleanValues, defaults, epaperCaseLayout, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
+import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, boardCaseSealedLayout, camCaseLayout, camCaseSealedLayout, caseLayout, cleanValues, defaults, epaperCaseLayout, epaperCaseSealedLayout, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
 import { BED, CASE_FOR_BOARD, PRINTS } from "../src/data/prints.ts";
 import { parseStl, to3mf, toStl } from "../src/lib/print/formats.ts";
 import { renderPng } from "../src/lib/print/render.ts";
@@ -268,6 +268,66 @@ for (const extra of [{}, { tabs: false }, { glandHole: 16 }] as Values[]) {
       // Lens through-hole and inner clear-disc recess are open.
       assert.ok(overlap(lid, k.Manifold.cylinder(L.lidT + 2, L.lensD / 2 - 0.5, L.lensD / 2 - 0.5, 24).translate([L.lensX, L.lensY, -1])) < 0.01, "the lens hole is blocked");
       assert.ok(overlap(lid, k.Manifold.cylinder(L.pocketDepth - 0.2, L.pocketD / 2 - 0.5, L.pocketD / 2 - 0.5, 24).translate([L.lensX, L.lensY, L.lidT - L.pocketDepth + 0.1])) < 0.01, "the lens disc pocket is blocked");
+      assert.equal(solid.boundingBox().min[2], 0);
+      return null;
+    });
+  });
+}
+
+// --- Fit: sealed board case -----------------------------------------------------------
+
+for (const board of ["esp32", "esp32s3", "esp32c3-supermini"]) {
+  const shape = CASE_BOARDS[board];
+  const v = valuesOf("board-case-sealed", { board, length: shape.length, width: shape.width, rows: shape.rows });
+  const L = boardCaseSealedLayout(v);
+  test(`board-case-sealed ${board}: board, glands, bolts, gasket groove and lid fit`, () => {
+    build(k, (kk) => partDef("board-case-sealed")!.make(kk, v), (solid) => {
+      const [base, lid] = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1]);
+      assert.ok(overlap(base, cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6)) < 0.01, "the board hits the case");
+      assert.ok(overlap(base, cube(k, L.boardX, L.boardY, L.boardZ - 0.2, L.length, L.width, 0.2)) > 1, "nothing under the board");
+      assert.ok(overlap(base, k.Manifold.cylinder(L.wall + 6, L.glandHole / 2 - 0.5, L.glandHole / 2 - 0.5, 24).rotate([0, 90, 0]).translate([-3, L.outerW / 2, L.glandZ])) < 0.01, "the primary gland hole is blocked");
+      if (L.twoGlands) {
+        assert.ok(overlap(base, k.Manifold.cylinder(L.wall + 6, L.glandHole / 2 - 0.5, L.glandHole / 2 - 0.5, 24).rotate([0, 90, 0]).translate([L.outerL - L.wall - 3, L.outerW / 2, L.glandZ])) < 0.01, "the secondary gland hole is blocked");
+      }
+      assert.ok(overlap(base, cube(k, L.outerL / 2 - 5, L.wall / 2 - 0.5, L.height - L.grooveD + 0.1, 10, 1, L.grooveD)) < 0.01, "the gasket groove is missing");
+      const flipped = lid.rotate([180, 0, 0]);
+      const fb = flipped.boundingBox();
+      const bb = base.boundingBox();
+      const placed = flipped.translate([0, bb.min[1] - fb.min[1], L.height + L.lidT - fb.max[2]]);
+      assert.ok(overlap(base, placed) < 0.01, `the lid collides with the base: ${overlap(base, placed).toFixed(2)} mm³`);
+      for (const [bx, by] of L.bolts) {
+        const bolt = k.Manifold.cylinder(L.lidT + 6, 1.0, 1.0, 16).translate([bx, by, L.height - 2]);
+        assert.ok(overlap(placed, bolt) < 0.01, "a lid corner bolt hole is blocked");
+        assert.ok(overlap(base, bolt) < 0.01, "a base corner pilot hole is blocked");
+      }
+      assert.equal(solid.boundingBox().min[2], 0);
+      return null;
+    });
+  });
+}
+
+// --- Fit: sealed e-paper case ---------------------------------------------------------
+
+for (const extra of [{}, { panelLength: 90.5, windowOffset: 0, above: 30 }] as Values[]) {
+  const v = valuesOf("epaper-case-sealed", extra);
+  const L = epaperCaseSealedLayout(v);
+  test(`epaper-case-sealed ${JSON.stringify(extra)}: board, panel, window, pocket, bolts and lid fit`, () => {
+    build(k, (kk) => partDef("epaper-case-sealed")!.make(kk, v), (solid) => {
+      const [base, lid] = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1]);
+      assert.ok(overlap(base, cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6)) < 0.01, "the board hits the case");
+      assert.ok(overlap(base, cube(k, L.outerL / 2 - 5, L.wall / 2 - 0.5, L.height - L.grooveD + 0.1, 10, 1, L.grooveD)) < 0.01, "the gasket groove is missing");
+      const flipped = lid.rotate([180, 0, 0]);
+      const fb = flipped.boundingBox();
+      const bb = base.boundingBox();
+      const placed = flipped.translate([0, bb.min[1] - fb.min[1], L.height + L.lidT - fb.max[2]]);
+      assert.ok(overlap(base, placed) < 0.01, `the lid collides with the base: ${overlap(base, placed).toFixed(2)} mm³`);
+      for (const [bx, by] of L.bolts) {
+        const bolt = k.Manifold.cylinder(L.lidT + 6, 1.0, 1.0, 16).translate([bx, by, L.height - 2]);
+        assert.ok(overlap(placed, bolt) < 0.01, "a lid corner bolt hole is blocked");
+        assert.ok(overlap(base, bolt) < 0.01, "a base corner pilot hole is blocked");
+      }
+      assert.ok(overlap(lid, cube(k, L.winX - L.winL / 2 + 1, L.panelY - L.winW / 2 + 1, -1, L.winL - 2, L.winW - 2, L.lidT + 2)) < 0.01, "the viewing window is blocked");
+      assert.ok(overlap(lid, cube(k, L.winX - L.pocketL / 2 + 1, L.panelY - L.pocketW / 2 + 1, L.lidT - L.pocketDepth + 0.1, L.pocketL - 2, L.pocketW - 2, L.pocketDepth - 0.2)) < 0.01, "the acrylic pocket is blocked");
       assert.equal(solid.boundingBox().min[2], 0);
       return null;
     });
