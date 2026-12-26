@@ -350,6 +350,124 @@ function camCase(k: Kernel, v: Values): Manifold {
   return k.Manifold.union(parts);
 }
 
+// --- Weather-resistant (sealed) camera case ------------------------------------
+
+/** Every measurement of the gasketed, bolted camera case, shared with tests and assembly. */
+export function camCaseSealedLayout(v: Values) {
+  const length = num(v, "length");
+  const width = num(v, "width");
+  const c = num(v, "clearance");
+  const wall = num(v, "wall");
+  const floor = 3.2;
+  const lidT = 3.2;
+  const under = num(v, "under");
+  const above = Math.max(num(v, "above"), 10);
+  const glandHole = num(v, "glandHole");
+  const lensHole = num(v, "lensHole");
+  const lensOffset = num(v, "lensOffset");
+  const windowPocket = num(v, "windowPocket");
+  const pocketDepth = 1.6;
+  const grooveW = 2.0;
+  const grooveD = 1.2;
+  const bossR = 5.2;
+  const bossOut = 1.8;
+  const innerL = length + 2 * c;
+  const innerW = width + 2 * c;
+  const outerL = innerL + 2 * wall;
+  const outerW = innerW + 2 * wall;
+  const minHForGland = floor + glandHole + 4;
+  const height = Math.max(floor + under + PCB + above, minHForGland);
+  const boardX = wall + c;
+  const boardY = (outerW - width) / 2;
+  const boardZ = floor + under;
+  const railW = Math.max(4, width - 5.5);
+  const lensD = Math.min(lensHole, Math.max(6, innerW - 6));
+  const pocketD = Math.max(lensD + 3, Math.min(windowPocket, Math.max(lensD + 3, innerW - 2)));
+  const maxShift = Math.max(0, (innerL - pocketD - 2) / 2);
+  const lensX = outerL / 2 + Math.max(-maxShift, Math.min(maxShift, lensOffset));
+  const lensY = outerW / 2;
+  const glandZ = Math.min(height - glandHole / 2 - 2.5, Math.max(floor + glandHole / 2 + 1.5, boardZ + PCB / 2));
+  const bolts: [number, number][] = [];
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      bolts.push([outerL / 2 + sx * (outerL / 2 + bossOut), outerW / 2 + sy * (outerW / 2 + bossOut)]);
+    }
+  }
+  return {
+    length, width, c, wall, floor, lidT, under, above,
+    glandHole, glandZ, lensHole, lensOffset, lensD, lensX, lensY,
+    windowPocket, pocketD, pocketDepth, grooveW, grooveD,
+    bossR, bossOut, bolts,
+    innerL, innerW, outerL, outerW, height,
+    boardX, boardY, boardZ, railW,
+  };
+}
+
+function camCaseSealed(k: Kernel, v: Values): Manifold {
+  const L = camCaseSealedLayout(v);
+  const r = L.wall + 1.5;
+  const parts: Manifold[] = [];
+
+  const bodyFootprint = () => roundedRect(k, 0, 0, L.outerL, L.outerW, r);
+  const addBosses = (solid: Manifold, h: number) => {
+    const pieces: Manifold[] = [];
+    for (const [bx, by] of L.bolts) {
+      pieces.push(k.Manifold.cylinder(h, L.bossR, L.bossR, SEG).translate([bx, by, 0]));
+      const cx = bx < L.outerL / 2 ? bx : L.outerL - L.wall;
+      const cy = by < L.outerW / 2 ? by : L.outerW - L.wall;
+      const wx = bx < L.outerL / 2 ? L.wall - bx + L.bossR : bx - (L.outerL - L.wall) + L.bossR;
+      const wy = by < L.outerW / 2 ? L.wall - by + L.bossR : by - (L.outerW - L.wall) + L.bossR;
+      pieces.push(box(k, bx < L.outerL / 2 ? bx : cx, by < L.outerW / 2 ? by : cy, 0, Math.max(L.bossR, wx - L.bossR), Math.max(L.bossR, wy - L.bossR), h));
+    }
+    return solid.add(k.Manifold.union(pieces));
+  };
+
+  // Base: thick rounded box with full-height corner bolt bosses (zero overhangs).
+  let base = addBosses(bodyFootprint().extrude(L.height), L.height);
+  base = base.subtract(roundedRect(k, L.wall, L.wall, L.innerL, L.innerW, 1).extrude(L.height).translate([0, 0, L.floor]));
+  // Hollow rail under the board between its pin rows.
+  const railLen = Math.max(4, L.length - 6);
+  const rail = roundedRect(k, L.boardX + 3, L.outerW / 2 - L.railW / 2, railLen, L.railW, 0.5);
+  const railHole = roundedRect(k, L.boardX + 4.6, L.outerW / 2 - L.railW / 2 + 1.6, railLen - 3.2, L.railW - 3.2, 0.5);
+  base = base.add((L.railW > 6 ? rail.subtract(railHole) : rail).extrude(L.under + 0.01).translate([0, 0, L.floor - 0.01]));
+  // Continuous O-ring / silicone gasket groove around the top rim of the wall.
+  const gHalf = L.grooveW / 2;
+  const gOuter = roundedRect(k, L.wall / 2 - gHalf, L.wall / 2 - gHalf, L.outerL - L.wall + L.grooveW, L.outerW - L.wall + L.grooveW, 2);
+  const gInner = roundedRect(k, L.wall / 2 + gHalf, L.wall / 2 + gHalf, L.outerL - L.wall - L.grooveW, L.outerW - L.wall - L.grooveW, 1);
+  base = base.subtract(gOuter.subtract(gInner).extrude(L.grooveD + 1).translate([0, 0, L.height - L.grooveD]));
+  // Self-tapping M3 pilot holes in the four corner bosses.
+  for (const [bx, by] of L.bolts) {
+    base = base.subtract(zHole(k, bx, by, 2.6, Math.max(L.floor, L.height - 12), L.height + 1));
+  }
+  // Round cable-gland hole on the USB end wall (e.g. PG7 = 12.5 mm).
+  base = base.subtract(k.Manifold.cylinder(L.wall + 4, L.glandHole / 2, L.glandHole / 2, SEG).rotate([0, 90, 0]).translate([-2, L.outerW / 2, L.glandZ]));
+  // Optional mounting tabs on both ends matching the 10 mm M3 grid.
+  if (on(v, "tabs")) {
+    const span = Math.ceil((L.outerL + 2 * (L.bossOut + L.bossR) + 6) / 10) * 10;
+    const x0 = (L.outerL - span) / 2;
+    for (const hx of [x0, x0 + span]) {
+      const left = hx < L.outerL / 2;
+      const xa = left ? hx - 5 : L.outerL - 5;
+      const xb = left ? 5 : hx + 5;
+      base = base.add(roundedRect(k, xa, L.outerW / 2 - 6, xb - xa, 12, 3).extrude(L.floor));
+    }
+    for (const hx of [x0, x0 + span]) base = base.subtract(zHole(k, hx, L.outerW / 2, 3.4, -1, L.floor + 2));
+  }
+  parts.push(base);
+
+  // Lid, printed outside face down next to the base. Inside pocket for a clear lens disc faces up.
+  const ly = L.outerW + 2 * (L.bossOut + L.bossR) + 6;
+  let lid = addBosses(bodyFootprint().extrude(L.lidT), L.lidT);
+  // M3 clearance holes in the four corners.
+  for (const [bx, by] of L.bolts) lid = lid.subtract(zHole(k, bx, by, 3.4, -1, L.lidT + 1));
+  // Through-hole for the camera lens.
+  lid = lid.subtract(k.Manifold.cylinder(L.lidT + 2, L.lensD / 2, L.lensD / 2, SEG).translate([L.lensX, L.lensY, -1]));
+  // Inside circular recess for a clear acrylic/glass disc sealed with silicone.
+  lid = lid.subtract(k.Manifold.cylinder(L.pocketDepth + 1, L.pocketD / 2, L.pocketD / 2, SEG).translate([L.lensX, L.lensY, L.lidT - L.pocketDepth]));
+  parts.push(lid.translate([0, ly, 0]));
+  return k.Manifold.union(parts);
+}
+
 // --- E-paper case ---------------------------------------------------------------
 
 /** Every measurement of an e-paper case, worked out once and shared with the tests. */
@@ -1070,11 +1188,28 @@ export const PART_DEFS: PartDef[] = [
     ],
     make: camCase,
   },
+  {
+    id: "cam-case-sealed",
+    params: [
+      { key: "length", kind: "number", value: 67.6, min: 40, max: 110, step: 0.1 },
+      { key: "width", kind: "number", value: 28.1, min: 20, max: 60, step: 0.1 },
+      { key: "clearance", kind: "number", value: 0.5, min: 0.1, max: 2, step: 0.1 },
+      { key: "under", kind: "number", value: 10, min: 4, max: 30, step: 0.5 },
+      { key: "above", kind: "number", value: 14, min: 10, max: 35, step: 0.5 },
+      { key: "wall", kind: "number", value: 4, min: 3, max: 5, step: 0.1 },
+      { key: "glandHole", kind: "number", value: 12.5, min: 6, max: 20, step: 0.5 },
+      { key: "lensHole", kind: "number", value: 14, min: 8, max: 24, step: 0.5 },
+      { key: "lensOffset", kind: "number", value: 10, min: -30, max: 30, step: 0.5 },
+      { key: "windowPocket", kind: "number", value: 22, min: 14, max: 27, step: 0.5 },
+      { key: "tabs", kind: "bool", value: true },
+    ],
+    make: camCaseSealed,
+  },
 ];
 
 /** How many separate pieces a part prints as. */
 export function pieceCount(part: string, v: Values): number {
-  if (part === "board-case" || part === "epaper-case" || part === "cam-case" || part === "fit-test") return 2;
+  if (part === "board-case" || part === "epaper-case" || part === "cam-case" || part === "cam-case-sealed" || part === "fit-test") return 2;
   if (part === "pan-tilt") return on(v, "tilt") ? 3 : 2;
   return 1;
 }

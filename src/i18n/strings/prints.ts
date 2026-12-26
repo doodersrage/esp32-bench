@@ -298,6 +298,16 @@ export const PRINTS_UI = defineStrings({
     "hw.case-esp32s3-cam": "Nothing: the lid presses on",
     "note.case-esp32s3-cam":
       "The board rests on a frame between its pin rows with both USB-C ports at the open end. Check the lens position on your board before printing: if the OV3660 sits closer to or farther from the USB end, adjust the lens offset in the part maker.",
+    "part.cam-case-sealed": "Sealed camera case",
+    "param.glandHole": "Cable gland hole",
+    "param.windowPocket": "Lens disc pocket diameter",
+    "name.case-esp32s3-cam-sealed": "Weather-resistant case for the ESP32-S3-CAM",
+    "sum.case-esp32s3-cam-sealed":
+      "A bolted, gasketed enclosure for the 67.6 × 28.1 mm ESP32-S3-CAM (OV3660): thick 4 mm walls, no vents, a PG7 cable gland hole, an O-ring groove around the rim, and a recessed pocket for a clear lens disc.",
+    "hw.case-esp32s3-cam-sealed":
+      "4 M3 screws (10–12 mm), a PG7 cable gland, 2 mm silicone O-ring cord (or RTV silicone), and a 22 mm clear acrylic or glass disc",
+    "note.case-esp32s3-cam-sealed":
+      "Seal the 22 mm clear disc into the lid recess with silicone, lay 2 mm cord or RTV silicone in the rim groove, and tighten the four M3 corner screws evenly. Print in PETG or ASA with 4 walls and 0.16 mm layers (a thin exterior clear coat or epoxy helps seal layer lines). Rated for rain and splashes, not submersion.",
   },
   es: {
     title: "Piezas imprimibles en 3D para proyectos con ESP32",
@@ -588,6 +598,16 @@ export const PRINTS_UI = defineStrings({
     "hw.case-esp32s3-cam": "Nada: la tapa encaja a presión",
     "note.case-esp32s3-cam":
       "La placa se apoya en un marco entre sus filas de pines, con ambos puertos USB-C en el extremo abierto. Comprueba la posición del objetivo en tu placa antes de imprimir: si el OV3660 queda más cerca o lejos del USB, ajusta el desplazamiento en el creador de piezas.",
+    "part.cam-case-sealed": "Caja sellada para cámara",
+    "param.glandHole": "Agujero para prensaestopas",
+    "param.windowPocket": "Diámetro del hueco para el cristal",
+    "name.case-esp32s3-cam-sealed": "Caja estanca para la ESP32-S3-CAM",
+    "sum.case-esp32s3-cam-sealed":
+      "Una caja atornillada con junta para la ESP32-S3-CAM de 67.6 × 28.1 mm (OV3660): paredes de 4 mm, sin ventilación, agujero para prensaestopas PG7, ranura para junta tórica y rebaje para cristal protector.",
+    "hw.case-esp32s3-cam-sealed":
+      "4 tornillos M3 (10–12 mm), un prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y un disco transparente de acrílico o cristal de 22 mm",
+    "note.case-esp32s3-cam-sealed":
+      "Sella el disco de 22 mm en el rebaje interior de la tapa con silicona, coloca el cordón de 2 mm o silicona RTV en la ranura del borde y aprieta los cuatro tornillos M3 por igual. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Pensada para lluvia y salpicaduras, no para inmersión.",
   },
   de: {
     title: "3D-druckbare Teile für ESP32-Projekte",
@@ -878,6 +898,16 @@ export const PRINTS_UI = defineStrings({
     "hw.case-esp32s3-cam": "Nichts: Der Deckel wird aufgesteckt",
     "note.case-esp32s3-cam":
       "Das Board liegt auf einem Rahmen zwischen seinen Pinreihen, mit beiden USB-C-Ports am offenen Ende. Prüfe die Position des Objektivs vor dem Druck und passe den Versatz bei Bedarf im Teile-Editor an.",
+    "part.cam-case-sealed": "Abgedichtetes Kameragehäuse",
+    "param.glandHole": "Loch für Kabelverschraubung",
+    "param.windowPocket": "Durchmesser der Glasaufnahme",
+    "name.case-esp32s3-cam-sealed": "Wetterfestes Gehäuse für die ESP32-S3-CAM",
+    "sum.case-esp32s3-cam-sealed":
+      "Ein verschraubtes Gehäuse mit Dichtnut für die 67,6 × 28,1 mm große ESP32-S3-CAM (OV3660): 4 mm dicke Wände, ohne Lüftung, PG7-Kabelverschraubung, O-Ring-Nut und Aufnahme für eine klare Schutzscheibe.",
+    "hw.case-esp32s3-cam-sealed":
+      "4 M3-Schrauben (10–12 mm), eine PG7-Kabelverschraubung, 2-mm-Silikon-O-Ring-Schnur (oder RTV-Silikon) und eine klare 22-mm-Acryl- oder Glasscheibe",
+    "note.case-esp32s3-cam-sealed":
+      "Klebe die 22-mm-Scheibe mit Silikon in die Innenaufnahme des Deckels, lege 2-mm-Schnur oder RTV-Silikon in die Nut und ziehe die vier M3-Eckschrauben gleichmäßig an. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken. Für Regen und Spritzwasser geeignet, nicht zum Untertauchen.",
   },
   fr: {
     title: "Pièces imprimables en 3D pour projets ESP32",
@@ -1168,6 +1198,16 @@ export const PRINTS_UI = defineStrings({
     "hw.case-esp32s3-cam": "Rien : le couvercle s’emboîte",
     "note.case-esp32s3-cam":
       "La carte repose sur un cadre entre ses rangées de broches, avec les deux ports USB-C côté ouverture. Vérifiez la position de l’objectif avant d’imprimer et ajustez le décalage dans l’éditeur de pièces si besoin.",
+    "part.cam-case-sealed": "Boîtier caméra étanche",
+    "param.glandHole": "Trou pour presse-étoupe",
+    "param.windowPocket": "Diamètre du logement de vitre",
+    "name.case-esp32s3-cam-sealed": "Boîtier résistant aux intempéries pour l’ESP32-S3-CAM",
+    "sum.case-esp32s3-cam-sealed":
+      "Un boîtier vissé avec joint pour l’ESP32-S3-CAM de 67,6 × 28,1 mm (OV3660) : parois épaisses de 4 mm, sans aérations, trou presse-étoupe PG7, gorge de joint torique et logement pour vitre de protection.",
+    "hw.case-esp32s3-cam-sealed":
+      "4 vis M3 (10–12 mm), un presse-étoupe PG7, du cordon silicone 2 mm (ou silicone RTV) et un disque transparent acrylique ou verre de 22 mm",
+    "note.case-esp32s3-cam-sealed":
+      "Collez le disque de 22 mm au silicone dans le logement intérieur du couvercle, placez le cordon de 2 mm ou le silicone RTV dans la gorge et serrez les quatre vis M3 uniformément. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm. Prévu pour la pluie et les éclaboussures, pas l’immersion.",
   },
   "pt-br": {
     title: "Peças para impressão 3D para projetos com ESP32",
@@ -1458,6 +1498,16 @@ export const PRINTS_UI = defineStrings({
     "hw.case-esp32s3-cam": "Nada: a tampa encaixa sob pressão",
     "note.case-esp32s3-cam":
       "A placa fica apoiada numa moldura entre as fileiras de pinos, com as duas portas USB-C na ponta aberta. Confira a posição da lente antes de imprimir e ajuste o deslocamento no editor de peças se precisar.",
+    "part.cam-case-sealed": "Case selado para câmera",
+    "param.glandHole": "Furo do prensa-cabo",
+    "param.windowPocket": "Diâmetro do rebaixo da lente",
+    "name.case-esp32s3-cam-sealed": "Case resistente à chuva para a ESP32-S3-CAM",
+    "sum.case-esp32s3-cam-sealed":
+      "Um case parafusado com vedação para a ESP32-S3-CAM de 67,6 × 28,1 mm (OV3660): paredes de 4 mm, sem ventilação, furo para prensa-cabo PG7, canaleta para anel O-ring e rebaixo para disco transparente.",
+    "hw.case-esp32s3-cam-sealed":
+      "4 parafusos M3 (10–12 mm), um prensa-cabo PG7, cordão de silicone de 2 mm (ou silicone RTV) e um disco transparente de acrílico ou vidro de 22 mm",
+    "note.case-esp32s3-cam-sealed":
+      "Vede o disco de 22 mm no rebaixo interno da tampa com silicone, coloque o cordão de 2 mm ou silicone RTV na canaleta da borda e aperte os quatro parafusos M3 por igual. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm. Feito para chuva e respingos, não para submersão.",
   },
 });
 

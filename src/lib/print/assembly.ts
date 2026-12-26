@@ -3,7 +3,7 @@
 // come from the same layouts the fit tests check, so the picture shows what
 // the tests prove. Rendered at build time to /prints/<id>-assembly.png.
 import type { Kernel, Manifold } from "./kernel";
-import { LCD1602, camCaseLayout, caseLayout, defaults, epaperCaseLayout, frameLayout, lineLayout, motorLayout, partDef, scaleLayout, servoLayout, shieldLayout, sonarLayout, balanceAxleX, type Values } from "./parts.ts";
+import { LCD1602, camCaseLayout, camCaseSealedLayout, caseLayout, defaults, epaperCaseLayout, frameLayout, lineLayout, motorLayout, partDef, scaleLayout, servoLayout, shieldLayout, sonarLayout, balanceAxleX, type Values } from "./parts.ts";
 
 export type Colour = [number, number, number];
 export const COLOURS = {
@@ -16,7 +16,7 @@ export const COLOURS = {
 };
 
 /** Parts that have an assembly picture. */
-export const HAS_ASSEMBLY = new Set(["chassis-plate", "balance-base", "balance-deck", "shield-plate", "shield-top", "shield-base", "board-case", "epaper-case", "cam-case", "sonar-bracket", "line-mount", "pan-tilt", "scale-base", "scale-top", "display-frame"]);
+export const HAS_ASSEMBLY = new Set(["chassis-plate", "balance-base", "balance-deck", "shield-plate", "shield-top", "shield-base", "board-case", "epaper-case", "cam-case", "cam-case-sealed", "sonar-bracket", "line-mount", "pan-tilt", "scale-base", "scale-top", "display-frame"]);
 
 export interface Piece {
   solid: Manifold;
@@ -140,6 +140,22 @@ export function assembly(k: Kernel, part: string, v: Values): Piece[] | undefine
       { solid: lifted.translate([0, -lb.min[1], L.height + 2 - lb.max[2] + 24]), colour: COLOURS.part2 },
       { solid: cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6), colour: COLOURS.pcb },
       { solid: k.Manifold.cylinder(8, 4.5, 4.5, 32).translate([L.lensX, L.lensY, L.boardZ + 1.6]), colour: COLOURS.dark },
+    ];
+  }
+
+  if (part === "cam-case-sealed") {
+    const L = camCaseSealedLayout(v);
+    const solid = made();
+    const [base, lid] = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1]);
+    const lifted = lid.rotate([180, 0, 0]);
+    const lb = lifted.boundingBox();
+    const bb = base.boundingBox();
+    return [
+      { solid: base, colour: COLOURS.part },
+      { solid: lifted.translate([0, bb.min[1] - lb.min[1], L.height + L.lidT - lb.max[2] + 24]), colour: COLOURS.part2 },
+      { solid: cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6), colour: COLOURS.pcb },
+      { solid: k.Manifold.cylinder(8, 4.5, 4.5, 32).translate([L.lensX, L.lensY, L.boardZ + 1.6]), colour: COLOURS.dark },
+      { solid: k.Manifold.cylinder(1.5, L.pocketD / 2 - 0.3, L.pocketD / 2 - 0.3, 32).translate([L.lensX, L.lensY, L.height + 24 - L.pocketDepth]), colour: COLOURS.metal },
     ];
   }
 
