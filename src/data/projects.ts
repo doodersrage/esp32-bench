@@ -1459,7 +1459,14 @@ void draw(float c) {
 
 void setup() {
   Serial.begin(115200);
-  SPI.begin(%SCK%, -1, %MOSI%, %CS%);  // before init, so the display uses these pins
+  // Set output modes before GxEPD2 init(): Arduino-ESP32 core 3.x logs an error
+  // and ignores digitalWrite() if a pin has not been configured as OUTPUT first.
+  pinMode(%CS%, OUTPUT);
+  pinMode(%DC%, OUTPUT);
+  pinMode(%RST%, OUTPUT);
+  digitalWrite(%CS%, HIGH);
+  digitalWrite(%RST%, HIGH);
+  SPI.begin(%SCK%, -1, %MOSI%, -1);  // pass -1 so GxEPD2 controls CS directly
   display.init(0, true, 2, false);  // 0: no library diagnostics on the serial port
   probes.begin();
 }
