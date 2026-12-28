@@ -1595,6 +1595,7 @@ void draw(float c) {
 
 void setup() {
   Serial.begin(115200);
+  Serial.println("epaper-4c starting");
   // Set output modes before GxEPD2 init(): Arduino-ESP32 core 3.x logs an error
   // and ignores digitalWrite() if a pin has not been configured as OUTPUT first.
   pinMode(%CS%, OUTPUT);
@@ -1603,7 +1604,8 @@ void setup() {
   digitalWrite(%CS%, HIGH);
   digitalWrite(%RST%, HIGH);
   SPI.begin(%SCK%, -1, %MOSI%, -1);  // pass -1 so GxEPD2 controls CS directly
-  display.init(0, true, 2, false);  // change 0 to 115200 to print GxEPD2 diagnostics
+  display.init(115200, true, 2, false);  // print GxEPD2 timing / Busy Timeout diagnostics
+  Serial.println("display init done");
   probes.begin();
 }
 
