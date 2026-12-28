@@ -111,6 +111,13 @@ export const LAB_EXPECT: Record<string, LabExpect> = {
     settings: ["wifi_ssid", "wifi_pass", "share_url"],
     notes: `${WIFI_FROM_LAB} Without a share link the display reports Link invalid or expired, which counts as a pass of the firmware.`,
   },
+  "ph-epaper-4c": {
+    patterns: ["wifi ok \\d+\\.\\d+\\.\\d+\\.\\d+", "(Probe \\[|display refreshed)"],
+    seconds: 60,
+    needs: "wifi",
+    settings: ["wifi_ssid", "wifi_pass", "share_url"],
+    notes: `${WIFI_FROM_LAB} 4-color e-paper card showing a selected ProbeHarbor probe and outdoor weather from /api/home/weather.`,
+  },
   "ph-lcd": {
     patterns: ["wifi ok \\d+\\.\\d+\\.\\d+\\.\\d+", "(ProbeHarbor: |\\w+: \\w+ = )"],
     seconds: 60,

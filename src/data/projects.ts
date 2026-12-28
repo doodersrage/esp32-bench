@@ -5820,6 +5820,537 @@ void loop() {
     ],
   },
   {
+    id: "ph-epaper-4c", needs: [["epaper"]], name: "ProbeHarbor 4-color e-paper card", level: "Intermediate", mins: 25, tags: ["probeharbor", "display", "wireless"], added: "2026-12-28",
+    probeharbor: "reads",
+    phGuides: [
+      { label: "Get the same alert on your phone", href: "https://probeharbor.dev/answers/esp32-temperature-alert-phone" },
+      { label: "Get an alert when a probe goes quiet", href: "https://probeharbor.dev/answers/sensor-offline-alert" },
+    ],
+    sum: "Show a selected ProbeHarbor sensor alongside the current outdoor weather on a 2.9 inch 4-color (black, white, red, yellow) e-paper display. Press BOOT to switch probes.",
+    boards: ["esp32", "esp32s3", "esp32c3"],
+    vars: {
+      esp32: { SCK: "18", MOSI: "23", CS: "5", DC: "17", RST: "16", BUSY: "25", BTN: "0" },
+      esp32s3: { SCK: "12", MOSI: "11", CS: "10", DC: "17", RST: "16", BUSY: "15", BTN: "0" },
+      esp32c3: { SCK: "4", MOSI: "6", CS: "7", DC: "10", RST: "1", BUSY: "3", BTN: "9" },
+    },
+    pins: ["3V3", "GND", "%SCK%", "%MOSI%", "%CS%", "%DC%", "%RST%", "%BUSY%", "%BTN%"],
+    libs: ["ArduinoJson", "Adafruit GFX Library", "WiFi (built in)", "HTTPClient (built in)"],
+    baud: 115200,
+    parts: [
+      [1, "ESP32 dev board", BOM.esp32DevKit],
+      [1, "2.9 inch 4-color (black, white, red, yellow) SPI e-paper module, 128 by 296"],
+      [8, "Jumper wires"],
+    ],
+    wiring: [
+      ["Display VCC", "3V3", ""],
+      ["Display GND", "GND", ""],
+      ["Display CLK or SCK", "GPIO %SCK%", ""],
+      ["Display DIN or MOSI", "GPIO %MOSI%", ""],
+      ["Display CS", "GPIO %CS%", ""],
+      ["Display DC", "GPIO %DC%", ""],
+      ["Display RST", "GPIO %RST%", ""],
+      ["Display BUSY", "GPIO %BUSY%", ""],
+      ["BOOT button", "GPIO %BTN%", "Already on the board. Press it to show the next probe"],
+    ],
+    code: R`// ProbeHarbor 4-color e-paper card: selected probe + current outdoor weather.
+// Uses the hardware-verified LAFVIN 2.9 inch 4-color (128x296) built-in driver.
+// Libraries: ArduinoJson, Adafruit GFX Library.
+#include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
+#include <SPI.h>
+#include <Adafruit_GFX.h>
+#include <Fonts/FreeSans9pt7b.h>
+#include <Fonts/FreeSansBold18pt7b.h>
+#include <Fonts/FreeSansBold24pt7b.h>
+#include <ArduinoJson.h>
+
+// ---- Your settings ----
+const char* WIFI_SSID = "your-wifi";
+const char* WIFI_PASS = "your-password";
+// ProbeHarbor: Dashboard, Share, create a live link, copy its readings address.
+const char* SHARE_URL = "https://probeharbor.dev/api/share/YOUR_SHARE_TOKEN/readings";
+// Optional: part of the device or sensor name to select on boot (blank = first probe).
+const char* PROBE_NAME = "";
+// Optional: OpenWeather cityId for /api/home/weather?cityId=... (blank = ProbeHarbor default).
+const char* CITY_ID = "";
+const unsigned REFRESH_MINUTES = 5;  // gentle on the 4-color e-paper panel & API
+const float FREEZE_F = 35.0;           // highlights probe reading in red at or below this
+
+${benchSettings(["wifi_ssid", "wifi_pass", "share_url", "probe_name", "city_id"])}
+String wifiSsid, wifiPass, shareUrl, probeName, cityId;
+
+const int BUTTON_PIN = %BTN%;
+
+// 4-color codes (2 bits per pixel)
+const uint16_t C_BLACK  = 0;
+const uint16_t C_WHITE  = 1;
+const uint16_t C_YELLOW = 2;
+const uint16_t C_RED    = 3;
+
+// Minimal driver for the LAFVIN 2.9 inch 4-color 128x296 SPI e-paper module
+// (matches lafvintech/LAFVIN-2.9inch-ePaper-HAT EPD_Panel.cpp, hardware-verified).
+class Lafvin29_4C : public Adafruit_GFX {
+ public:
+  static const uint16_t PANEL_W = 128;
+  static const uint16_t PANEL_H = 296;
+  static const size_t BUF_SIZE  = (PANEL_W / 4) * PANEL_H;  // 9472 bytes
+
+  Lafvin29_4C(int cs, int dc, int rst, int busy)
+      : Adafruit_GFX(PANEL_W, PANEL_H), _cs(cs), _dc(dc), _rst(rst), _busy(busy) {}
+
+  void begin(int sck, int mosi) {
+    pinMode(_cs, OUTPUT);
+    pinMode(_dc, OUTPUT);
+    pinMode(_rst, OUTPUT);
+    pinMode(_busy, INPUT);
+    digitalWrite(_cs, HIGH);
+    digitalWrite(_dc, HIGH);
+    digitalWrite(_rst, HIGH);
+    SPI.begin(sck, -1, mosi, -1);
+    fillScreen(C_WHITE);
+  }
+
+  void fillScreen(uint16_t color) override {
+    uint8_t c = color & 0x03;
+    memset(_buf, (c << 6) | (c << 4) | (c << 2) | c, BUF_SIZE);
+  }
+
+  void drawPixel(int16_t x, int16_t y, uint16_t color) override {
+    if (x < 0 || y < 0 || x >= width() || y >= height()) return;
+    int16_t t;
+    switch (getRotation()) {
+      case 1: t = x; x = PANEL_W - 1 - y; y = t; break;
+      case 2: x = PANEL_W - 1 - x; y = PANEL_H - 1 - y; break;
+      case 3: t = x; x = y; y = PANEL_H - 1 - t; break;
+    }
+    if (x < 0 || y < 0 || x >= PANEL_W || y >= PANEL_H) return;
+    size_t idx = (size_t)y * (PANEL_W / 4) + (x >> 2);
+    uint8_t shift = 6 - ((x & 3) << 1);
+    _buf[idx] = (_buf[idx] & ~(0x03 << shift)) | ((color & 0x03) << shift);
+  }
+
+  void display() {
+    SPI.beginTransaction(SPISettings(4000000, MSBFIRST, SPI_MODE0));
+    reset();
+    waitBusyH();
+    cmd(0x4D); dat(0x78);
+    cmd(0x00); dat(0x0F); dat(0x29);
+    cmd(0x01); dat(0x07); dat(0x00);
+    cmd(0x03); dat(0x10); dat(0x54); dat(0x44);
+    cmd(0x06); dat(0x0F); dat(0x0A); dat(0x2F); dat(0x25); dat(0x22); dat(0x2E); dat(0x21);
+    cmd(0x41); dat(0x00);
+    cmd(0x50); dat(0x37);
+    cmd(0x60); dat(0x02); dat(0x02);
+    cmd(0x61); dat(PANEL_W >> 8); dat(PANEL_W & 0xFF); dat(PANEL_H >> 8); dat(PANEL_H & 0xFF);
+    cmd(0x65); dat(0x00); dat(0x00); dat(0x00); dat(0x00);
+    cmd(0xE7); dat(0x1C);
+    cmd(0xE3); dat(0x22);
+    cmd(0xB4); dat(0xD0);
+    cmd(0xB5); dat(0x03);
+    cmd(0xE9); dat(0x01);
+    cmd(0x30); dat(0x08);
+    cmd(0x04);
+    delay(500);
+    waitBusyH();
+
+    cmd(0x10);
+    for (size_t i = 0; i < BUF_SIZE; i++) dat(_buf[i]);
+
+    cmd(0x12); dat(0x00);
+    waitBusyH();
+
+    cmd(0x02); dat(0x00);
+    waitBusyH();
+    cmd(0x07); dat(0xA5);
+    SPI.endTransaction();
+  }
+
+ private:
+  int _cs, _dc, _rst, _busy;
+  uint8_t _buf[BUF_SIZE];
+
+  void cmd(uint8_t c) {
+    digitalWrite(_dc, LOW);
+    digitalWrite(_cs, LOW);
+    SPI.transfer(c);
+    digitalWrite(_cs, HIGH);
+  }
+  void dat(uint8_t d) {
+    digitalWrite(_dc, HIGH);
+    digitalWrite(_cs, LOW);
+    SPI.transfer(d);
+    digitalWrite(_cs, HIGH);
+  }
+  void reset() {
+    digitalWrite(_rst, HIGH); delay(200);
+    digitalWrite(_rst, LOW);  delay(2);
+    digitalWrite(_rst, HIGH); delay(200);
+  }
+  void waitBusyH(uint32_t maxMs = 30000) {
+    delay(100);
+    uint32_t t0 = millis();
+    while (!digitalRead(_busy) && millis() - t0 < maxMs) delay(5);
+  }
+};
+
+// Root certificates for probeharbor.dev (Google Trust Services R1/R4 & Let's Encrypt ISRG X1/X2).
+const char* ROOT_CAS = R"PEM(
+-----BEGIN CERTIFICATE-----
+MIIFVzCCAz+gAwIBAgINAgPlk28xsBNJiGuiFzANBgkqhkiG9w0BAQwFADBHMQsw
+CQYDVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZpY2VzIExMQzEU
+MBIGA1UEAxMLR1RTIFJvb3QgUjEwHhcNMTYwNjIyMDAwMDAwWhcNMzYwNjIyMDAw
+MDAwWjBHMQswCQYDVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZp
+Y2VzIExMQzEUMBIGA1UEAxMLR1RTIFJvb3QgUjEwggIiMA0GCSqGSIb3DQEBAQUA
+A4ICDwAwggIKAoICAQC2EQKLHuOhd5s73L+UPreVp0A8of2C+X0yBoJx9vaMf/vo
+27xqLpeXo4xL+Sv2sfnOhB2x+cWX3u+58qPpvBKJXqeqUqv4IyfLpLGcY9vXmX7w
+Cl7raKb0xlpHDU0QM+NOsROjyBhsS+z8CZDfnWQpJSMHobTSPS5g4M/SCYe7zUjw
+TcLCeoiKu7rPWRnWr4+wB7CeMfGCwcDfLqZtbBkOtdh+JhpFAz2weaSUKK0Pfybl
+qAj+lug8aJRT7oM6iCsVlgmy4HqMLnXWnOunVmSPlk9orj2XwoSPwLxAwAtcvfaH
+szVsrBhQf4TgTM2S0yDpM7xSma8ytSmzJSq0SPly4cpk9+aCEI3oncKKiPo4Zor8
+Y/kB+Xj9e1x3+naH+uzfsQ55lVe0vSbv1gHR6xYKu44LtcXFilWr06zqkUspzBmk
+MiVOKvFlRNACzqrOSbTqn3yDsEB750Orp2yjj32JgfpMpf/VjsPOS+C12LOORc92
+wO1AK/1TD7Cn1TsNsYqiA94xrcx36m97PtbfkSIS5r762DL8EGMUUXLeXdYWk70p
+aDPvOmbsB4om3xPXV2V4J95eSRQAogB/mqghtqmxlbCluQ0WEdrHbEg8QOB+DVrN
+VjzRlwW5y0vtOUucxD/SVRNuJLDWcfr0wbrM7Rv1/oFB2ACYPTrIrnqYNxgFlQID
+AQABo0IwQDAOBgNVHQ8BAf8EBAMCAYYwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4E
+FgQU5K8rJnEaK0gnhS9SZizv8IkTcT4wDQYJKoZIhvcNAQEMBQADggIBAJ+qQibb
+C5u+/x6Wki4+omVKapi6Ist9wTrYggoGxval3sBOh2Z5ofmmWJyq+bXmYOfg6LEe
+QkEzCzc9zolwFcq1JKjPa7XSQCGYzyI0zzvFIoTgxQ6KfF2I5DUkzps+GlQebtuy
+h6f88/qBVRRiClmpIgUxPoLW7ttXNLwzldMXG+gnoot7TiYaelpkttGsN/H9oPM4
+7HLwEXWdyzRSjeZ2axfG34arJ45JK3VmgRAhpuo+9K4l/3wV3s6MJT/KYnAK9y8J
+ZgfIPxz88NtFMN9iiMG1D53Dn0reWVlHxYciNuaCp+0KueIHoI17eko8cdLiA6Ef
+MgfdG+RCzgwARWGAtQsgWSl4vflVy2PFPEz0tv/bal8xa5meLMFrUKTX5hgUvYU/
+Z6tGn6D/Qqc6f1zLXbBwHSs09dR2CQzreExZBfMzQsNhFRAbd03OIozUhfJFfbdT
+6u9AWpQKXCBfTkBdYiJ23//OYb2MI3jSNwLgjt7RETeJ9r/tSQdirpLsQBqvFAnZ
+0E6yove+7u7Y/9waLd64NnHi/Hm3lCXRSHNboTXns5lndcEZOitHTtNCjv0xyBZm
+2tIMPNuzjsmhDYAPexZ3FL//2wmUspO8IFgV6dtxQ/PeEMMA3KgqlbbC1j+Qa3bb
+bP6MvPJwNQzcmRk13NfIRmPVNnGuV/u3gm3c
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIICCTCCAY6gAwIBAgINAgPlwGjvYxqccpBQUjAKBggqhkjOPQQDAzBHMQswCQYD
+VQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZpY2VzIExMQzEUMBIG
+A1UEAxMLR1RTIFJvb3QgUjQwHhcNMTYwNjIyMDAwMDAwWhcNMzYwNjIyMDAwMDAw
+WjBHMQswCQYDVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZpY2Vz
+IExMQzEUMBIGA1UEAxMLR1RTIFJvb3QgUjQwdjAQBgcqhkjOPQIBBgUrgQQAIgNi
+AATzdHOnaItgrkO4NcWBMHtLSZ37wWHO5t5GvWvVYRg1rkDdc/eJkTBa6zzuhXyi
+QHY7qca4R9gq55KRanPpsXI5nymfopjTX15YhmUPoYRlBtHci8nHc8iMai/lxKvR
+HYqjQjBAMA4GA1UdDwEB/wQEAwIBhjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQW
+BBSATNbrdP9JNqPV2Py1PsVq8JQdjDAKBggqhkjOPQQDAwNpADBmAjEA6ED/g94D
+9J+uHXqnLrmvT/aDHQ4thQEd0dlq7A/Cr8deVl5c1RxYIigL9zC2L7F8AjEA8GE8
+p/SgguMh1YQdc4acLa/KNJvxn7kjNuK8YAOdgLOaVsjh4rsUecrNIdSUtUlD
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw
+TzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh
+cmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDEwHhcNMTUwNjA0MTEwNDM4
+WhcNMzUwNjA0MTEwNDM4WjBPMQswCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJu
+ZXQgU2VjdXJpdHkgUmVzZWFyY2ggR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBY
+MTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAK3oJHP0FDfzm54rVygc
+h77ct984kIxuPOZXoHj3dcKi/vVqbvYATyjb3miGbESTtrFj/RQSa78f0uoxmyF+
+0TM8ukj13Xnfs7j/EvEhmkvBioZxaUpmZmyPfjxwv60pIgbz5MDmgK7iS4+3mX6U
+A5/TR5d8mUgjU+g4rk8Kb4Mu0UlXjIB0ttov0DiNewNwIRt18jA8+o+u3dpjq+sW
+T8KOEUt+zwvo/7V3LvSye0rgTBIlDHCNAymg4VMk7BPZ7hm/ELNKjD+Jo2FR3qyH
+B5T0Y3HsLuJvW5iB4YlcNHlsdu87kGJ55tukmi8mxdAQ4Q7e2RCOFvu396j3x+UC
+B5iPNgiV5+I3lg02dZ77DnKxHZu8A/lJBdiB3QW0KtZB6awBdpUKD9jf1b0SHzUv
+KBds0pjBqAlkd25HN7rOrFleaJ1/ctaJxQZBKT5ZPt0m9STJEadao0xAH0ahmbWn
+OlFuhjuefXKnEgV4We0+UXgVCwOPjdAvBbI+e0ocS3MFEvzG6uBQE3xDk3SzynTn
+jh8BCNAw1FtxNrQHusEwMFxIt4I7mKZ9YIqioymCzLq9gwQbooMDQaHWBfEbwrbw
+qHyGO0aoSCqI3Haadr8faqU9GY/rOPNk3sgrDQoo//fb4hVC1CLQJ13hef4Y53CI
+rU7m2Ys6xt0nUW7/vGT1M0NPAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNV
+HRMBAf8EBTADAQH/MB0GA1UdDgQWBBR5tFnme7bl5AFzgAiIyBpY9umbbjANBgkq
+hkiG9w0BAQsFAAOCAgEAVR9YqbyyqFDQDLHYGmkgJykIrGF1XIpu+ILlaS/V9lZL
+ubhzEFnTIZd+50xx+7LSYK05qAvqFyFWhfFQDlnrzuBZ6brJFe+GnY+EgPbk6ZGQ
+3BebYhtF8GaV0nxvwuo77x/Py9auJ/GpsMiu/X1+mvoiBOv/2X/qkSsisRcOj/KK
+NFtY2PwByVS5uCbMiogziUwthDyC3+6WVwW6LLv3xLfHTjuCvjHIInNzktHCgKQ5
+ORAzI4JMPJ+GslWYHb4phowim57iaztXOoJwTdwJx4nLCgdNbOhdjsnvzqvHu7Ur
+TkXWStAmzOVyyghqpZXjFaH3pO3JLF+l+/+sKAIuvtd7u+Nxe5AW0wdeRlN8NwdC
+jNPElpzVmbUq4JUagEiuTDkHzsxHpFKVK7q4+63SM1N95R1NbdWhscdCb+ZAJzVc
+oyi3B43njTOQ5yOf+1CceWxG1bQVs5ZufpsMljq4Ui0/1lvh+wjChP4kqKOJ2qxq
+4RgqsahDYVvTH9w7jXbyLeiNdd8XM2w9U/t7y0Ff/9yi0GE44Za4rF2LN9d11TPA
+mRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57d
+emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIICGzCCAaGgAwIBAgIQQdKd0XLq7qeAwSxs6S+HUjAKBggqhkjOPQQDAzBPMQsw
+CQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJuZXQgU2VjdXJpdHkgUmVzZWFyY2gg
+R3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBYMjAeFw0yMDA5MDQwMDAwMDBaFw00
+MDA5MTcxNjAwMDBaME8xCzAJBgNVBAYTAlVTMSkwJwYDVQQKEyBJbnRlcm5ldCBT
+ZWN1cml0eSBSZXNlYXJjaCBHcm91cDEVMBMGA1UEAxMMSVNSRyBSb290IFgyMHYw
+EAYHKoZIzj0CAQYFK4EEACIDYgAEzZvVn4CDCuwJSvMWSj5cz3es3mcFDR0HttwW
++1qLFNvicWDEukWVEYmO6gbf9yoWHKS5xcUy4APgHoIYOIvXRdgKam7mAHf7AlF9
+ItgKbppbd9/w+kHsOdx1ymgHDB/qo0IwQDAOBgNVHQ8BAf8EBAMCAQYwDwYDVR0T
+AQH/BAUwAwEB/zAdBgNVHQ4EFgQUfEKWrt5LSDv6kviejM9ti6lyN5UwCgYIKoZI
+zj0EAwMDaAAwZQIwe3lORlCEwkSHRhtFcP9Ymd70/aTSVaYgLXTWNLxBo1BfASdW
+tL4ndQavEi51mI38AjEAi/V3bNTIZargCyzuFJ0nN6T5U6VR5CmD1/iQMVtCnwr1
+/q4AaOeMSQ+2b1tbFfLn
+-----END CERTIFICATE-----
+)PEM";
+
+Lafvin29_4C epd(/*CS*/ %CS%, /*DC*/ %DC%, /*RST*/ %RST%, /*BUSY*/ %BUSY%);
+
+struct Probe {
+  char device[24];
+  char label[24];
+  char unit[8];
+  float value;
+};
+const int MAX_PROBES = 12;
+Probe probes[MAX_PROBES];
+int probeCount = 0;
+int selected = 0;
+
+struct Weather {
+  bool ok;
+  char city[24];
+  char desc[24];
+  float temp;
+  int humidity;
+  float wind;
+};
+Weather weather = {};
+
+unsigned long lastFetch = 0;
+uint32_t refreshes = 0;
+bool dirty = true;
+
+String originOf(const String& url) {
+  int scheme = url.indexOf("://");
+  if (scheme < 0) return "https://probeharbor.dev";
+  int slash = url.indexOf('/', scheme + 3);
+  return slash < 0 ? url : url.substring(0, slash);
+}
+
+bool httpGetJson(const String& url, JsonDocument& doc) {
+  WiFiClientSecure client;
+  client.setCACert(ROOT_CAS);
+  HTTPClient http;
+  if (!http.begin(client, url)) return false;
+  http.setTimeout(10000);
+  int code = http.GET();
+  if (code != 200) {
+    Serial.printf("HTTP %d for %s\n", code, url.c_str());
+    http.end();
+    return false;
+  }
+  DeserializationError err = deserializeJson(doc, http.getStream());
+  http.end();
+  if (err) {
+    Serial.printf("JSON error: %s\n", err.c_str());
+    return false;
+  }
+  return true;
+}
+
+void fetchAll() {
+  if (WiFi.status() != WL_CONNECTED) return;
+
+  JsonDocument rDoc;
+  if (httpGetJson(shareUrl, rDoc)) {
+    probeCount = 0;
+    for (JsonObject row : rDoc["readings"].as<JsonArray>()) {
+      if (probeCount >= MAX_PROBES) break;
+      if (row["value_num"].isNull()) continue;
+      Probe& p = probes[probeCount++];
+      strlcpy(p.device, row["device"] | "", sizeof p.device);
+      strlcpy(p.label,  row["label"]  | "", sizeof p.label);
+      strlcpy(p.unit,   row["unit"]   | "F", sizeof p.unit);
+      p.value = row["value_num"].as<float>();
+    }
+    if (probeCount > 0 && probeName.length() > 0) {
+      String want = probeName;
+      want.toLowerCase();
+      for (int i = 0; i < probeCount; i++) {
+        String d = String(probes[i].device) + " " + String(probes[i].label);
+        d.toLowerCase();
+        if (d.indexOf(want) >= 0) { selected = i; break; }
+      }
+    }
+    if (selected >= probeCount) selected = 0;
+    if (probeCount > 0) {
+      const Probe& p = probes[selected];
+      Serial.printf("Probe [%d/%d] %s %s = %.1f %s\n", selected + 1, probeCount, p.device, p.label, p.value, p.unit);
+    }
+  }
+
+  String wUrl = originOf(shareUrl) + "/api/home/weather";
+  if (cityId.length() > 0) wUrl += "?cityId=" + cityId;
+  JsonDocument wDoc;
+  if (httpGetJson(wUrl, wDoc) && wDoc["weather"].is<JsonObject>()) {
+    JsonObject w = wDoc["weather"];
+    weather.ok = true;
+    strlcpy(weather.city, w["name"] | "Outdoor", sizeof weather.city);
+    strlcpy(weather.desc, w["description"] | "", sizeof weather.desc);
+    weather.temp = w["temp"].as<float>();
+    weather.humidity = w["humidity"].as<int>();
+    weather.wind = w["windSpeed"].as<float>();
+    Serial.printf("Weather %s: %.1f F, %d%%, %.1f mph, %s\n",
+                  weather.city, weather.temp, weather.humidity, weather.wind, weather.desc);
+  }
+  dirty = true;
+}
+
+void drawCard() {
+  refreshes++;
+  dirty = false;
+  char line[48];
+  epd.setRotation(1);
+  epd.fillScreen(C_WHITE);
+
+  // Yellow top banner
+  epd.fillRect(0, 0, epd.width(), 26, C_YELLOW);
+  epd.setTextColor(C_BLACK);
+  epd.setFont(&FreeSans9pt7b);
+  epd.setCursor(8, 19);
+  epd.print("ProbeHarbor");
+  if (probeCount > 0) {
+    String name = String(probes[selected].device);
+    if (name.length() == 0) name = String(probes[selected].label);
+    if (name.length() > 14) name = name.substring(0, 14);
+    epd.setCursor(150, 19);
+    epd.print(name);
+  }
+
+  // Left half: selected probe reading
+  epd.setFont(&FreeSans9pt7b);
+  epd.setTextColor(C_BLACK);
+  epd.setCursor(8, 46);
+  if (probeCount > 0) {
+    String lbl = String(probes[selected].label);
+    if (lbl.length() > 14) lbl = lbl.substring(0, 14);
+    epd.print(lbl);
+    epd.setFont(&FreeSansBold24pt7b);
+    epd.setCursor(8, 92);
+    const Probe& p = probes[selected];
+    bool freeze = (String(p.unit) == "F" && p.value <= FREEZE_F) || (String(p.unit) == "C" && p.value <= 1.7);
+    epd.setTextColor(freeze ? C_RED : C_BLACK);
+    snprintf(line, sizeof line, "%.1f%s", p.value, p.unit);
+    epd.print(line);
+  } else {
+    epd.setTextColor(C_RED);
+    epd.setCursor(8, 86);
+    epd.print("no data");
+  }
+
+  // Vertical divider
+  epd.drawFastVLine(162, 32, 74, C_BLACK);
+
+  // Right half: current outdoor weather
+  epd.setFont(&FreeSans9pt7b);
+  epd.setTextColor(C_BLACK);
+  epd.setCursor(170, 46);
+  epd.print("OUTDOOR");
+  if (weather.ok) {
+    epd.setFont(&FreeSansBold18pt7b);
+    epd.setTextColor(weather.temp <= 32.0 ? C_RED : C_BLACK);
+    epd.setCursor(170, 80);
+    snprintf(line, sizeof line, "%.0f F", weather.temp);
+    epd.print(line);
+    epd.setFont(&FreeSans9pt7b);
+    epd.setTextColor(C_BLACK);
+    epd.setCursor(170, 100);
+    snprintf(line, sizeof line, "%d%%  %.0fmph", weather.humidity, weather.wind);
+    epd.print(line);
+  } else {
+    epd.setTextColor(C_RED);
+    epd.setCursor(170, 80);
+    epd.print("--");
+  }
+
+  // Footer
+  epd.drawFastHLine(0, 108, epd.width(), C_BLACK);
+  epd.setFont(&FreeSans9pt7b);
+  epd.setTextColor(C_BLACK);
+  epd.setCursor(8, 124);
+  if (weather.ok) {
+    snprintf(line, sizeof line, "%s: %s", weather.city, weather.desc);
+    line[30] = '\0';
+    epd.print(line);
+  } else {
+    snprintf(line, sizeof line, "refresh %lu", (unsigned long)refreshes);
+    epd.print(line);
+  }
+
+  epd.display();
+  Serial.printf("display refreshed, %lu so far\n", (unsigned long)refreshes);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  epd.begin(%SCK%, %MOSI%);
+
+  benchSettingsBoot();
+  wifiSsid  = benchSetting("wifi_ssid", WIFI_SSID);
+  wifiPass  = benchSetting("wifi_pass", WIFI_PASS);
+  shareUrl  = benchSetting("share_url", SHARE_URL);
+  probeName = benchSetting("probe_name", PROBE_NAME);
+  cityId    = benchSetting("city_id", CITY_ID);
+  benchNeeds("Wi-Fi name", wifiSsid, "your-wifi", "WIFI_SSID");
+  benchNeeds("ProbeHarbor share link", shareUrl, "https://probeharbor.dev/api/share/YOUR_SHARE_TOKEN/readings", "SHARE_URL");
+
+  WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
+  Serial.print("Joining Wi-Fi");
+  while (WiFi.status() != WL_CONNECTED) {
+    benchSettingsPoll();
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.printf("\nwifi ok %s\n", WiFi.localIP().toString().c_str());
+}
+
+void loop() {
+  benchSettingsPoll();
+  if (digitalRead(BUTTON_PIN) == LOW && probeCount > 1) {
+    selected = (selected + 1) % probeCount;
+    dirty = true;
+    delay(300);
+  }
+  unsigned long now = millis();
+  if (lastFetch == 0 || now - lastFetch >= REFRESH_MINUTES * 60000UL) {
+    lastFetch = now;
+    fetchAll();
+  }
+  if (dirty) drawCard();
+  delay(100);
+}`,
+    open: ["Display driver verified on hardware (LAFVIN 2.9 inch 4-color, 30-pin ESP32); live ProbeHarbor polling not yet tested with a share token."],
+    settings: [
+      ...WIFI,
+      {
+        key: "share_url",
+        label: "ProbeHarbor share link",
+        kind: "url",
+        hint: "Dashboard, Share, create a live link, then paste its readings address.",
+        required: true,
+      },
+      {
+        key: "probe_name",
+        label: "Selected probe (optional)",
+        kind: "text",
+        hint: "Part of the device or sensor name to show first. Leave blank for the first reading.",
+      },
+      {
+        key: "city_id",
+        label: "Weather city ID (optional)",
+        kind: "text",
+        hint: "OpenWeather city ID for /api/home/weather. Leave blank for ProbeHarbor's default location.",
+      },
+    ],
+    notes: [
+      "Uses the hardware-verified Lafvin29_4C driver (Adafruit_GFX subclass, no GxEPD2 fork needed) for 128×296 black/white/red/yellow panels.",
+      "Press the onboard BOOT button to cycle through your ProbeHarbor sensors and redraw immediately.",
+      "Refreshes every 5 minutes to be gentle on the 4-color panel (~11–20 s per refresh) and stays well under ProbeHarbor's rate limit.",
+      "Weather is fetched from the same host's /api/home/weather endpoint (no separate OpenWeather API key needed on the ESP32).",
+    ],
+    sample: [
+      "wifi ok 192.168.1.73",
+      "Probe [1/3] Garage Freezer = 4.2 F",
+      "Weather Richmond: 52.3 F, 61%, 8.2 mph, scattered clouds",
+      "display refreshed, 1 so far",
+    ],
+  },
+  {
     id: "ph-lcd", needs: [["lcd1602"], ["encoder"]], name: "ProbeHarbor on a 16x2 LCD", level: "Intermediate", mins: 40, tags: ["probeharbor", "display", "wireless", "input"],
     probeharbor: "reads",
     phGuides: [
