@@ -30,7 +30,7 @@
     "esp-web-tools": "^10.5.2",
     "esptool-js": "0.7.1",
     "fflate": "0.8.4",
-    "manifold-3d": "3.5.5",
+    "manifold-3d": "4.0.0",
     "satori": "0.64.3"
   },
   "devDependencies": {
