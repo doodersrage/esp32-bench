@@ -1546,11 +1546,11 @@ void loop() {
 #include <OneWire.h>
 #include <DallasTemperature.h>
 
-// Pick the 4-color class for your panel. GxEPD2_290c_GDEY029F51 suits 2.9 inch
-// 128x296 black/white/red/yellow panels (such as the LAFVIN 2.9 inch 4-color module).
+// Pick the 4-color class for your panel. GxEPD2_290c_GDEY029F51H suits 2.9 inch
+// black/white/red/yellow panels (such as the LAFVIN 2.9 inch 4-color module).
 // Check GxEPD2_display_selection_new_style.h if your board uses a different driver IC.
-GxEPD2_4C<GxEPD2_290c_GDEY029F51, GxEPD2_290c_GDEY029F51::HEIGHT> display(
-  GxEPD2_290c_GDEY029F51(/*CS*/ %CS%, /*DC*/ %DC%, /*RST*/ %RST%, /*BUSY*/ %BUSY%));
+GxEPD2_4C<GxEPD2_290c_GDEY029F51H, GxEPD2_290c_GDEY029F51H::HEIGHT> display(
+  GxEPD2_290c_GDEY029F51H(/*CS*/ %CS%, /*DC*/ %DC%, /*RST*/ %RST%, /*BUSY*/ %BUSY%));
 
 OneWire oneWire(%PROBE%);
 DallasTemperature probes(&oneWire);
