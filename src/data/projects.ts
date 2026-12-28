@@ -6190,6 +6190,70 @@ void fetchAll() {
   dirty = true;
 }
 
+void drawWeatherIcon(int cx, int cy, const char* rawDesc) {
+  String d = String(rawDesc);
+  d.toLowerCase();
+
+  auto drawCloud = [&](int x, int y) {
+    // Crisp black outline with white interior so it pops over the sun
+    epd.fillCircle(x - 9, y + 2, 7, C_BLACK);
+    epd.fillCircle(x - 1, y - 3, 9, C_BLACK);
+    epd.fillCircle(x + 8, y + 1, 7, C_BLACK);
+    epd.fillRect(x - 9, y + 1, 17, 9, C_BLACK);
+    epd.fillCircle(x - 9, y + 2, 5, C_WHITE);
+    epd.fillCircle(x - 1, y - 3, 7, C_WHITE);
+    epd.fillCircle(x + 8, y + 1, 5, C_WHITE);
+    epd.fillRect(x - 9, y + 1, 17, 7, C_WHITE);
+  };
+
+  auto drawSun = [&](int x, int y, int r) {
+    for (int i = 0; i < 8; i++) {
+      float a = i * (PI / 4.0f);
+      int x0 = x + (int)roundf(cosf(a) * (r + 3));
+      int y0 = y + (int)roundf(sinf(a) * (r + 3));
+      int x1 = x + (int)roundf(cosf(a) * (r + 6));
+      int y1 = y + (int)roundf(sinf(a) * (r + 6));
+      epd.drawLine(x0, y0, x1, y1, C_BLACK);
+      epd.drawLine(x0 + 1, y0, x1 + 1, y1, C_YELLOW);
+    }
+    epd.fillCircle(x, y, r, C_YELLOW);
+    epd.drawCircle(x, y, r, C_BLACK);
+  };
+
+  if (d.indexOf("thunder") >= 0 || d.indexOf("storm") >= 0) {
+    drawCloud(cx, cy - 4);
+    epd.fillTriangle(cx - 2, cy + 5, cx + 4, cy + 5, cx - 5, cy + 13, C_RED);
+    epd.fillTriangle(cx - 1, cy + 11, cx + 5, cy + 11, cx - 3, cy + 19, C_RED);
+  } else if (d.indexOf("snow") >= 0 || d.indexOf("sleet") >= 0) {
+    drawCloud(cx, cy - 4);
+    for (int dx : {-8, 0, 8}) {
+      int sx = cx + dx, sy = cy + 12;
+      epd.drawLine(sx - 2, sy, sx + 2, sy, C_BLACK);
+      epd.drawLine(sx, sy - 2, sx, sy + 2, C_BLACK);
+      epd.drawLine(sx - 2, sy - 2, sx + 2, sy + 2, C_BLACK);
+      epd.drawLine(sx + 2, sy - 2, sx - 2, sy + 2, C_BLACK);
+    }
+  } else if (d.indexOf("rain") >= 0 || d.indexOf("drizzle") >= 0 || d.indexOf("shower") >= 0) {
+    drawCloud(cx, cy - 4);
+    for (int dx : {-8, 0, 8}) {
+      epd.drawLine(cx + dx + 1, cy + 8, cx + dx - 2, cy + 15, C_BLACK);
+      epd.drawLine(cx + dx + 2, cy + 8, cx + dx - 1, cy + 15, C_BLACK);
+    }
+  } else if (d.indexOf("fog") >= 0 || d.indexOf("mist") >= 0 || d.indexOf("haze") >= 0) {
+    for (int dy : {-7, -1, 5, 11}) {
+      epd.drawFastHLine(cx - 13 + (dy == -1 ? 3 : 0), cy + dy, 24, C_BLACK);
+      epd.drawFastHLine(cx - 13 + (dy == -1 ? 3 : 0), cy + dy + 1, 24, C_BLACK);
+    }
+  } else if (d.indexOf("few") >= 0 || d.indexOf("scattered") >= 0 || d.indexOf("partly") >= 0) {
+    drawSun(cx + 8, cy - 7, 7);
+    drawCloud(cx - 3, cy + 1);
+  } else if (d.indexOf("cloud") >= 0 || d.indexOf("overcast") >= 0) {
+    drawCloud(cx, cy);
+  } else {
+    drawSun(cx, cy, 9);
+  }
+}
+
 void drawCard() {
   refreshes++;
   dirty = false;
@@ -6244,8 +6308,9 @@ void drawCard() {
     epd.setFont(&FreeSansBold18pt7b);
     epd.setTextColor(weather.temp <= 32.0 ? C_RED : C_BLACK);
     epd.setCursor(170, 80);
-    snprintf(line, sizeof line, "%.0f F", weather.temp);
+    snprintf(line, sizeof line, "%.0fF", weather.temp);
     epd.print(line);
+    drawWeatherIcon(270, 64, weather.desc);
     epd.setFont(&FreeSans9pt7b);
     epd.setTextColor(C_BLACK);
     epd.setCursor(170, 100);
