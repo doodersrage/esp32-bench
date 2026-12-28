@@ -204,7 +204,7 @@
   "date": "2026-12-28"
  },
  "projects/epaper-4c": {
-  "hash": "6f4243b317f871f9",
+  "hash": "ea020f26a8921ab4",
   "date": "2026-12-28"
  },
  "projects/esp-now": {
@@ -216,8 +216,8 @@
   "date": "2026-11-30"
  },
  "projects/esp32-s3-cam-stream": {
-  "hash": "0d3e5def560df9e0",
-  "date": "2026-12-25"
+  "hash": "4f48cbdc9d10e0d8",
+  "date": "2026-12-28"
  },
  "projects/fire-lamp": {
   "hash": "984868da912e025a",
@@ -328,7 +328,7 @@
   "date": "2026-12-05"
  },
  "projects/ph-epaper-4c": {
-  "hash": "d5962bdac5c8c9fb",
+  "hash": "fd13c0022125fbec",
   "date": "2026-12-28"
  },
  "projects/ph-lcd": {

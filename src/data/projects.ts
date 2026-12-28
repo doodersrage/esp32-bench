@@ -1721,7 +1721,9 @@ void loop() {
     Serial.printf("display refreshed, %lu so far\n", (unsigned long)refreshes);
   }
 }`,
-    open: ["Verified on hardware with a 30-pin ESP32 and the LAFVIN 2.9 inch 4-color (128×296) module."],
+    verified: [
+      { board: "esp32", what: "Built-in Lafvin29_4C driver on a 30-pin ESP32 with the LAFVIN 2.9 inch 4-color (128×296) module", when: "2026-12-28" },
+    ],
     notes: [
       "Includes a compact built-in driver matching the LAFVIN 2.9 inch 4-color 128×296 module (no GxEPD2 fork needed), subclassing Adafruit_GFX so all fonts and drawing calls work.",
       "If the panel has a 3/4-wire SPI solder pad (often labelled BS), keep it on 0 for 4-wire SPI.",
@@ -2757,7 +2759,9 @@ void loop() {
   delay(100);
 }`,
     settings: WIFI,
-    open: ["Not tested on hardware yet. Pinout matches the FORIOT ESP32-S3-CAM (N16R8, OV3660) diagram."],
+    verified: [
+      { board: "esp32s3", what: "FORIOT ESP32-S3-CAM (N16R8, OV3660) with 8 MB OPI PSRAM streaming SVGA 800×600 MJPEG over Wi-Fi", when: "2026-12-28" },
+    ],
     notes: [
       "Select ESP32S3 Dev Module and set PSRAM to OPI PSRAM, Flash Size to 16MB, and Partition Scheme to Huge APP (or Default with SPIFFS).",
       "Plug into the TTL USB-C port (CH340C) for flashing and serial logs without needing an external USB-to-serial adapter.",
@@ -6401,6 +6405,9 @@ void loop() {
         kind: "text",
         hint: "OpenWeather city ID for /api/home/weather. Leave blank for ProbeHarbor's default location.",
       },
+    ],
+    verified: [
+      { board: "esp32", what: "30-pin ESP32 with the LAFVIN 2.9 inch 4-color (128×296) module showing a ProbeHarbor share feed and 4-color outdoor weather icon", when: "2026-12-28" },
     ],
     notes: [
       "Uses the hardware-verified Lafvin29_4C driver (Adafruit_GFX subclass, no GxEPD2 fork needed) for 128×296 black/white/red/yellow panels.",
