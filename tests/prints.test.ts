@@ -163,7 +163,7 @@ for (const board of Object.keys(CASE_BOARDS)) {
 // --- Fit: e-paper cases --------------------------------------------------------------
 
 for (const board of ["esp32", "esp32s3", "esp32c3-supermini"]) {
-  for (const extra of [{}, { tabs: true }, { probeSlot: false }] as Values[]) {
+  for (const extra of [{}, { tabs: true }, { probeSlot: false }, { wallMount: true }] as Values[]) {
     const shape = CASE_BOARDS[board];
     const v = valuesOf("epaper-case", { board, length: shape.length, width: shape.width, rows: shape.rows, ...extra });
     const L = epaperCaseLayout(v);

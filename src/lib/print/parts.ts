@@ -776,10 +776,23 @@ function epaperCase(k: Kernel, v: Values): Manifold {
     }
     for (const hx of [x0, x0 + span]) base = base.subtract(zHole(k, hx, L.outerW / 2, 3.4));
   }
+  // Optional wall-mount keyhole ears along the top edge (printed flat, zero supports).
+  const wallMount = on(v, "wallMount");
+  if (wallMount) {
+    const earW = 16;
+    const earH = 16;
+    const earT = 3;
+    for (const ex of [L.outerL * 0.25, L.outerL * 0.75]) {
+      base = base.add(roundedRect(k, ex - earW / 2, L.outerW - 3, earW, earH + 3, 4).extrude(earT));
+      // Keyhole: wide entry circle for screw head, narrow slot going upward to lock onto the shaft.
+      base = base.subtract(zHole(k, ex, L.outerW + 4.5, 7.6, -1, earT + 1));
+      base = base.subtract(zSlot(k, ex, L.outerW + 7.5, 4.0, 9, "y", -1, earT + 1));
+    }
+  }
   parts.push(base);
 
   // Lid, printed outside face down next to the base. Flipped over, its lip drops into the base.
-  const ly = L.outerW + 8;
+  const ly = L.outerW + (wallMount ? 24 : 8);
   let lid = roundedRect(k, 0, 0, L.outerL, L.outerW, r).extrude(2);
   const lipOuter = roundedRect(k, L.wall + L.fit, L.wall + L.fit, L.innerL - 2 * L.fit, L.innerW - 2 * L.fit, 1);
   const lipInner = roundedRect(k, L.wall + L.fit + LIP, L.wall + L.fit + LIP, L.innerL - 2 * (L.fit + LIP), L.innerW - 2 * (L.fit + LIP), 0.5);
@@ -1274,6 +1287,7 @@ export const PART_DEFS: PartDef[] = [
       { key: "probeSlot", kind: "bool", value: true },
       { key: "vents", kind: "bool", value: true },
       { key: "tabs", kind: "bool", value: false },
+      { key: "wallMount", kind: "bool", value: false },
     ],
     make: epaperCase,
   },

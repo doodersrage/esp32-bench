@@ -339,6 +339,13 @@ export const PRINTS_UI = defineStrings({
       "4 M3 screws (10–12 mm), 1–2 PG7 cable glands, 2 mm silicone O-ring cord (or RTV silicone), and a clear acrylic sheet cut to the lid pocket",
     "note.case-epaper-lafvin-sealed":
       "Same sealed build as the Waveshare version, with extra room inside for the LAFVIN PCB and rear 2×20 header. Print in PETG or ASA with 4 walls and 0.16 mm layers. Great for a porch, shed or greenhouse; not for submersion.",
+    "param.wallMount": "Keyhole ears for wall mounting",
+    "name.case-epaper-lafvin-wall": "Wall-mount case for the LAFVIN 2.9″ e-paper & 30-pin ESP32",
+    "sum.case-epaper-lafvin-wall":
+      "A snap-fit enclosure with two top keyhole ears for hanging on two wall screws: sized for the 30-pin ESP32 (DOIT) and the 90.5 × 38 mm LAFVIN 2.9 inch 4-color module.",
+    "hw.case-epaper-lafvin-wall": "2 wall screws (3.5–4 mm shaft, head under 7.5 mm) and double-sided foam tape for the display",
+    "note.case-epaper-lafvin-wall":
+      "Mount two screws level on the wall, drop the top keyhole ears over the heads, and slide down to lock. Fits the 30-pin ESP32 DevKit V1 by default (switch to 38-pin DevKitC in the part maker if needed). USB power exits the side end.",
   },
   es: {
     title: "Piezas imprimibles en 3D para proyectos con ESP32",
@@ -670,6 +677,13 @@ export const PRINTS_UI = defineStrings({
       "4 tornillos M3 (10–12 mm), 1–2 prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y una lámina acrílica transparente",
     "note.case-epaper-lafvin-sealed":
       "Igual que la versión Waveshare pero con espacio extra para la placa LAFVIN y el conector 2×20 trasero. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm.",
+    "param.wallMount": "Orejas tipo cerradura para montaje en pared",
+    "name.case-epaper-lafvin-wall": "Caja de pared para e-paper LAFVIN 2.9″ y ESP32 de 30 pines",
+    "sum.case-epaper-lafvin-wall":
+      "Una caja con dos orejas superiores para colgarla en la pared con dos tornillos: pensada para la ESP32 de 30 pines (DOIT) y el módulo LAFVIN de 2.9 pulgadas y 4 colores.",
+    "hw.case-epaper-lafvin-wall": "2 tornillos de pared (cabeza menor de 7.5 mm) y cinta de espuma de doble cara para la pantalla",
+    "note.case-epaper-lafvin-wall":
+      "Coloca dos tornillos nivelados en la pared, encaja las orejas sobre las cabezas y desliza hacia abajo para fijar. Ajustada para ESP32 de 30 pines (puedes cambiar a 38 pines en el creador de piezas).",
   },
   de: {
     title: "3D-druckbare Teile für ESP32-Projekte",
@@ -1001,6 +1015,13 @@ export const PRINTS_UI = defineStrings({
       "4 M3-Schrauben (10–12 mm), 1–2 PG7-Kabelverschraubungen, 2-mm-Silikonschnur (oder RTV-Silikon) und eine klare Acrylscheibe",
     "note.case-epaper-lafvin-sealed":
       "Gleicher Aufbau wie die Waveshare-Version, mit mehr Platz für das LAFVIN-Board und den 2×20-Header. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken.",
+    "param.wallMount": "Schlüsselloch-Laschen für Wandmontage",
+    "name.case-epaper-lafvin-wall": "Wandgehäuse für LAFVIN 2,9″ E-Paper & 30-Pin ESP32",
+    "sum.case-epaper-lafvin-wall":
+      "Ein Gehäuse mit zwei oberen Schlüsselloch-Laschen zur Wandmontage: passend für das 30-Pin ESP32 (DOIT) und das 90,5 × 38 mm große LAFVIN 4-Farben-Modul.",
+    "hw.case-epaper-lafvin-wall": "2 Wandschrauben (Kopf unter 7,5 mm) und doppelseitiges Schaumstoffklebeband für das Display",
+    "note.case-epaper-lafvin-wall":
+      "Zwei Schrauben waagerecht in die Wand setzen, die Laschen aufstecken und nach unten einrasten. Standardmäßig für 30-Pin ESP32 (im Teile-Editor auf 38-Pin umstellbar).",
   },
   fr: {
     title: "Pièces imprimables en 3D pour projets ESP32",
@@ -1332,6 +1353,13 @@ export const PRINTS_UI = defineStrings({
       "4 vis M3 (10–12 mm), 1–2 presse-étoupes PG7, cordon silicone 2 mm (ou silicone RTV) et une plaque acrylique transparente",
     "note.case-epaper-lafvin-sealed":
       "Même conception étanche que la version Waveshare, avec plus de place pour la carte LAFVIN et le connecteur 2×20. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm.",
+    "param.wallMount": "Pattes trou de serrure pour montage mural",
+    "name.case-epaper-lafvin-wall": "Boîtier mural pour e-paper LAFVIN 2,9″ et ESP32 30 broches",
+    "sum.case-epaper-lafvin-wall":
+      "Un boîtier à deux pattes supérieures pour le fixer au mur avec deux vis : dimensionné pour l’ESP32 30 broches (DOIT) et le module LAFVIN 2,9 pouces 4 couleurs.",
+    "hw.case-epaper-lafvin-wall": "2 vis murales (tête sous 7,5 mm) et adhésif mousse double face pour l’écran",
+    "note.case-epaper-lafvin-wall":
+      "Posez deux vis de niveau, placez les pattes dessus et faites glisser vers le bas. Prévu pour ESP32 30 broches (modifiable en 38 broches dans l’éditeur de pièces).",
   },
   "pt-br": {
     title: "Peças para impressão 3D para projetos com ESP32",
@@ -1663,6 +1691,13 @@ export const PRINTS_UI = defineStrings({
       "4 parafusos M3 (10–12 mm), 1–2 prensa-cabos PG7, cordão de silicone de 2 mm (ou silicone RTV) e uma chapa de acrílico transparente",
     "note.case-epaper-lafvin-sealed":
       "Mesma construção vedada da versão Waveshare, com espaço extra para a placa LAFVIN e o conector 2×20. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm.",
+    "param.wallMount": "Abas tipo fechadura para fixação na parede",
+    "name.case-epaper-lafvin-wall": "Case de parede para e-paper LAFVIN 2,9″ e ESP32 30 pinos",
+    "sum.case-epaper-lafvin-wall":
+      "Um case com duas abas superiores para pendurar na parede com dois parafusos: feito para o ESP32 30 pinos (DOIT) e o módulo LAFVIN 2,9 polegadas 4 cores.",
+    "hw.case-epaper-lafvin-wall": "2 parafusos de parede (cabeça até 7,5 mm) e fita dupla face de espuma para o display",
+    "note.case-epaper-lafvin-wall":
+      "Coloque dois parafusos nivelados na parede, encaixe as abas e deslize para baixo para travar. Ajustado para ESP32 30 pinos (mude para 38 pinos no editor de peças se precisar).",
   },
 });
 
