@@ -1517,7 +1517,7 @@ void loop() {
       esp32c3: { SCK: "4", MOSI: "6", CS: "7", DC: "10", RST: "1", BUSY: "3", PROBE: "5" },
     },
     pins: ["3V3", "GND", "%SCK%", "%MOSI%", "%CS%", "%DC%", "%RST%", "%BUSY%", "%PROBE%"],
-    libs: ["GxEPD2", "Adafruit GFX Library", "OneWire", "DallasTemperature"], baud: 115200,
+    libs: ["Adafruit GFX Library", "OneWire", "DallasTemperature"], baud: 115200,
     parts: [
       [1, "ESP32 dev board", BOM.esp32DevKit],
       [1, "2.9 inch 4-color (black, white, red, yellow) SPI e-paper module, 128 by 296"],
@@ -1540,18 +1540,125 @@ void loop() {
       ["4.7 kΩ pull-up resistor", "GPIO %PROBE% to 3V3", "Holds the data line high"],
     ],
     code: R`#include <SPI.h>
-#include <GxEPD2_4C.h>
+#include <Adafruit_GFX.h>
 #include <Fonts/FreeSans9pt7b.h>
 #include <Fonts/FreeSansBold24pt7b.h>
 #include <OneWire.h>
 #include <DallasTemperature.h>
 
-// Pick the 4-color class for your panel. GxEPD2_290c_GDEY029F51H suits 2.9 inch
-// black/white/red/yellow panels (such as the LAFVIN 2.9 inch 4-color module).
-// Check GxEPD2_display_selection_new_style.h if your board uses a different driver IC.
-GxEPD2_4C<GxEPD2_290c_GDEY029F51H, GxEPD2_290c_GDEY029F51H::HEIGHT> display(
-  GxEPD2_290c_GDEY029F51H(/*CS*/ %CS%, /*DC*/ %DC%, /*RST*/ %RST%, /*BUSY*/ %BUSY%));
+// 4-color codes (2 bits per pixel)
+const uint16_t C_BLACK  = 0;
+const uint16_t C_WHITE  = 1;
+const uint16_t C_YELLOW = 2;
+const uint16_t C_RED    = 3;
 
+// Minimal driver for the LAFVIN 2.9 inch 4-color 128x296 SPI e-paper module
+// (matches lafvintech/LAFVIN-2.9inch-ePaper-HAT EPD_Panel.cpp, hardware-verified).
+class Lafvin29_4C : public Adafruit_GFX {
+ public:
+  static const uint16_t PANEL_W = 128;
+  static const uint16_t PANEL_H = 296;
+  static const size_t BUF_SIZE  = (PANEL_W / 4) * PANEL_H;  // 9472 bytes
+
+  Lafvin29_4C(int cs, int dc, int rst, int busy)
+      : Adafruit_GFX(PANEL_W, PANEL_H), _cs(cs), _dc(dc), _rst(rst), _busy(busy) {}
+
+  void begin(int sck, int mosi) {
+    pinMode(_cs, OUTPUT);
+    pinMode(_dc, OUTPUT);
+    pinMode(_rst, OUTPUT);
+    pinMode(_busy, INPUT);
+    digitalWrite(_cs, HIGH);
+    digitalWrite(_dc, HIGH);
+    digitalWrite(_rst, HIGH);
+    SPI.begin(sck, -1, mosi, -1);
+    fillScreen(C_WHITE);
+  }
+
+  void fillScreen(uint16_t color) override {
+    uint8_t c = color & 0x03;
+    memset(_buf, (c << 6) | (c << 4) | (c << 2) | c, BUF_SIZE);
+  }
+
+  void drawPixel(int16_t x, int16_t y, uint16_t color) override {
+    if (x < 0 || y < 0 || x >= width() || y >= height()) return;
+    int16_t t;
+    switch (getRotation()) {
+      case 1: t = x; x = PANEL_W - 1 - y; y = t; break;
+      case 2: x = PANEL_W - 1 - x; y = PANEL_H - 1 - y; break;
+      case 3: t = x; x = y; y = PANEL_H - 1 - t; break;
+    }
+    if (x < 0 || y < 0 || x >= PANEL_W || y >= PANEL_H) return;
+    size_t idx = (size_t)y * (PANEL_W / 4) + (x >> 2);
+    uint8_t shift = 6 - ((x & 3) << 1);
+    _buf[idx] = (_buf[idx] & ~(0x03 << shift)) | ((color & 0x03) << shift);
+  }
+
+  void display() {
+    SPI.beginTransaction(SPISettings(4000000, MSBFIRST, SPI_MODE0));
+    reset();
+    waitBusyH();
+    cmd(0x4D); dat(0x78);
+    cmd(0x00); dat(0x0F); dat(0x29);
+    cmd(0x01); dat(0x07); dat(0x00);
+    cmd(0x03); dat(0x10); dat(0x54); dat(0x44);
+    cmd(0x06); dat(0x0F); dat(0x0A); dat(0x2F); dat(0x25); dat(0x22); dat(0x2E); dat(0x21);
+    cmd(0x41); dat(0x00);
+    cmd(0x50); dat(0x37);
+    cmd(0x60); dat(0x02); dat(0x02);
+    cmd(0x61); dat(PANEL_W >> 8); dat(PANEL_W & 0xFF); dat(PANEL_H >> 8); dat(PANEL_H & 0xFF);
+    cmd(0x65); dat(0x00); dat(0x00); dat(0x00); dat(0x00);
+    cmd(0xE7); dat(0x1C);
+    cmd(0xE3); dat(0x22);
+    cmd(0xB4); dat(0xD0);
+    cmd(0xB5); dat(0x03);
+    cmd(0xE9); dat(0x01);
+    cmd(0x30); dat(0x08);
+    cmd(0x04);
+    delay(500);
+    waitBusyH();
+
+    cmd(0x10);
+    for (size_t i = 0; i < BUF_SIZE; i++) dat(_buf[i]);
+
+    cmd(0x12); dat(0x00);
+    waitBusyH();
+
+    cmd(0x02); dat(0x00);
+    waitBusyH();
+    cmd(0x07); dat(0xA5);
+    SPI.endTransaction();
+  }
+
+ private:
+  int _cs, _dc, _rst, _busy;
+  uint8_t _buf[BUF_SIZE];
+
+  void cmd(uint8_t c) {
+    digitalWrite(_dc, LOW);
+    digitalWrite(_cs, LOW);
+    SPI.transfer(c);
+    digitalWrite(_cs, HIGH);
+  }
+  void dat(uint8_t d) {
+    digitalWrite(_dc, HIGH);
+    digitalWrite(_cs, LOW);
+    SPI.transfer(d);
+    digitalWrite(_cs, HIGH);
+  }
+  void reset() {
+    digitalWrite(_rst, HIGH); delay(200);
+    digitalWrite(_rst, LOW);  delay(2);
+    digitalWrite(_rst, HIGH); delay(200);
+  }
+  void waitBusyH(uint32_t maxMs = 30000) {
+    delay(100);
+    uint32_t t0 = millis();
+    while (!digitalRead(_busy) && millis() - t0 < maxMs) delay(5);
+  }
+};
+
+Lafvin29_4C epd(/*CS*/ %CS%, /*DC*/ %DC%, /*RST*/ %RST%, /*BUSY*/ %BUSY%);
 OneWire oneWire(%PROBE%);
 DallasTemperature probes(&oneWire);
 
@@ -1562,50 +1669,36 @@ uint32_t refreshes = 0;
 void draw(float c) {
   refreshes++;
   char line[48];
-  display.setRotation(1);
-  display.setFullWindow();
-  display.firstPage();
-  do {
-    display.fillScreen(GxEPD_WHITE);
-    display.fillRect(0, 0, display.width(), 30, GxEPD_YELLOW);
-    display.setTextColor(GxEPD_BLACK);
-    display.setFont(&FreeSans9pt7b);
-    display.setCursor(10, 21);
-    display.print("ESP32 Bench");
-    display.setFont(&FreeSansBold24pt7b);
-    display.setCursor(10, 84);
-    if (isnan(c)) {
-      display.setTextColor(GxEPD_RED);
-      display.print("no probe");
-    } else {
-      display.setTextColor(c >= 28.0 ? GxEPD_RED : GxEPD_BLACK);
-      snprintf(line, sizeof line, "%.1f C", c);
-      display.print(line);
-    }
-    display.setTextColor(GxEPD_BLACK);
-    display.setFont(&FreeSans9pt7b);
-    display.setCursor(10, 118);
-    snprintf(line, sizeof line, "up %lu min, refresh %lu", millis() / 60000, (unsigned long)refreshes);
-    display.print(line);
-  } while (display.nextPage());
-  display.hibernate();  // the image stays with the panel powered down
+  epd.setRotation(1);
+  epd.fillScreen(C_WHITE);
+  epd.fillRect(0, 0, epd.width(), 30, C_YELLOW);
+  epd.setTextColor(C_BLACK);
+  epd.setFont(&FreeSans9pt7b);
+  epd.setCursor(10, 21);
+  epd.print("ESP32 Bench");
+  epd.setFont(&FreeSansBold24pt7b);
+  epd.setCursor(10, 84);
+  if (isnan(c)) {
+    epd.setTextColor(C_RED);
+    epd.print("no probe");
+  } else {
+    epd.setTextColor(c >= 28.0 ? C_RED : C_BLACK);
+    snprintf(line, sizeof line, "%.1f C", c);
+    epd.print(line);
+  }
+  epd.setTextColor(C_BLACK);
+  epd.setFont(&FreeSans9pt7b);
+  epd.setCursor(10, 118);
+  snprintf(line, sizeof line, "up %lu min, refresh %lu", millis() / 60000, (unsigned long)refreshes);
+  epd.print(line);
+  epd.display();  // updates panel and enters deep sleep
   shown = c;
   lastDraw = millis();
 }
 
 void setup() {
   Serial.begin(115200);
-  Serial.println("epaper-4c starting");
-  // Set output modes before GxEPD2 init(): Arduino-ESP32 core 3.x logs an error
-  // and ignores digitalWrite() if a pin has not been configured as OUTPUT first.
-  pinMode(%CS%, OUTPUT);
-  pinMode(%DC%, OUTPUT);
-  pinMode(%RST%, OUTPUT);
-  digitalWrite(%CS%, HIGH);
-  digitalWrite(%RST%, HIGH);
-  SPI.begin(%SCK%, -1, %MOSI%, -1);  // pass -1 so GxEPD2 controls CS directly
-  display.init(115200, true, 2, false);  // print GxEPD2 timing / Busy Timeout diagnostics
-  Serial.println("display init done");
+  epd.begin(%SCK%, %MOSI%);
   probes.begin();
 }
 
@@ -1628,13 +1721,13 @@ void loop() {
     Serial.printf("display refreshed, %lu so far\n", (unsigned long)refreshes);
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with GxEPD2 4-color support."],
+    open: ["Verified on hardware with a 30-pin ESP32 and the LAFVIN 2.9 inch 4-color (128×296) module."],
     notes: [
-      "This sketch uses GxEPD2_4C for black, white, red and yellow 128×296 panels (such as the LAFVIN 2.9 inch 4-color module). For a monochrome SSD1680 panel, use the standard E-paper temperature card project instead.",
+      "Includes a compact built-in driver matching the LAFVIN 2.9 inch 4-color 128×296 module (no GxEPD2 fork needed), subclassing Adafruit_GFX so all fonts and drawing calls work.",
       "If the panel has a 3/4-wire SPI solder pad (often labelled BS), keep it on 0 for 4-wire SPI.",
       "A 4-color full refresh takes about 11 to 20 seconds and flashes all four pigments. That is normal.",
-      "Temporarily change display.init(0, true, 2, false) to display.init(115200, true, 2, false) if you want GxEPD2 timing and Busy Timeout messages on the serial monitor.",
-      "BUSY must be connected. Without it the library cannot tell when the refresh finishes, and every update stalls until a timeout.",
+      "BUSY must be connected. Without it the driver cannot tell when the refresh finishes, and every update waits for the 30-second timeout.",
+      "For a monochrome SSD1680 2.9 inch panel, use the standard E-paper temperature card project instead.",
     ],
     sample: [
       "temp 21.44 C",
