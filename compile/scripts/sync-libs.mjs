@@ -20,8 +20,8 @@ if (!existsSync(source)) {
 	process.exit(2);
 }
 const data = JSON.parse(readFileSync(source, "utf8"));
-if (!data.libs || typeof data.libs !== "object" || !Array.isArray(data.hugeApp)) {
-	console.error(`${source} must have "libs" (name to registry id) and "hugeApp" (project ids).`);
+if (!data.libs || typeof data.libs !== "object" || !Array.isArray(data.hugeApp) || (data.psram !== undefined && !Array.isArray(data.psram))) {
+	console.error(`${source} must have "libs" (name to registry id), "hugeApp" (project ids), and optional "psram" (project ids).`);
 	process.exit(2);
 }
 const text = JSON.stringify(data, null, 2) + "\n";

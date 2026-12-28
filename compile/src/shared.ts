@@ -28,6 +28,7 @@ export interface CompileRequest {
 	code: string;
 	libs: string[];
 	partitions?: "huge_app";
+	psram?: boolean;
 }
 
 export type Checked = { ok: true; request: CompileRequest } | { ok: false; status: number; error: string };
@@ -43,9 +44,17 @@ export function checkRequest(body: unknown): Checked {
 	const unknown = libs.filter((l) => !LIBS.includes(l) && !/built in/i.test(l));
 	if (unknown.length) return { ok: false, status: 400, error: `Unknown library: ${unknown.join(", ")}. Only the libraries used by the site's projects are available.` };
 	if (b.partitions !== undefined && b.partitions !== "huge_app") return { ok: false, status: 400, error: 'partitions may only be "huge_app".' };
+	if (b.psram !== undefined && typeof b.psram !== "boolean") return { ok: false, status: 400, error: "psram must be a boolean." };
+	if (b.psram === true && CHIP[board as BoardId] !== "esp32s3") return { ok: false, status: 400, error: `PSRAM builds are only supported on esp32s3 boards (not "${board}").` };
 	return {
 		ok: true,
-		request: { board: board as BoardId, code: b.code, libs: libs.filter((l) => !/built in/i.test(l)), ...(b.partitions === "huge_app" ? { partitions: "huge_app" as const } : {}) },
+		request: {
+			board: board as BoardId,
+			code: b.code,
+			libs: libs.filter((l) => !/built in/i.test(l)),
+			...(b.partitions === "huge_app" ? { partitions: "huge_app" as const } : {}),
+			...(b.psram === true ? { psram: true } : {}),
+		},
 	};
 }
 

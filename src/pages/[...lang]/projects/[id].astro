@@ -461,6 +461,7 @@ const previewBoards = Object.fromEntries(BOARDS.filter((b) => b.id === "esp32" |
                     board={buildTarget(panel.board)}
                     libs={p.libs}
                     hugeApp={COMPILE.hugeApp.includes(p.id)}
+                    psram={COMPILE.psram.includes(p.id)}
                     baud={p.baud}
                     hasSettings={!!p.settings}
                   />

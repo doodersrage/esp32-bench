@@ -36,6 +36,7 @@ interface Ctx {
   board: () => string;
   libs: () => string[];
   huge: () => boolean;
+  psram: () => boolean;
 }
 
 const q = <T extends HTMLElement>(root: HTMLElement, sel: string) => root.querySelector<T>(sel);
@@ -111,6 +112,7 @@ export async function openBuilder(root: HTMLElement): Promise<void> {
         ? [...root.querySelectorAll<HTMLInputElement>("[data-sb-lib]:checked")].map((c) => c.value)
         : (JSON.parse(d.libs ?? "[]") as string[]),
     huge: () => (tool ? !!hugeBox?.checked : d.huge === "1"),
+    psram: () => d.psram === "1",
   } as Omit<Ctx, "editor"> as Ctx;
 
   if (tool) restoreToolChoices(ctx);
@@ -201,7 +203,7 @@ async function build(ctx: Ctx) {
     tick();
     const { status, body } = await fetchJson(
       `${ctx.api}/compile`,
-      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(buildRequest(ctx.board(), code, ctx.libs(), ctx.huge())) },
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(buildRequest(ctx.board(), code, ctx.libs(), ctx.huge(), ctx.psram())) },
       240_000,
     );
     const result = readAnswer(status, body);

@@ -24,13 +24,29 @@ def ini(board, libs):
     # library objects built here. Libraries are archives, so a sketch only links
     # the ones it uses. Env "huge" is the same build with the huge_app partition
     # table, warmed separately because a config change forces a full rebuild.
+    # Env "psram" enables 8 MB OPI PSRAM on esp32s3 boards (e.g. N16R8 cameras).
     common = [f"platform = {cfg['platform']}", "framework = arduino", f"board = {board['pio']}",
               "lib_deps ="] + [f"  {v}" for v in libs]
     if board["chip"] in ("esp32s2", "esp32s3"):
         # The core's USB library needs FS.h, but PlatformIO does not give it FS's
         # include path (scripts/lib/sketch-build.mjs has the same flag).
         common.append("build_flags = -I$PROJECT_PACKAGES_DIR/framework-arduinoespressif32/libraries/FS/src")
-    return "\n".join(["[env:b]", *common, "", "[env:huge]", *common, "board_build.partitions = huge_app.csv", ""])
+    lines = ["[env:b]", *common, "", "[env:huge]", *common, "board_build.partitions = huge_app.csv", ""]
+    if board["chip"] == "esp32s3":
+        psram_common = [l for l in common if not l.startswith("build_flags =")]
+        lines += [
+            "[env:psram]",
+            *psram_common,
+            "board_build.arduino.memory_type = qio_opi",
+            "board_build.psram_type = opi",
+            "build_flags = -I$PROJECT_PACKAGES_DIR/framework-arduinoespressif32/libraries/FS/src -DBOARD_HAS_PSRAM",
+            "",
+        ]
+    return "\n".join(lines)
+
+
+def board_envs(board):
+    return ("b", "huge", "psram") if board["chip"] == "esp32s3" else ("b", "huge")
 
 
 # Libraries that do not build on every chip; the warm build leaves them out there.
@@ -67,7 +83,7 @@ for board_id, board in cfg["boards"].items():
     os.makedirs(d, exist_ok=True)
     open(f"{ROOT}/{board_id}/platformio.ini", "w").write(ini(board, warm_libs(board["chip"])))
     open(f"{d}/main.ino", "w").write(warm_sketch(board["chip"], cfg["warm_includes"]))
-    for env in ("b", "huge"):
+    for env in board_envs(board):
         if not run(board_id, f"warm build with the libraries ({env})", env):
             sys.exit(f"{board_id}: cannot build with its libraries ({env})")
     # Leave a plain sketch so a request always starts from a known file.
@@ -111,8 +127,8 @@ for path in rm:
 print(f"freed {freed / 1e9:.2f} GB", flush=True)
 
 # Prove the trimmed toolchains still link, for every board.
-for board_id in cfg["boards"]:
-    for env in ("b", "huge"):
+for board_id, board in cfg["boards"].items():
+    for env in board_envs(board):
         open(f"{ROOT}/{board_id}/src/main.ino", "w").write(BLINK + "// after trim\n")
         if not run(board_id, f"rebuild after trim ({env})", env):
             sys.exit(f"{board_id}: build broken after trimming")

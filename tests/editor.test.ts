@@ -22,6 +22,7 @@ assert.deepEqual(buildRequest("esp32c3", "x", ["WiFi (built in)", "OneWire", "On
   libs: ["OneWire", "DallasTemperature"],
 });
 assert.deepEqual(buildRequest("esp32", "x", [], true), { board: "esp32", code: "x", partitions: "huge_app" });
+assert.deepEqual(buildRequest("esp32s3", "x", [], false, true), { board: "esp32s3", code: "x", psram: true });
 
 // Checks before sending.
 const sketch = "void setup() {\n}\nvoid loop() {\n}\n";

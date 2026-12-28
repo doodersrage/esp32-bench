@@ -1,6 +1,6 @@
 """Compile server inside the container. One build at a time.
 
-POST /compile  {board, code, libs?: [site library names], partitions?: "huge_app"}
+POST /compile  {board, code, libs?: [site library names], partitions?: "huge_app", psram?: true}
   -> {ok, seconds, core, board, chip, exit_code, log, image_b64?, image_bytes?, bootloader_offset?}
 GET  /health   -> {ok, core, warm, boards, busy}
 """
@@ -61,12 +61,17 @@ def compile_sketch(req):
     if unknown:
         return 400, {"ok": False, "error": f"Unknown library: {', '.join(unknown)}. The compile service only has the libraries the site's projects use."}
     huge = req.get("partitions") == "huge_app"
+    psram = req.get("psram", False)
+    if not isinstance(psram, bool):
+        return 400, {"ok": False, "error": "`psram` must be a boolean."}
+    if psram and board["chip"] != "esp32s3":
+        return 400, {"ok": False, "error": f"PSRAM builds are only supported on esp32s3 boards (not {board_id!r})."}
 
     with LOCK:
         # The template's config is never rewritten, so the cached framework and
-        # library objects stay valid; huge_app has its own pre-built env.
+        # library objects stay valid; huge_app and psram have their own pre-built envs.
         d = f"{ROOT}/{board_id}"
-        env = "huge" if huge else "b"
+        env = "psram" if psram else "huge" if huge else "b"
         build = f"{d}/.pio/build/{env}"
         open(f"{d}/src/main.ino", "w").write(code)
         for stale in ("firmware.bin", "firmware.elf", "firmware.factory.bin"):

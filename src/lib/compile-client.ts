@@ -7,6 +7,7 @@ export interface CompileRequest {
   code: string;
   libs?: string[];
   partitions?: "huge_app";
+  psram?: boolean;
 }
 
 export interface CompileError {
@@ -55,13 +56,14 @@ export type CompileResult =
 export const MAX_CODE_BYTES = 150 * 1024;
 
 /** The request body. Libraries keep the site's names; "built in" ones are left out, duplicates dropped. */
-export function buildRequest(board: string, code: string, libs: string[] = [], hugeApp = false): CompileRequest {
+export function buildRequest(board: string, code: string, libs: string[] = [], hugeApp = false, psram = false): CompileRequest {
   const wanted = [...new Set(libs.map((l) => l.trim()).filter((l) => l && !/built in/i.test(l)))];
   return {
     board,
     code,
     ...(wanted.length ? { libs: wanted } : {}),
     ...(hugeApp ? { partitions: "huge_app" as const } : {}),
+    ...(psram ? { psram: true } : {}),
   };
 }
 

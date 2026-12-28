@@ -20,6 +20,12 @@ assert.equal(checkRequest({ board: "esp32", code: "x", libs: ["Nonexistent"] }).
 assert.equal(checkRequest({ board: "esp32", code: "x", partitions: "min_spiffs" }).ok, false, "only huge_app");
 const huge = checkRequest({ board: "esp32", code: "x", partitions: "huge_app" });
 assert.ok(huge.ok && huge.request.partitions === "huge_app");
+assert.equal(checkRequest({ board: "esp32s3", code: "x", psram: "opi" }).ok, false, "psram must be boolean");
+assert.equal(checkRequest({ board: "esp32", code: "x", psram: true }).ok, false, "psram only on esp32s3");
+const psramOk = checkRequest({ board: "esp32s3", code: "x", psram: true });
+assert.ok(psramOk.ok && psramOk.request.psram === true);
+const psramOff = checkRequest({ board: "esp32", code: "x", psram: false });
+assert.ok(psramOff.ok && psramOff.request.psram === undefined);
 
 // Compiler output parsing (real PlatformIO/GCC shapes)
 const log = `Processing b (platform: https://github.com/pioarduino/platform-espressif32/releases/download/stable/platform-espressif32.zip; board: esp32dev; framework: arduino)

@@ -18,13 +18,14 @@ interface Props {
   board?: string;
   libs?: string[];
   hugeApp?: boolean;
+  psram?: boolean;
   baud?: number;
   hasSettings?: boolean;
   boards?: { id: string; name: string }[];
   starter?: string;
 }
 
-const { mode, project = "", board = "esp32", libs = [], hugeApp = false, baud = 115200, hasSettings = false, boards = [], starter = "" } = Astro.props;
+const { mode, project = "", board = "esp32", libs = [], hugeApp = false, psram = false, baud = 115200, hasSettings = false, boards = [], starter = "" } = Astro.props;
 const benchHref = `${link("/bench/")}?baud=${baud}${project ? `&sample=${project}` : ""}`;
 const libNames = Object.keys(COMPILE.libs).sort((a, b) => a.localeCompare(b));
 const tool = mode === "tool";
@@ -39,6 +40,7 @@ const tool = mode === "tool";
   data-board={board}
   data-libs={JSON.stringify(libs)}
   data-huge={hugeApp ? "1" : "0"}
+  data-psram={psram ? "1" : "0"}
   data-baud={baud}
   data-bench={benchHref}
   data-settings={hasSettings ? "1" : "0"}
