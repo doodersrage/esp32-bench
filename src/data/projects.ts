@@ -1507,6 +1507,142 @@ void loop() {
     ],
   },
   {
+    id: "epaper-4c", needs: [["epaper"], ["ds18b20"]], name: "4-color e-paper temperature card", level: "Intermediate", mins: 30, tags: ["display", "sensors"], added: "2026-12-28",
+    phGuides: [{ label: "Why a DS18B20 reads -127 or 85°C", href: "https://probeharbor.dev/answers/ds18b20-reads-minus-127-or-85" }],
+    sum: "Show a DS18B20 reading on a 2.9 inch 4-color (black, white, red, yellow) SPI e-paper panel that keeps its image with the power off, refreshing only when the value changes.",
+    boards: ["esp32", "esp32s3", "esp32c3"],
+    vars: {
+      esp32: { SCK: "18", MOSI: "23", CS: "5", DC: "17", RST: "16", BUSY: "25", PROBE: "4" },
+      esp32s3: { SCK: "12", MOSI: "11", CS: "10", DC: "17", RST: "16", BUSY: "15", PROBE: "4" },
+      esp32c3: { SCK: "4", MOSI: "6", CS: "7", DC: "10", RST: "1", BUSY: "3", PROBE: "5" },
+    },
+    pins: ["3V3", "GND", "%SCK%", "%MOSI%", "%CS%", "%DC%", "%RST%", "%BUSY%", "%PROBE%"],
+    libs: ["GxEPD2", "Adafruit GFX Library", "OneWire", "DallasTemperature"], baud: 115200,
+    parts: [
+      [1, "ESP32 dev board", BOM.esp32DevKit],
+      [1, "2.9 inch 4-color (black, white, red, yellow) SPI e-paper module, 128 by 296"],
+      [1, "DS18B20 waterproof probe", BOM.ds18b20],
+      [1, "4.7 kΩ resistor, pull-up for the probe data line", BOM.resistor4k7],
+      [10, "Jumper wires"],
+    ],
+    wiring: [
+      ["Display VCC", "3V3", ""],
+      ["Display GND", "GND", ""],
+      ["Display CLK or SCK", "GPIO %SCK%", ""],
+      ["Display DIN or MOSI", "GPIO %MOSI%", ""],
+      ["Display CS", "GPIO %CS%", ""],
+      ["Display DC", "GPIO %DC%", ""],
+      ["Display RST", "GPIO %RST%", ""],
+      ["Display BUSY", "GPIO %BUSY%", ""],
+      ["DS18B20 VDD (red)", "3V3", ""],
+      ["DS18B20 GND (black)", "GND", ""],
+      ["DS18B20 DATA (yellow)", "GPIO %PROBE%", ""],
+      ["4.7 kΩ pull-up resistor", "GPIO %PROBE% to 3V3", "Holds the data line high"],
+    ],
+    code: R`#include <SPI.h>
+#include <GxEPD2_4C.h>
+#include <Fonts/FreeSans9pt7b.h>
+#include <Fonts/FreeSansBold24pt7b.h>
+#include <OneWire.h>
+#include <DallasTemperature.h>
+
+// Pick the 4-color class for your panel. GxEPD2_290c_GDEY029F51 suits 2.9 inch
+// 128x296 black/white/red/yellow panels (such as the LAFVIN 2.9 inch 4-color module).
+// Check GxEPD2_display_selection_new_style.h if your board uses a different driver IC.
+GxEPD2_4C<GxEPD2_290c_GDEY029F51, GxEPD2_290c_GDEY029F51::HEIGHT> display(
+  GxEPD2_290c_GDEY029F51(/*CS*/ %CS%, /*DC*/ %DC%, /*RST*/ %RST%, /*BUSY*/ %BUSY%));
+
+OneWire oneWire(%PROBE%);
+DallasTemperature probes(&oneWire);
+
+float shown = NAN;
+unsigned long lastRead = 0, lastDraw = 0;
+uint32_t refreshes = 0;
+
+void draw(float c) {
+  refreshes++;
+  char line[48];
+  display.setRotation(1);
+  display.setFullWindow();
+  display.firstPage();
+  do {
+    display.fillScreen(GxEPD_WHITE);
+    display.fillRect(0, 0, display.width(), 30, GxEPD_YELLOW);
+    display.setTextColor(GxEPD_BLACK);
+    display.setFont(&FreeSans9pt7b);
+    display.setCursor(10, 21);
+    display.print("ESP32 Bench");
+    display.setFont(&FreeSansBold24pt7b);
+    display.setCursor(10, 84);
+    if (isnan(c)) {
+      display.setTextColor(GxEPD_RED);
+      display.print("no probe");
+    } else {
+      display.setTextColor(c >= 28.0 ? GxEPD_RED : GxEPD_BLACK);
+      snprintf(line, sizeof line, "%.1f C", c);
+      display.print(line);
+    }
+    display.setTextColor(GxEPD_BLACK);
+    display.setFont(&FreeSans9pt7b);
+    display.setCursor(10, 118);
+    snprintf(line, sizeof line, "up %lu min, refresh %lu", millis() / 60000, (unsigned long)refreshes);
+    display.print(line);
+  } while (display.nextPage());
+  display.hibernate();  // the image stays with the panel powered down
+  shown = c;
+  lastDraw = millis();
+}
+
+void setup() {
+  Serial.begin(115200);
+  // Set output modes before GxEPD2 init(): Arduino-ESP32 core 3.x logs an error
+  // and ignores digitalWrite() if a pin has not been configured as OUTPUT first.
+  pinMode(%CS%, OUTPUT);
+  pinMode(%DC%, OUTPUT);
+  pinMode(%RST%, OUTPUT);
+  digitalWrite(%CS%, HIGH);
+  digitalWrite(%RST%, HIGH);
+  SPI.begin(%SCK%, -1, %MOSI%, -1);  // pass -1 so GxEPD2 controls CS directly
+  display.init(0, true, 2, false);  // change 0 to 115200 to print GxEPD2 diagnostics
+  probes.begin();
+}
+
+void loop() {
+  if (lastRead != 0 && millis() - lastRead < 30000) return;
+  lastRead = millis();
+
+  probes.requestTemperatures();
+  float c = probes.getTempCByIndex(0);
+  if (c == DEVICE_DISCONNECTED_C) c = NAN;
+  if (isnan(c)) Serial.println("no probe: check the data wire and the 4.7 kOhm pull-up");
+  else Serial.printf("temp %.2f C\n", c);
+
+  // 4-color refreshes take ~11-20 seconds and wear the panel, so only redraw on a
+  // real change, at most every three minutes, or every half hour regardless.
+  bool changed = isnan(c) != isnan(shown) || (!isnan(c) && fabs(c - shown) >= 0.2);
+  unsigned long since = millis() - lastDraw;
+  if (refreshes == 0 || (changed && since > 3 * 60000UL) || since > 30 * 60000UL) {
+    draw(c);
+    Serial.printf("display refreshed, %lu so far\n", (unsigned long)refreshes);
+  }
+}`,
+    open: ["Not tested on hardware yet. Compiles for every board listed with GxEPD2 4-color support."],
+    notes: [
+      "This sketch uses GxEPD2_4C for black, white, red and yellow 128×296 panels (such as the LAFVIN 2.9 inch 4-color module). For a monochrome SSD1680 panel, use the standard E-paper temperature card project instead.",
+      "If the panel has a 3/4-wire SPI solder pad (often labelled BS), keep it on 0 for 4-wire SPI.",
+      "A 4-color full refresh takes about 11 to 20 seconds and flashes all four pigments. That is normal.",
+      "Temporarily change display.init(0, true, 2, false) to display.init(115200, true, 2, false) if you want GxEPD2 timing and Busy Timeout messages on the serial monitor.",
+      "BUSY must be connected. Without it the library cannot tell when the refresh finishes, and every update stalls until a timeout.",
+    ],
+    sample: [
+      "temp 21.44 C",
+      "display refreshed, 1 so far",
+      "temp 21.50 C",
+      "temp 21.50 C",
+      "temp 21.69 C",
+    ],
+  },
+  {
     id: "bme280-web", needs: [["i2c"]], name: "BME280 web dashboard", level: "Intermediate", mins: 25, tags: ["sensors", "wireless"],
     sum: "The board serves its own web page with live temperature, humidity and pressure and a chart that grows every two seconds.",
     boards: ["esp32", "esp32s3", "esp32c3"],
