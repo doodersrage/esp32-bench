@@ -6962,7 +6962,9 @@ void loop() {
   }
   delay(10);
 }`,
-    open: ["Not tested on hardware yet. Based on the hardware-verified ST7789 TFT dashboard wiring and ProbeHarbor share feed."],
+    verified: [
+      { board: "esp32", what: "ESP32-D0WD-V3 with the 2.0 inch 320×240 ST7789 SPI TFT showing a live ProbeHarbor share feed and animated outdoor weather icon", when: "2026-12-29" },
+    ],
     settings: [
       ...WIFI,
       {
