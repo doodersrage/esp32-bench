@@ -118,6 +118,13 @@ export const LAB_EXPECT: Record<string, LabExpect> = {
     settings: ["wifi_ssid", "wifi_pass", "share_url"],
     notes: `${WIFI_FROM_LAB} 4-color e-paper card showing a selected ProbeHarbor probe and outdoor weather from /api/home/weather.`,
   },
+  "ph-tft": {
+    patterns: ["wifi ok \\d+\\.\\d+\\.\\d+\\.\\d+", "(Probe \\[|TFT ready)"],
+    seconds: 60,
+    needs: "wifi",
+    settings: ["wifi_ssid", "wifi_pass", "share_url"],
+    notes: `${WIFI_FROM_LAB} ST7789 colour TFT dashboard showing a selected ProbeHarbor probe and outdoor weather with an animated icon from /api/home/weather.`,
+  },
   "ph-lcd": {
     patterns: ["wifi ok \\d+\\.\\d+\\.\\d+\\.\\d+", "(ProbeHarbor: |\\w+: \\w+ = )"],
     seconds: 60,

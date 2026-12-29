@@ -6423,6 +6423,583 @@ void loop() {
     ],
   },
   {
+    id: "ph-tft", needs: [["tft"]], name: "ProbeHarbor colour TFT dashboard", level: "Intermediate", mins: 25, tags: ["probeharbor", "display", "wireless"], added: "2026-12-29",
+    probeharbor: "reads",
+    phGuides: [
+      { label: "Get the same alert on your phone", href: "https://probeharbor.dev/answers/esp32-temperature-alert-phone" },
+      { label: "Get an alert when a probe goes quiet", href: "https://probeharbor.dev/answers/sensor-offline-alert" },
+    ],
+    sum: "Show a selected ProbeHarbor sensor alongside current outdoor weather and a smooth animated weather graphic on a 2.0 inch ST7789 colour TFT screen. Press BOOT to switch probes.",
+    boards: ["esp32", "esp32s3", "esp32c3"],
+    vars: {
+      esp32: { SCK: "18", MOSI: "23", CS: "5", DC: "16", RST: "17", BL: "4", BTN: "0" },
+      esp32s3: { SCK: "12", MOSI: "11", CS: "10", DC: "9", RST: "8", BL: "7", BTN: "0" },
+      esp32c3: { SCK: "4", MOSI: "6", CS: "7", DC: "10", RST: "1", BL: "3", BTN: "9" },
+    },
+    pins: ["3V3", "GND", "%SCK%", "%MOSI%", "%CS%", "%DC%", "%RST%", "%BL%", "%BTN%"],
+    libs: ["ArduinoJson", "Adafruit ST7735 and ST7789 Library", "Adafruit GFX Library", "SPI (built in)", "WiFi (built in)", "HTTPClient (built in)"],
+    baud: 115200,
+    parts: [
+      [1, "ESP32 dev board", BOM.esp32DevKit],
+      [1, "2.0 inch 320 by 240 ST7789 SPI TFT display", BOM.tftSt7789],
+      [8, "Jumper wires"],
+    ],
+    wiring: [
+      ["TFT VCC", "3V3", ""],
+      ["TFT GND", "GND", ""],
+      ["TFT SCL", "GPIO %SCK%", "SPI clock, despite the name"],
+      ["TFT SDA", "GPIO %MOSI%", "SPI data, despite the name"],
+      ["TFT RST", "GPIO %RST%", "Labelled RES on some boards"],
+      ["TFT DC", "GPIO %DC%", "Labelled RS or A0 on some boards"],
+      ["TFT CS", "GPIO %CS%", ""],
+      ["TFT BLK", "GPIO %BL%", "Backlight, also labelled BL or LED. High is on"],
+      ["BOOT button", "GPIO %BTN%", "Already on the board. Press it to show the next probe"],
+    ],
+    code: R`// ProbeHarbor colour TFT dashboard: selected probe + outdoor weather + animated icon.
+// Built on the 2.0 inch 240x320 ST7789 SPI TFT (landscape 320x240).
+// Libraries: ArduinoJson, Adafruit ST7735 and ST7789 Library, Adafruit GFX Library.
+#include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
+#include <SPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ST7789.h>
+#include <Fonts/FreeSans9pt7b.h>
+#include <Fonts/FreeSansBold18pt7b.h>
+#include <Fonts/FreeSansBold24pt7b.h>
+#include <ArduinoJson.h>
+
+// ---- Your settings ----
+const char* WIFI_SSID = "your-wifi";
+const char* WIFI_PASS = "your-password";
+// ProbeHarbor: Dashboard, Share, create a live link, copy its readings address.
+const char* SHARE_URL = "https://probeharbor.dev/api/share/YOUR_SHARE_TOKEN/readings";
+// Optional: part of the device or sensor name to select on boot (blank = first probe).
+const char* PROBE_NAME = "";
+// Optional: OpenWeather cityId for /api/home/weather?cityId=... (blank = ProbeHarbor default).
+const char* CITY_ID = "";
+const unsigned REFRESH_MINUTES = 2;  // TFT has no refresh wear
+const float FREEZE_F = 35.0;           // highlights probe reading in red at or below this
+
+${benchSettings(["wifi_ssid", "wifi_pass", "share_url", "probe_name", "city_id"])}
+String wifiSsid, wifiPass, shareUrl, probeName, cityId;
+
+const int SCK_PIN = %SCK%, MOSI_PIN = %MOSI%, CS_PIN = %CS%, DC_PIN = %DC%, RST_PIN = %RST%, BL_PIN = %BL%;
+const int BUTTON_PIN = %BTN%;
+
+// 2.0 inch boards are 240x320 native, rotated to 320x240 landscape.
+Adafruit_ST7789 tft(CS_PIN, DC_PIN, RST_PIN);
+
+// Offscreen buffer for the animated weather icon (84x66 = ~11 KB, flicker-free).
+const int ICON_W = 84, ICON_H = 66;
+const int ICON_X = 199, ICON_Y = 58;
+GFXcanvas16 iconCanvas(ICON_W, ICON_H);
+
+// Theme palette (RGB565)
+const uint16_t C_BG     = 0x0862;  // deep slate
+const uint16_t C_CARD   = 0x10A3;  // dark card surface
+const uint16_t C_BORDER = 0x2966;  // subtle card border
+const uint16_t C_HEADER = 0x0A27;  // deep teal top bar
+const uint16_t C_WHITE  = 0xFFFF;
+const uint16_t C_MUTED  = 0xAD55;
+const uint16_t C_CYAN   = 0x5E7F;
+const uint16_t C_SUN    = 0xFD20;  // warm gold
+const uint16_t C_SUN_HI = 0xFFE0;  // bright yellow
+const uint16_t C_CLOUD  = 0xDEDB;  // soft light grey
+const uint16_t C_CLOUDD = 0x7BEF;  // darker storm cloud
+const uint16_t C_RAIN   = 0x5DFF;  // raindrop blue
+const uint16_t C_ALERT  = 0xF986;  // alert red-orange
+
+// Root certificates for probeharbor.dev (Google Trust Services R1/R4 & Let's Encrypt ISRG X1/X2).
+const char* ROOT_CAS = R"PEM(
+-----BEGIN CERTIFICATE-----
+MIIFVzCCAz+gAwIBAgINAgPlk28xsBNJiGuiFzANBgkqhkiG9w0BAQwFADBHMQsw
+CQYDVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZpY2VzIExMQzEU
+MBIGA1UEAxMLR1RTIFJvb3QgUjEwHhcNMTYwNjIyMDAwMDAwWhcNMzYwNjIyMDAw
+MDAwWjBHMQswCQYDVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZp
+Y2VzIExMQzEUMBIGA1UEAxMLR1RTIFJvb3QgUjEwggIiMA0GCSqGSIb3DQEBAQUA
+A4ICDwAwggIKAoICAQC2EQKLHuOhd5s73L+UPreVp0A8of2C+X0yBoJx9vaMf/vo
+27xqLpeXo4xL+Sv2sfnOhB2x+cWX3u+58qPpvBKJXqeqUqv4IyfLpLGcY9vXmX7w
+Cl7raKb0xlpHDU0QM+NOsROjyBhsS+z8CZDfnWQpJSMHobTSPS5g4M/SCYe7zUjw
+TcLCeoiKu7rPWRnWr4+wB7CeMfGCwcDfLqZtbBkOtdh+JhpFAz2weaSUKK0Pfybl
+qAj+lug8aJRT7oM6iCsVlgmy4HqMLnXWnOunVmSPlk9orj2XwoSPwLxAwAtcvfaH
+szVsrBhQf4TgTM2S0yDpM7xSma8ytSmzJSq0SPly4cpk9+aCEI3oncKKiPo4Zor8
+Y/kB+Xj9e1x3+naH+uzfsQ55lVe0vSbv1gHR6xYKu44LtcXFilWr06zqkUspzBmk
+MiVOKvFlRNACzqrOSbTqn3yDsEB750Orp2yjj32JgfpMpf/VjsPOS+C12LOORc92
+wO1AK/1TD7Cn1TsNsYqiA94xrcx36m97PtbfkSIS5r762DL8EGMUUXLeXdYWk70p
+aDPvOmbsB4om3xPXV2V4J95eSRQAogB/mqghtqmxlbCluQ0WEdrHbEg8QOB+DVrN
+VjzRlwW5y0vtOUucxD/SVRNuJLDWcfr0wbrM7Rv1/oFB2ACYPTrIrnqYNxgFlQID
+AQABo0IwQDAOBgNVHQ8BAf8EBAMCAYYwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4E
+FgQU5K8rJnEaK0gnhS9SZizv8IkTcT4wDQYJKoZIhvcNAQEMBQADggIBAJ+qQibb
+C5u+/x6Wki4+omVKapi6Ist9wTrYggoGxval3sBOh2Z5ofmmWJyq+bXmYOfg6LEe
+QkEzCzc9zolwFcq1JKjPa7XSQCGYzyI0zzvFIoTgxQ6KfF2I5DUkzps+GlQebtuy
+h6f88/qBVRRiClmpIgUxPoLW7ttXNLwzldMXG+gnoot7TiYaelpkttGsN/H9oPM4
+7HLwEXWdyzRSjeZ2axfG34arJ45JK3VmgRAhpuo+9K4l/3wV3s6MJT/KYnAK9y8J
+ZgfIPxz88NtFMN9iiMG1D53Dn0reWVlHxYciNuaCp+0KueIHoI17eko8cdLiA6Ef
+MgfdG+RCzgwARWGAtQsgWSl4vflVy2PFPEz0tv/bal8xa5meLMFrUKTX5hgUvYU/
+Z6tGn6D/Qqc6f1zLXbBwHSs09dR2CQzreExZBfMzQsNhFRAbd03OIozUhfJFfbdT
+6u9AWpQKXCBfTkBdYiJ23//OYb2MI3jSNwLgjt7RETeJ9r/tSQdirpLsQBqvFAnZ
+0E6yove+7u7Y/9waLd64NnHi/Hm3lCXRSHNboTXns5lndcEZOitHTtNCjv0xyBZm
+2tIMPNuzjsmhDYAPexZ3FL//2wmUspO8IFgV6dtxQ/PeEMMA3KgqlbbC1j+Qa3bb
+bP6MvPJwNQzcmRk13NfIRmPVNnGuV/u3gm3c
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIICCTCCAY6gAwIBAgINAgPlwGjvYxqccpBQUjAKBggqhkjOPQQDAzBHMQswCQYD
+VQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZpY2VzIExMQzEUMBIG
+A1UEAxMLR1RTIFJvb3QgUjQwHhcNMTYwNjIyMDAwMDAwWhcNMzYwNjIyMDAwMDAw
+WjBHMQswCQYDVQQGEwJVUzEiMCAGA1UEChMZR29vZ2xlIFRydXN0IFNlcnZp
+Y2VzIExMQzEUMBIGA1UEAxMLR1RTIFJvb3QgUjQwdjAQBgcqhkjOPQIBBgUrgQQAIgNi
+AATzdHOnaItgrkO4NcWBMHtLSZ37wWHO5t5GvWvVYRg1rkDdc/eJkTBa6zzuhXyi
+QHY7qca4R9gq55KRanPpsXI5nymfopjTX15YhmUPoYRlBtHci8nHc8iMai/lxKvR
+HYqjQjBAMA4GA1UdDwEB/wQEAwIBhjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQW
+BBSATNbrdP9JNqPV2Py1PsVq8JQdjDAKBggqhkjOPQQDAwNpADBmAjEA6ED/g94D
+9J+uHXqnLrmvT/aDHQ4thQEd0dlq7A/Cr8deVl5c1RxYIigL9zC2L7F8AjEA8GE8
+p/SgguMh1YQdc4acLa/KNJvxn7kjNuK8YAOdgLOaVsjh4rsUecrNIdSUtUlD
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw
+TzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh
+cmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDEwHhcNMTUwNjA0MTEwNDM4
+WhcNMzUwNjA0MTEwNDM4WjBPMQswCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJu
+ZXQgU2VjdXJpdHkgUmVzZWFyY2ggR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBY
+MTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAK3oJHP0FDfzm54rVygc
+h77ct984kIxuPOZXoHj3dcKi/vVqbvYATyjb3miGbESTtrFj/RQSa78f0uoxmyF+
+0TM8ukj13Xnfs7j/EvEhmkvBioZxaUpmZmyPfjxwv60pIgbz5MDmgK7iS4+3mX6U
+A5/TR5d8mUgjU+g4rk8Kb4Mu0UlXjIB0ttov0DiNewNwIRt18jA8+o+u3dpjq+sW
+T8KOEUt+zwvo/7V3LvSye0rgTBIlDHCNAymg4VMk7BPZ7hm/ELNKjD+Jo2FR3qyH
+B5T0Y3HsLuJvW5iB4YlcNHlsdu87kGJ55tukmi8mxdAQ4Q7e2RCOFvu396j3x+UC
+B5iPNgiV5+I3lg02dZ77DnKxHZu8A/lJBdiB3QW0KtZB6awBdpUKD9jf1b0SHzUv
+KBds0pjBqAlkd25HN7rOrFleaJ1/ctaJxQZBKT5ZPt0m9STJEadao0xAH0ahmbWn
+OlFuhjuefXKnEgV4We0+UXgVCwOPjdAvBbI+e0ocS3MFEvzG6uBQE3xDk3SzynTn
+jh8BCNAw1FtxNrQHusEwMFxIt4I7mKZ9YIqioymCzLq9gwQbooMDQaHWBfEbwrbw
+qHyGO0aoSCqI3Haadr8faqU9GY/rOPNk3sgrDQoo//fb4hVC1CLQJ13hef4Y53CI
+rU7m2Ys6xt0nUW7/vGT1M0NPAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNV
+HRMBAf8EBTADAQH/MB0GA1UdDgQWBBR5tFnme7bl5AFzgAiIyBpY9umbbjANBgkq
+hkiG9w0BAQsFAAOCAgEAVR9YqbyyqFDQDLHYGmkgJykIrGF1XIpu+ILlaS/V9lZL
+ubhzEFnTIZd+50xx+7LSYK05qAvqFyFWhfFQDlnrzuBZ6brJFe+GnY+EgPbk6ZGQ
+3BebYhtF8GaV0nxvwuo77x/Py9auJ/GpsMiu/X1+mvoiBOv/2X/qkSsisRcOj/KK
+NFtY2PwByVS5uCbMiogziUwthDyC3+6WVwW6LLv3xLfHTjuCvjHIInNzktHCgKQ5
+ORAzI4JMPJ+GslWYHb4phowim57iaztXOoJwTdwJx4nLCgdNbOhdjsnvzqvHu7Ur
+TkXWStAmzOVyyghqpZXjFaH3pO3JLF+l+/+sKAIuvtd7u+Nxe5AW0wdeRlN8NwdC
+jNPElpzVmbUq4JUagEiuTDkHzsxHpFKVK7q4+63SM1N95R1NbdWhscdCb+ZAJzVc
+oyi3B43njTOQ5yOf+1CceWxG1bQVs5ZufpsMljq4Ui0/1lvh+wjChP4kqKOJ2qxq
+4RgqsahDYVvTH9w7jXbyLeiNdd8XM2w9U/t7y0Ff/9yi0GE44Za4rF2LN9d11TPA
+mRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57d
+emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIICGzCCAaGgAwIBAgIQQdKd0XLq7qeAwSxs6S+HUjAKBggqhkjOPQQDAzBPMQsw
+CQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJuZXQgU2VjdXJpdHkgUmVzZWFyY2gg
+R3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBYMjAeFw0yMDA5MDQwMDAwMDBaFw00
+MDA5MTcxNjAwMDBaME8xCzAJBgNVBAYTAlVTMSkwJwYDVQQKEyBJbnRlcm5ldCBT
+ZWN1cml0eSBSZXNlYXJjaCBHcm91cDEVMBMGA1UEAxMMSVNSRyBSb290IFgyMHYw
+EAYHKoZIzj0CAQYFK4EEACIDYgAEzZvVn4CDCuwJSvMWSj5cz3es3mcFDR0HttwW
++1qLFNvicWDEukWVEYmO6gbf9yoWHKS5xcUy4APgHoIYOIvXRdgKam7mAHf7AlF9
+ItgKbppbd9/w+kHsOdx1ymgHDB/qo0IwQDAOBgNVHQ8BAf8EBAMCAQYwDwYDVR0T
+AQH/BAUwAwEB/zAdBgNVHQ4EFgQUfEKWrt5LSDv6kviejM9ti6lyN5UwCgYIKoZI
+zj0EAwMDaAAwZQIwe3lORlCEwkSHRhtFcP9Ymd70/aTSVaYgLXTWNLxBo1BfASdW
+tL4ndQavEi51mI38AjEAi/V3bNTIZargCyzuFJ0nN6T5U6VR5CmD1/iQMVtCnwr1
+/q4AaOeMSQ+2b1tbFfLn
+-----END CERTIFICATE-----
+)PEM";
+
+struct Probe {
+  char device[24];
+  char label[24];
+  char unit[8];
+  float value;
+};
+const int MAX_PROBES = 12;
+Probe probes[MAX_PROBES];
+int probeCount = 0;
+int selected = 0;
+
+struct Weather {
+  bool ok;
+  char city[24];
+  char desc[24];
+  float temp;
+  int humidity;
+  float wind;
+};
+Weather weather = {};
+
+unsigned long lastFetch = 0;
+unsigned long lastAnim = 0;
+unsigned long lastFooterTick = 0;
+bool dirty = true;
+float animPhase = 0;
+
+String originOf(const String& url) {
+  int scheme = url.indexOf("://");
+  if (scheme < 0) return "https://probeharbor.dev";
+  int slash = url.indexOf('/', scheme + 3);
+  return slash < 0 ? url : url.substring(0, slash);
+}
+
+bool httpGetJson(const String& url, JsonDocument& doc) {
+  WiFiClientSecure client;
+  client.setCACert(ROOT_CAS);
+  HTTPClient http;
+  if (!http.begin(client, url)) return false;
+  http.setTimeout(10000);
+  int code = http.GET();
+  if (code != 200) {
+    Serial.printf("HTTP %d for %s\n", code, url.c_str());
+    http.end();
+    return false;
+  }
+  DeserializationError err = deserializeJson(doc, http.getStream());
+  http.end();
+  if (err) {
+    Serial.printf("JSON error: %s\n", err.c_str());
+    return false;
+  }
+  return true;
+}
+
+void fetchAll() {
+  if (WiFi.status() != WL_CONNECTED) return;
+
+  JsonDocument rDoc;
+  if (httpGetJson(shareUrl, rDoc)) {
+    probeCount = 0;
+    for (JsonObject row : rDoc["readings"].as<JsonArray>()) {
+      if (probeCount >= MAX_PROBES) break;
+      if (row["value_num"].isNull()) continue;
+      Probe& p = probes[probeCount++];
+      strlcpy(p.device, row["device"] | "", sizeof p.device);
+      strlcpy(p.label,  row["label"]  | "", sizeof p.label);
+      strlcpy(p.unit,   row["unit"]   | "F", sizeof p.unit);
+      p.value = row["value_num"].as<float>();
+    }
+    if (probeCount > 0 && probeName.length() > 0) {
+      String want = probeName;
+      want.toLowerCase();
+      for (int i = 0; i < probeCount; i++) {
+        String d = String(probes[i].device) + " " + String(probes[i].label);
+        d.toLowerCase();
+        if (d.indexOf(want) >= 0) { selected = i; break; }
+      }
+    }
+    if (selected >= probeCount) selected = 0;
+    if (probeCount > 0) {
+      const Probe& p = probes[selected];
+      Serial.printf("Probe [%d/%d] %s %s = %.1f %s\n", selected + 1, probeCount, p.device, p.label, p.value, p.unit);
+    }
+  }
+
+  String wUrl = originOf(shareUrl) + "/api/home/weather";
+  if (cityId.length() > 0) wUrl += "?cityId=" + cityId;
+  JsonDocument wDoc;
+  if (httpGetJson(wUrl, wDoc) && wDoc["weather"].is<JsonObject>()) {
+    JsonObject w = wDoc["weather"];
+    weather.ok = true;
+    strlcpy(weather.city, w["name"] | "Outdoor", sizeof weather.city);
+    strlcpy(weather.desc, w["description"] | "", sizeof weather.desc);
+    weather.temp = w["temp"].as<float>();
+    weather.humidity = w["humidity"].as<int>();
+    weather.wind = w["windSpeed"].as<float>();
+    Serial.printf("Weather %s: %.1f F, %d%%, %.1f mph, %s\n",
+                  weather.city, weather.temp, weather.humidity, weather.wind, weather.desc);
+  }
+  dirty = true;
+}
+
+void drawCloud(GFXcanvas16& c, int x, int y, uint16_t color) {
+  c.fillCircle(x - 13, y + 3, 9, color);
+  c.fillCircle(x - 2, y - 5, 12, color);
+  c.fillCircle(x + 11, y + 2, 10, color);
+  c.fillRect(x - 13, y + 2, 24, 11, color);
+}
+
+void drawSun(GFXcanvas16& c, int x, int y, int r, float phase) {
+  float pulse = sinf(phase * 2.0f) * 1.5f;
+  for (int i = 0; i < 8; i++) {
+    float a = phase * 0.45f + i * (PI / 4.0f);
+    int x0 = x + (int)roundf(cosf(a) * (r + 4));
+    int y0 = y + (int)roundf(sinf(a) * (r + 4));
+    int x1 = x + (int)roundf(cosf(a) * (r + 9 + pulse));
+    int y1 = y + (int)roundf(sinf(a) * (r + 9 + pulse));
+    c.drawLine(x0, y0, x1, y1, C_SUN_HI);
+    c.drawLine(x0 + 1, y0, x1 + 1, y1, C_SUN);
+  }
+  c.fillCircle(x, y, r, C_SUN);
+  c.fillCircle(x - 2, y - 2, r - 3, C_SUN_HI);
+}
+
+// Draws one frame of the animated weather icon into iconCanvas and blits it.
+void drawAnimatedWeather() {
+  iconCanvas.fillScreen(C_CARD);
+  if (!weather.ok) {
+    iconCanvas.setTextColor(C_MUTED);
+    iconCanvas.setTextSize(2);
+    iconCanvas.setCursor(30, 26);
+    iconCanvas.print("--");
+    tft.drawRGBBitmap(ICON_X, ICON_Y, iconCanvas.getBuffer(), ICON_W, ICON_H);
+    return;
+  }
+
+  String d = String(weather.desc);
+  d.toLowerCase();
+  const int cx = ICON_W / 2;
+  const int cy = ICON_H / 2;
+  const int sway = (int)roundf(sinf(animPhase) * 4.0f);
+
+  if (d.indexOf("thunder") >= 0 || d.indexOf("storm") >= 0) {
+    // Raindrops falling under dark cloud
+    for (int i = 0; i < 4; i++) {
+      int ry = 36 + ((int)(animPhase * 18.0f + i * 9) % 24);
+      int rx = 24 + i * 11 - (ry - 36) / 3;
+      iconCanvas.drawLine(rx, ry, rx - 2, ry + 6, C_RAIN);
+      iconCanvas.drawLine(rx + 1, ry, rx - 1, ry + 6, C_RAIN);
+    }
+    drawCloud(iconCanvas, cx + sway / 2, 24, C_CLOUDD);
+    // Occasional lightning flash
+    float flash = fmodf(animPhase, 6.283f);
+    if (flash > 4.9f && flash < 5.35f) {
+      iconCanvas.fillTriangle(cx - 2, 34, cx + 6, 34, cx - 6, 48, C_SUN_HI);
+      iconCanvas.fillTriangle(cx - 1, 45, cx + 7, 45, cx - 4, 60, C_SUN_HI);
+    }
+  } else if (d.indexOf("snow") >= 0 || d.indexOf("sleet") >= 0) {
+    // Gently drifting snowflakes
+    for (int i = 0; i < 6; i++) {
+      int fy = 34 + ((int)(animPhase * 9.0f + i * 11) % 28);
+      int fx = 18 + i * 9 + (int)roundf(sinf(animPhase * 1.4f + i) * 3.0f);
+      iconCanvas.fillCircle(fx, fy, 2, C_WHITE);
+    }
+    drawCloud(iconCanvas, cx + sway / 2, 23, C_CLOUD);
+  } else if (d.indexOf("rain") >= 0 || d.indexOf("drizzle") >= 0 || d.indexOf("shower") >= 0) {
+    for (int i = 0; i < 5; i++) {
+      int ry = 35 + ((int)(animPhase * 20.0f + i * 8) % 26);
+      int rx = 20 + i * 10 - (ry - 35) / 3;
+      iconCanvas.drawLine(rx, ry, rx - 2, ry + 6, C_RAIN);
+      iconCanvas.drawLine(rx + 1, ry, rx - 1, ry + 6, C_RAIN);
+    }
+    drawCloud(iconCanvas, cx + sway / 2, 24, C_CLOUDD);
+  } else if (d.indexOf("fog") >= 0 || d.indexOf("mist") >= 0 || d.indexOf("haze") >= 0) {
+    for (int i = 0; i < 4; i++) {
+      int shift = (int)roundf(sinf(animPhase + i * 1.2f) * 6.0f);
+      int fy = 16 + i * 11;
+      iconCanvas.fillRoundRect(14 + shift, fy, 52, 5, 2, i % 2 == 0 ? C_CLOUD : C_MUTED);
+    }
+  } else if (d.indexOf("few") >= 0 || d.indexOf("scattered") >= 0 || d.indexOf("partly") >= 0) {
+    drawSun(iconCanvas, cx + 14, 24, 11, animPhase);
+    drawCloud(iconCanvas, cx - 5 + sway, 35, C_CLOUD);
+  } else if (d.indexOf("cloud") >= 0 || d.indexOf("overcast") >= 0) {
+    drawCloud(iconCanvas, cx + 6 - sway / 2, 26, C_CLOUDD);
+    drawCloud(iconCanvas, cx - 4 + sway, 36, C_CLOUD);
+  } else {
+    drawSun(iconCanvas, cx, cy, 14, animPhase);
+  }
+
+  tft.drawRGBBitmap(ICON_X, ICON_Y, iconCanvas.getBuffer(), ICON_W, ICON_H);
+}
+
+void drawFooter() {
+  tft.fillRect(0, 206, 320, 34, C_BG);
+  tft.drawFastHLine(8, 206, 304, C_BORDER);
+  tft.setFont(&FreeSans9pt7b);
+  tft.setTextColor(C_MUTED);
+  tft.setCursor(10, 228);
+  if (weather.ok) {
+    char line[40];
+    snprintf(line, sizeof line, "%s: %s", weather.city, weather.desc);
+    line[26] = '\0';
+    tft.print(line);
+  } else {
+    tft.print("Connecting...");
+  }
+  unsigned long mins = lastFetch ? (millis() - lastFetch) / 60000UL : 0;
+  char age[12];
+  snprintf(age, sizeof age, "%lum ago", mins);
+  tft.setCursor(256, 228);
+  tft.print(age);
+}
+
+void drawDashboard() {
+  dirty = false;
+  char line[48];
+  tft.fillScreen(C_BG);
+
+  // Header bar
+  tft.fillRect(0, 0, 320, 30, C_HEADER);
+  tft.setFont(&FreeSans9pt7b);
+  tft.setTextColor(C_WHITE);
+  tft.setCursor(10, 21);
+  tft.print("ProbeHarbor");
+  if (probeCount > 0) {
+    String name = String(probes[selected].device);
+    if (name.length() == 0) name = String(probes[selected].label);
+    if (name.length() > 16) name = name.substring(0, 16);
+    tft.setTextColor(C_CYAN);
+    tft.setCursor(148, 21);
+    tft.print(name);
+  }
+
+  // Cards
+  tft.fillRoundRect(8, 38, 152, 160, 8, C_CARD);
+  tft.drawRoundRect(8, 38, 152, 160, 8, C_BORDER);
+  tft.fillRoundRect(168, 38, 144, 160, 8, C_CARD);
+  tft.drawRoundRect(168, 38, 144, 160, 8, C_BORDER);
+
+  // Left card: selected probe
+  tft.setFont(&FreeSans9pt7b);
+  tft.setTextColor(C_CYAN);
+  tft.setCursor(18, 58);
+  if (probeCount > 0) {
+    String lbl = String(probes[selected].label);
+    if (lbl.length() > 14) lbl = lbl.substring(0, 14);
+    tft.print(lbl);
+
+    const Probe& p = probes[selected];
+    bool freeze = (String(p.unit) == "F" && p.value <= FREEZE_F) || (String(p.unit) == "C" && p.value <= 1.7);
+    tft.setFont(&FreeSansBold24pt7b);
+    tft.setTextColor(freeze ? C_ALERT : C_WHITE);
+    tft.setCursor(16, 128);
+    snprintf(line, sizeof line, "%.1f", p.value);
+    tft.print(line);
+
+    tft.setFont(&FreeSans9pt7b);
+    tft.setTextColor(C_MUTED);
+    tft.setCursor(18, 156);
+    snprintf(line, sizeof line, "Unit: %s   [%d/%d]", p.unit, selected + 1, probeCount);
+    tft.print(line);
+    tft.setCursor(18, 184);
+    tft.print("BOOT: next probe");
+  } else {
+    tft.print("PROBE");
+    tft.setFont(&FreeSansBold18pt7b);
+    tft.setTextColor(C_ALERT);
+    tft.setCursor(22, 126);
+    tft.print("no data");
+  }
+
+  // Right card: outdoor weather + animated icon
+  tft.setFont(&FreeSans9pt7b);
+  tft.setTextColor(C_SUN_HI);
+  tft.setCursor(180, 58);
+  tft.print("OUTDOOR");
+  if (weather.ok) {
+    tft.setFont(&FreeSansBold18pt7b);
+    tft.setTextColor(weather.temp <= 32.0 ? C_ALERT : C_WHITE);
+    tft.setCursor(180, 156);
+    snprintf(line, sizeof line, "%.0fF", weather.temp);
+    tft.print(line);
+
+    tft.setFont(&FreeSans9pt7b);
+    tft.setTextColor(C_MUTED);
+    tft.setCursor(180, 184);
+    snprintf(line, sizeof line, "%d%%  %.0f mph", weather.humidity, weather.wind);
+    tft.print(line);
+  } else {
+    tft.setFont(&FreeSansBold18pt7b);
+    tft.setTextColor(C_MUTED);
+    tft.setCursor(180, 156);
+    tft.print("--");
+  }
+
+  drawAnimatedWeather();
+  drawFooter();
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  pinMode(BL_PIN, OUTPUT);
+  digitalWrite(BL_PIN, HIGH);  // backlight on
+  SPI.begin(SCK_PIN, -1, MOSI_PIN, CS_PIN);
+  tft.init(240, 320);
+  tft.setSPISpeed(40000000);
+  tft.setRotation(1);  // 320x240 landscape
+  tft.fillScreen(C_BG);
+  tft.setFont(&FreeSans9pt7b);
+  tft.setTextColor(C_WHITE);
+  tft.setCursor(16, 118);
+  tft.print("ProbeHarbor TFT starting...");
+  Serial.println("TFT ready: 320x240 ST7789");
+
+  benchSettingsBoot();
+  wifiSsid  = benchSetting("wifi_ssid", WIFI_SSID);
+  wifiPass  = benchSetting("wifi_pass", WIFI_PASS);
+  shareUrl  = benchSetting("share_url", SHARE_URL);
+  probeName = benchSetting("probe_name", PROBE_NAME);
+  cityId    = benchSetting("city_id", CITY_ID);
+  benchNeeds("Wi-Fi name", wifiSsid, "your-wifi", "WIFI_SSID");
+  benchNeeds("ProbeHarbor share link", shareUrl, "https://probeharbor.dev/api/share/YOUR_SHARE_TOKEN/readings", "SHARE_URL");
+
+  WiFi.begin(wifiSsid.c_str(), wifiPass.c_str());
+  Serial.print("Joining Wi-Fi");
+  while (WiFi.status() != WL_CONNECTED) {
+    benchSettingsPoll();
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.printf("\nwifi ok %s\n", WiFi.localIP().toString().c_str());
+}
+
+void loop() {
+  benchSettingsPoll();
+  if (digitalRead(BUTTON_PIN) == LOW && probeCount > 1) {
+    selected = (selected + 1) % probeCount;
+    dirty = true;
+    delay(300);
+  }
+  unsigned long now = millis();
+  if (lastFetch == 0 || now - lastFetch >= REFRESH_MINUTES * 60000UL) {
+    lastFetch = now;
+    fetchAll();
+  }
+  if (dirty) drawDashboard();
+  if (now - lastAnim >= 70) {
+    lastAnim = now;
+    animPhase += 0.14f;
+    drawAnimatedWeather();
+  }
+  if (now - lastFooterTick >= 60000UL) {
+    lastFooterTick = now;
+    drawFooter();
+  }
+  delay(10);
+}`,
+    open: ["Not tested on hardware yet. Based on the hardware-verified ST7789 TFT dashboard wiring and ProbeHarbor share feed."],
+    settings: [
+      ...WIFI,
+      {
+        key: "share_url",
+        label: "ProbeHarbor share link",
+        kind: "url",
+        hint: "Dashboard, Share, create a live link, then paste its readings address.",
+        required: true,
+      },
+      {
+        key: "probe_name",
+        label: "Selected probe (optional)",
+        kind: "text",
+        hint: "Part of the device or sensor name to show first. Leave blank for the first reading.",
+      },
+      {
+        key: "city_id",
+        label: "Weather city ID (optional)",
+        kind: "text",
+        hint: "OpenWeather city ID for /api/home/weather. Leave blank for ProbeHarbor's default location.",
+      },
+    ],
+    notes: [
+      "Uses an 84×66 offscreen GFXcanvas16 buffer so the weather icon animates smoothly (~14 fps) with zero flicker.",
+      "Supports animated clear sun, partly cloudy, overcast drifting clouds, rain, thunderstorm with lightning flashes, snow, and fog.",
+      "Press the onboard BOOT button to cycle through your ProbeHarbor sensors immediately.",
+      "If colours look inverted like a photo negative, add tft.invertDisplay(false) after tft.init(240, 320).",
+      "Refreshes ProbeHarbor and outdoor weather every 2 minutes since TFT has no refresh wear.",
+    ],
+    sample: [
+      "TFT ready: 320x240 ST7789",
+      "wifi ok 192.168.1.73",
+      "Probe [1/3] Garage Freezer = 4.2 F",
+      "Weather Virginia: 45.0 F, 77%, 11.5 mph, overcast clouds",
+    ],
+  },
+  {
     id: "ph-lcd", needs: [["lcd1602"], ["encoder"]], name: "ProbeHarbor on a 16x2 LCD", level: "Intermediate", mins: 40, tags: ["probeharbor", "display", "wireless", "input"],
     probeharbor: "reads",
     phGuides: [

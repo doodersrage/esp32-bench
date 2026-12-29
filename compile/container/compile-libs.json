@@ -36,6 +36,7 @@
     "ph-ds18b20",
     "ph-lcd",
     "ph-motion",
+    "ph-tft",
     "phone-alert"
   ],
   "psram": [

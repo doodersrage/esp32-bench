@@ -161,7 +161,7 @@ export const PRINTS: PrintItem[] = [
       probeSlot: false,
       above: 24,
     },
-    projects: ["tft-display"],
+    projects: ["tft-display", "ph-tft"],
     group: "cases",
     material: "PLA",
     layer: 0.2,
