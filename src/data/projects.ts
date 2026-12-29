@@ -8140,7 +8140,9 @@ void loop() {
     }
   }
 }`,
-    open: ["Not tested on hardware yet. Compiles for every board listed with Arduino-ESP32 cores 3.3.12 and 4.0.0."],
+    verified: [
+      { board: "esp32s3", what: "4-in-1 FC-16 MAX7219 matrix (B07FFV537V) scrolling \"ESP32 Bench\" on an ESP32-S3 (VCC on 3V3 at brightness 2, CDCOnBoot=cdc)", when: "2026-12-29" },
+    ],
     notes: [
       "The module runs on 5 V, but the ESP32's data lines are 3.3 V. That is just under the MAX7219's rated high level when it runs on 5 V. Most modules work anyway; if the display shows garbage or stays dark, put a 74AHCT125 level shifter on DIN, CLK and CS, or try powering the matrix from 3.3 V at low brightness.",
       "Each lit LED adds current. Four modules at full brightness can draw close to 1 A, more than a computer's USB port should give. The sketch starts at brightness 2; for a bright sign, use a separate 5 V supply with its GND joined to the ESP32's GND.",
