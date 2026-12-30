@@ -5,7 +5,8 @@
 //   node --experimental-strip-types tests/prints.test.ts
 import assert from "node:assert/strict";
 import { build, loadKernel, type Kernel, type Manifold } from "../src/lib/print/kernel.ts";
-import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, boardCaseSealedLayout, camCaseLayout, camCaseSealedLayout, camMbCaseLayout, caseLayout, cleanValues, defaults, epaperCaseLayout, epaperCaseSealedLayout, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
+import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, boardCaseSealedLayout, camCaseLayout, camCaseSealedLayout, camMbCaseLayout, caseLayout, caseShell, cleanValues, defaults, epaperCaseLayout, epaperCaseSealedLayout, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
+import { SIDES, fitOpening, formatOpenings, openingRange, parseOpenings } from "../src/lib/print/openings.ts";
 import { BED, CASE_FOR_BOARD, PRINTS, printBoards, printFeatures } from "../src/data/prints.ts";
 import { parseStl, to3mf, toStl } from "../src/lib/print/formats.ts";
 import { renderPng } from "../src/lib/print/render.ts";
@@ -84,6 +85,7 @@ for (const def of PART_DEFS) {
     for (const p of def.params) {
       if (p.kind === "number") (lo[p.key] = p.min), (hi[p.key] = p.max);
       if (p.kind === "bool") (lo[p.key] = false), (hi[p.key] = true);
+      if (p.kind === "openings") (lo[p.key] = SIDES.map((x) => `${x}_r_0_0_1_1`).join("*")), (hi[p.key] = SIDES.map((x) => `${x}_r_300_300_200_200`).join("*"));
     }
     sets.push(lo, hi);
     for (let i = 0; i < 12; i++) {
@@ -91,6 +93,7 @@ for (const def of PART_DEFS) {
       for (const p of def.params) {
         if (p.kind === "number") v[p.key] = p.min + Math.round(((p.max - p.min) * rand()) / p.step) * p.step;
         else if (p.kind === "bool") v[p.key] = rand() > 0.5;
+        else if (p.kind === "openings") v[p.key] = Array.from({ length: Math.floor(rand() * 5) }, () => [SIDES[Math.floor(rand() * 6)], rand() > 0.5 ? "o" : "r", ...[80, 40, 40, 30].map((m) => Math.round(rand() * m))].join("_")).join("*");
         else v[p.key] = p.options[Math.floor(rand() * p.options.length)];
       }
       sets.push(v);
@@ -665,6 +668,76 @@ for (const [id, boards] of [
       assert.deepEqual([...wrong], []);
       return null;
     });
+  });
+}
+
+test("building a part again and again does not use up memory", () => {
+  const def = partDef("board-case")!;
+  const v = defaults(def);
+  const used = () => process.memoryUsage().external;
+  for (let i = 0; i < 5; i++) build(k, (kk) => def.make(kk, v));
+  const before = used();
+  for (let i = 0; i < 30; i++) build(k, (kk) => def.make(kk, v));
+  const grown = (used() - before) / 1e6;
+  assert.ok(grown < 60, `30 builds left ${grown.toFixed(0)} MB behind`); // it was 8 MB each when solids were not freed
+});
+
+// --- Extra openings ----------------------------------------------------------------
+
+test("openings: text goes both ways, and nonsense is dropped", () => {
+  const text = "left_o_30_12_8_8*lid_r_20_15.5_10_6";
+  assert.equal(formatOpenings(parseOpenings(text)), text);
+  assert.deepEqual(parseOpenings("roof_o_1_1_1_1*left_x_1_1_1_1*left_o_1_1*left_o_a_1_1_1*left_r_1__1_1*"), []);
+  assert.equal(parseOpenings(Array(40).fill("lid_o_9_9_3_3").join("*")).length, 12);
+  assert.equal(cleanValues(partDef("board-case")!, { openings: "<b>*usb_o_5_9_3_3" }).openings, "usb_o_5_9_3_3");
+});
+
+for (const def of PART_DEFS.filter((d) => caseShell(d.id, defaults(d)))) {
+  test(`${def.id}: an opening on each side goes through where it was put, on the closed case`, () => {
+    // No vents or slots of the case's own, so only the new openings can let the pins through.
+    const plain = { ...defaults(def), ...("vents" in defaults(def) ? { vents: false } : {}) };
+    const c = caseShell(def.id, plain)!;
+    const L = c.outerL, W = c.outerW;
+    for (const side of SIDES) {
+      const r = openingRange(c, side);
+      // Off the middle both ways, so a mirrored opening is caught; on walls, right up under the lid.
+      const across = Math.round(r.across[0] + (r.across[1] - r.across[0]) * 0.2) + 1;
+      const wall = side !== "lid" && side !== "floor";
+      const up = wall ? r.up[1] - 2.5 : Math.round(r.up[0] + 4);
+      const v = cleanValues(def, { ...plain, openings: `${side}_r_${across}_${up}_5_4` });
+      const o = fitOpening(c, parseOpenings(String(v.openings))[0]);
+      assert.ok(!o.moved, `${side}: moved`);
+      const [a, z] = [o.across, o.up];
+      // A 4 x 3 mm pin pushed 1 mm past the wall and the lid's rim, from outside. Worked out here from the words in the
+      // part maker: walls from their left edge as you face them, lid and floor from the USB end and the right side.
+      const deep = c.wall + c.rim + 0.2;
+      const pinAt = (side_: string, aa: number, zz: number) => ({
+        usb: () => cube(k, -1, W - aa - 2, zz - 1.5, deep + 1, 4, 3),
+        end: () => cube(k, L - deep, aa - 2, zz - 1.5, deep + 1, 4, 3),
+        right: () => cube(k, aa - 2, -1, zz - 1.5, 4, deep + 1, 3),
+        left: () => cube(k, L - aa - 2, W - deep, zz - 1.5, 4, deep + 1, 3),
+        lid: () => cube(k, aa - 2, zz - 1.5, c.height - 1, 4, 3, c.lidT + 2),
+        floor: () => cube(k, aa - 2, zz - 1.5, -1, 4, 3, c.floor + 1.5),
+      })[side_]!();
+      build(k, (kk) => def.make(kk, v), (solid) => {
+        const [base, lid] = solid.decompose().sort((x, y) => x.boundingBox().min[1] - y.boundingBox().min[1]);
+        const flipped = lid.rotate([180, 0, 0]);
+        const fb = flipped.boundingBox();
+        const placed = flipped.translate([0, W / 2 - (fb.min[1] + fb.max[1]) / 2, c.height + c.lidT - fb.max[2]]);
+        assert.equal(solid.decompose().length, 2, `${side}: pieces`);
+        const blocked = (m: Manifold) => overlap(base, m) + overlap(placed, m);
+        assert.ok(blocked(pinAt(side, a, z)) < 0.01, `${side}: the opening is blocked`);
+        return null;
+      });
+      // The untouched case is solid there, so the pin went through the new opening.
+      build(k, (kk) => def.make(kk, plain), (solid) => {
+        const [base, lid] = solid.decompose().sort((x, y) => x.boundingBox().min[1] - y.boundingBox().min[1]);
+        const fb = lid.rotate([180, 0, 0]).boundingBox();
+        const placed = lid.rotate([180, 0, 0]).translate([0, W / 2 - (fb.min[1] + fb.max[1]) / 2, c.height + c.lidT - fb.max[2]]);
+        assert.ok(overlap(base, pinAt(side, a, z)) + overlap(placed, pinAt(side, a, z)) > 1, `${side}: nothing was there to cut`);
+        return null;
+      });
+    }
   });
 }
 

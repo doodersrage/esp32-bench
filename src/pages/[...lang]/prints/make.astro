@@ -6,6 +6,7 @@
 import { localePaths } from "../../../i18n/locales";
 import Base from "../../../layouts/Base.astro";
 import { PART_DEFS } from "../../../lib/print/parts";
+import { SIDES } from "../../../lib/print/openings";
 import { localLink } from "../../../lib/paths";
 import { translator } from "../../../i18n/t";
 import { PRINTS_UI, paramLabel, type PrintsKey } from "../../../i18n/strings/prints";
@@ -49,7 +50,54 @@ const ui = {
             <fieldset class="mkparams" data-part={d.id} hidden={d.id !== first} disabled={d.id !== first}>
               <legend class="sr">{t(`part.${d.id}` as PrintsKey)}</legend>
               {d.params.map((p) =>
-                p.kind === "number" ? (
+                p.kind === "openings" ? (
+                  <div class="mkop" data-openings>
+                    <h2 class="h3">{t("opH")}</h2>
+                    <p class="cap left">{t("opHelp")}</p>
+                    {d.id.endsWith("-sealed") && <p class="cap left mkopwarn">{t("opSealed")}</p>}
+                    <input type="hidden" name={p.key} value="" />
+                    <div class="mkoprows" data-op-rows />
+                    <button class="btn sm" type="button" data-op-add>{t("opAdd")}</button>
+                    <template>
+                      <div class="mkoprow" data-op-row role="group" aria-label={t("opOne")}>
+                        <div class="mkophead">
+                          <strong>{t("opOne")} <span data-op-n></span></strong>
+                          <button class="btn sm" type="button" data-op-remove>{t("opRemove")}</button>
+                        </div>
+                        <label class="mkrow">
+                          <span>{t("opSide")}</span>
+                          <select data-op="side">
+                            {SIDES.map((x) => <option value={x}>{t(`side.${x}` as PrintsKey)}</option>)}
+                          </select>
+                        </label>
+                        <label class="mkrow">
+                          <span>{t("opShape")}</span>
+                          <select data-op="shape">
+                            <option value="o">{t("opRound")}</option>
+                            <option value="r">{t("opRect")}</option>
+                          </select>
+                        </label>
+                        <label class="mkrow">
+                          <span><span data-on="wall">{t("opFromLeft")}</span><span data-on="flat">{t("opFromUsb")}</span></span>
+                          <span class="mkval"><input type="number" data-op="across" min="0" max="300" step="0.5" inputmode="decimal" /><span class="mkunit">{t("mm")}</span></span>
+                        </label>
+                        <label class="mkrow">
+                          <span><span data-on="wall">{t("opFromBottom")}</span><span data-on="flat">{t("opFromRight")}</span></span>
+                          <span class="mkval"><input type="number" data-op="up" min="0" max="300" step="0.5" inputmode="decimal" /><span class="mkunit">{t("mm")}</span></span>
+                        </label>
+                        <label class="mkrow">
+                          <span><span data-on="round">{t("opDiameter")}</span><span data-on="rect">{t("opWidth")}</span></span>
+                          <span class="mkval"><input type="number" data-op="w" min="1" max="200" step="0.5" inputmode="decimal" /><span class="mkunit">{t("mm")}</span></span>
+                        </label>
+                        <label class="mkrow" data-on="rect">
+                          <span>{t("opHeight")}</span>
+                          <span class="mkval"><input type="number" data-op="h" min="1" max="200" step="0.5" inputmode="decimal" /><span class="mkunit">{t("mm")}</span></span>
+                        </label>
+                        <p class="cap left mkopwarn" data-op-moved hidden>{t("opMoved")}</p>
+                      </div>
+                    </template>
+                  </div>
+                ) : p.kind === "number" ? (
                   <label class="mkrow">
                     <span>{paramLabel(t, d.id, p.key)}</span>
                     <span class="mkval">
@@ -113,9 +161,21 @@ const ui = {
   .mkval input { width: 6.5em; text-align: right; }
   .mkunit { font: 500 0.75rem/1 var(--mono); color: var(--muted); }
   .mkcheck { grid-template-columns: auto 1fr; }
+  .mkop { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); align-items: flex-start; }
+  .mkop h2 { margin: 0; }
+  .mkoprows { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  .mkoprow { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); background: var(--panel); }
+  .mkophead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mkopwarn { color: var(--warn, #b4441c); }
   .mkview { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 8px; }
   #mk-canvas { width: 100%; aspect-ratio: 4 / 3; background: #f2f5f1; border: 1px solid var(--line); cursor: grab; display: block; }
   #mk-canvas:active { cursor: grabbing; }
+  /* On a phone the view stays in sight while the form scrolls under it: keep it small and solid. */
+  @media (max-width: 760px) {
+    .mkview { top: 0; z-index: 1; background: var(--paper); padding: 8px 0; border-bottom: 1px solid var(--line); gap: 4px; }
+    #mk-canvas { aspect-ratio: auto; height: 32vh; }
+    .mkview > .cap { display: none; }
+  }
   .mkstatus { margin: 0; font-size: 0.88rem; color: var(--muted); min-height: 1.3em; }
   .mkstatus.bad { color: var(--warn, #b4441c); }
   .mkstats { margin: 0; font: 500 0.85rem/1.3 var(--mono); }

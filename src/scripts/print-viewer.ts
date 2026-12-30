@@ -80,6 +80,15 @@ export class PartViewer {
     this.draw();
   }
 
+  /** Turn to one side of a case as it lies on the bed: its USB end at low x, the lid beside it, outside down. */
+  face(side: "usb" | "end" | "left" | "right" | "lid" | "floor"): void {
+    const [yaw, pitch] = { usb: [Math.PI, 0.35], end: [0, 0.35], right: [-Math.PI / 2, 0.35], left: [Math.PI / 2, 0.6], lid: [-Math.PI / 2, -1.2], floor: [-Math.PI / 2, -1.2] }[side];
+    // A little off square, so the side still reads as part of a box.
+    this.yaw = yaw + (pitch > 0 ? 0.35 : 0);
+    this.pitch = pitch;
+    this.draw();
+  }
+
   draw(): void {
     cancelAnimationFrame(this.frame);
     this.frame = requestAnimationFrame(() => this.render());
@@ -114,7 +123,8 @@ export class PartViewer {
     const l = [lx * 0.6, ly * 0.6, 0.75];
     const ll = Math.hypot(l[0], l[1], l[2]);
     gl.uniform3f(gl.getUniformLocation(this.prog, "light"), l[0] / ll, l[1] / ll, l[2] / ll);
-    if (this.bed) {
+    // From below, the bed would hide the part.
+    if (this.bed && this.pitch > 0) {
       gl.uniform3f(gl.getUniformLocation(this.prog, "colour"), 0.78, 0.8, 0.77);
       this.drawBuffers(this.bed);
     }
