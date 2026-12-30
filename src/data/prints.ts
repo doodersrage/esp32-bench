@@ -167,6 +167,12 @@ export const PRINTS: PrintItem[] = [
     layer: 0.2,
     infill: 15,
     walls: 3,
+    tested: {
+      date: "2026-12-30",
+      printer: "FDM",
+      material: "Black PLA",
+      fitted: "ESP32 and 2.0 inch 320×240 ST7789 SPI TFT running ph-tft; display window and USB cable cutout fit cleanly.",
+    },
   },
   {
     id: "case-esp32s3-cam",

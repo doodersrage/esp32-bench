@@ -6805,7 +6805,7 @@ void drawFooter() {
   if (weather.ok) {
     char line[40];
     snprintf(line, sizeof line, "%s: %s", weather.city, weather.desc);
-    line[26] = '\0';
+    line[24] = '\0';
     tft.print(line);
   } else {
     tft.print("Connecting...");
@@ -6813,7 +6813,7 @@ void drawFooter() {
   unsigned long mins = lastFetch ? (millis() - lastFetch) / 60000UL : 0;
   char age[12];
   snprintf(age, sizeof age, "%lum ago", mins);
-  tft.setCursor(256, 228);
+  tft.setCursor(240, 228);
   tft.print(age);
 }
 
@@ -6849,6 +6849,7 @@ void drawDashboard() {
   tft.setCursor(18, 58);
   if (probeCount > 0) {
     String lbl = String(probes[selected].label);
+    lbl.replace(" Temperature", "");
     if (lbl.length() > 14) lbl = lbl.substring(0, 14);
     tft.print(lbl);
 
@@ -6866,7 +6867,7 @@ void drawDashboard() {
     snprintf(line, sizeof line, "Unit: %s   [%d/%d]", p.unit, selected + 1, probeCount);
     tft.print(line);
     tft.setCursor(18, 184);
-    tft.print("BOOT: next probe");
+    tft.print("BOOT: next");
   } else {
     tft.print("PROBE");
     tft.setFont(&FreeSansBold18pt7b);
