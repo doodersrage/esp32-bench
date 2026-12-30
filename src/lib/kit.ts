@@ -92,7 +92,7 @@ const RULES: [RegExp, IconId][] = [
   [/esp32-cam/i, "esp32cam"],
   [/usb-to-serial|usb to serial|ftdi/i, "usbserial"],
   [/\besp32\b|devkit/i, "esp32"],
-  [/usb cables?|usb cable/i, "usb"],
+  [/usb(-c)?( data)? cables?/i, "usb"],
   [/battery|li-ion|lipo|coin cell|cr2032/i, "battery"],
   [/supply|power bank|adapter/i, "power"],
   [/mqtt broker|broker|server|service/i, "service"],

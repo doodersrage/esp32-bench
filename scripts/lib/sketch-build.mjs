@@ -54,6 +54,11 @@ const CHIP_IDS = { esp32: 0x0000, esp32s2: 0x0002, esp32c3: 0x0005, esp32s3: 0x0
 // Sketches that need more app space than the default partition table gives.
 export const HUGE_APP = new Set(COMPILE.hugeApp);
 
+// Sketches that need the 8 MB OPI PSRAM of an ESP32-S3 N16R8 board. The default
+// S3 board has none, so psramFound() is false without these settings.
+// compile/container/templates.py has the same ones in its "psram" env.
+export const PSRAM = new Set(COMPILE.psram);
+
 /** Read the sketch export (built with DUMP_SKETCHES=1), optionally one project or board. */
 export function loadSketches(dump, only = "") {
   if (!existsSync(dump)) {
@@ -81,6 +86,9 @@ export function prepareProject(s, dir) {
       return LIBS[l];
     });
   if (!BOARDS[s.board]) throw new Error(`Unknown board "${s.board}": add it to BOARDS in scripts/lib/sketch-build.mjs`);
+  const psram = PSRAM.has(s.id);
+  if (psram && CHIPS[s.board].chip !== "esp32s3") throw new Error(`${s.id}: PSRAM builds are only set up for the ESP32-S3, not "${s.board}"`);
+  const flags = [...(s.libs.includes("USB (built in)") ? [FS_INCLUDE] : []), ...(psram ? ["-DBOARD_HAS_PSRAM"] : [])];
   // PlatformIO's elf2image call leaves out --elf-sha256-offset, which the Arduino
   // IDE passes. Without it a crash prints a meaningless "ELF file SHA256", and the
   // backtrace decoder cannot find the library ELF that matches the board.
@@ -94,7 +102,8 @@ export function prepareProject(s, dir) {
       `board = ${BOARDS[s.board]}`,
       "extra_scripts = post:elf_sha.py",
       ...(HUGE_APP.has(s.id) ? ["board_build.partitions = huge_app.csv"] : []),
-      ...(s.libs.includes("USB (built in)") ? [`build_flags = ${FS_INCLUDE}`] : []),
+      ...(psram ? ["board_build.arduino.memory_type = qio_opi", "board_build.psram_type = opi"] : []),
+      ...(flags.length ? [`build_flags = ${flags.join(" ")}`] : []),
       ...(libs.length ? ["lib_deps =", ...libs.map((l) => `  ${l}`)] : []),
       "",
     ].join("\n"),
