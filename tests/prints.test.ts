@@ -5,7 +5,7 @@
 //   node --experimental-strip-types tests/prints.test.ts
 import assert from "node:assert/strict";
 import { build, loadKernel, type Kernel, type Manifold } from "../src/lib/print/kernel.ts";
-import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, boardCaseSealedLayout, camCaseLayout, camCaseSealedLayout, caseLayout, cleanValues, defaults, epaperCaseLayout, epaperCaseSealedLayout, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
+import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, boardCaseSealedLayout, camCaseLayout, camCaseSealedLayout, camMbCaseLayout, caseLayout, cleanValues, defaults, epaperCaseLayout, epaperCaseSealedLayout, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
 import { BED, CASE_FOR_BOARD, PRINTS } from "../src/data/prints.ts";
 import { parseStl, to3mf, toStl } from "../src/lib/print/formats.ts";
 import { renderPng } from "../src/lib/print/render.ts";
@@ -68,7 +68,8 @@ for (const item of PRINTS) {
 test("every board with a case suggestion has a case in the catalog", () => {
   for (const [board, id] of Object.entries(CASE_FOR_BOARD)) {
     assert.ok(PRINTS.some((p) => p.id === id), `${board}: no ${id}`);
-    assert.ok(CASE_BOARDS[board], `${board}: no case board shape`);
+    const shape = PRINTS.find((p) => p.id === id)?.values?.board;
+    assert.ok(CASE_BOARDS[String(shape)], `${board}: no case board shape`);
   }
 });
 
@@ -333,6 +334,332 @@ for (const extra of [{}, { panelLength: 90.5, windowOffset: 0, above: 30 }] as V
     });
   });
 }
+
+// --- Fit: real plugs, glands and the lens ----------------------------------------------
+//
+// Sizes of the real things, kept apart from the part code on purpose: a hole and
+// a check that share one wrong number always agree.
+
+/** The largest USB-C plug overmould the USB-C spec allows, with a little slack: width, height, and its length with the cable's strain relief. */
+const PLUG = { w: 12.35, h: 6.5, len: 24 };
+/** A PG7 lock nut: across its corners, and how far it stands into the case. */
+const NUT = { d: 19.6, t: 5 };
+/**
+ * GOOUUU ESP32-S3-CAM V1.5: socket centres across the board, and the lens from
+ * the board's middle (16.8 with a tape on the same board, 16.4 on a product
+ * photo, about 15 on photos of a printed case; the camera is loose on its ribbon).
+ */
+const S3_CAM = { usb: [-5.5, 5.5], lens: 16.2 };
+/**
+ * What stands out under that board, read off a photo of its back with the pins
+ * as the ruler: from the USB end, across from the middle (both ways round, so
+ * the check holds whichever side is which), length, width, height.
+ */
+const S3_CAM_UNDER: [string, number, number, number, number, number][] = [
+  ["the microSD socket", 45, -8.8, 15.6, 17.6, 2],
+  ["the voltage regulator", 9.6, -10.5, 7, 21, 1.8],
+  ["the USB sockets' legs", 1.4, -10.8, 6.2, 21.6, 1.2],
+  ["the small parts by the socket", 57, -10.5, 3, 21, 1],
+  ["a header row", 9.6, -14, 51.6, 2.5, 10],
+  ["a header row", 9.6, 11.5, 51.6, 2.5, 10],
+];
+
+const PLUG_R = 2; // its corners are rounded
+const plugAt = (x1: number, y: number, boardZ: number, len: number) => {
+  const pegs = [-1, 1].flatMap((sy) => [-1, 1].map((sz) =>
+    k.Manifold.cylinder(len, PLUG_R, PLUG_R, 24).rotate([0, 90, 0]).translate([x1 - len, y + sy * (PLUG.w / 2 - PLUG_R), boardZ + 1.6 + 1.6 + sz * (PLUG.h / 2 - PLUG_R)])));
+  return k.Manifold.hull(pegs);
+};
+const nutAt = (x: number, y: number, z: number) => k.Manifold.cylinder(NUT.t, NUT.d / 2, NUT.d / 2, 6).rotate([0, 90, 0]).translate([x, y, z]);
+
+for (const item of PRINTS.filter((p) => ["board-case", "epaper-case", "cam-case"].includes(p.part))) {
+  const def = partDef(item.part)!;
+  const v = cleanValues(def, { ...defaults(def), ...item.values });
+  test(`${item.id}: a USB plug reaches every socket through the wall`, () => {
+    const L = item.part === "cam-case" ? camCaseLayout(v) : item.part === "epaper-case" ? epaperCaseLayout(v) : caseLayout(v);
+    const twoPorts = item.part === "cam-case" || v.board === "esp32s3" || v.board === "esp32c6";
+    // The C6-DevKitC-1's sockets are further apart, from Espressif's drawing.
+    const ports = v.board === "esp32c6" ? [-7.2, 7.2] : v.board === "esp32s3" ? [-6.7, ...S3_CAM.usb, 6.7] : twoPorts ? S3_CAM.usb : [0];
+    build(k, (kk) => def.make(kk, v), (solid) => {
+      const base = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1])[0];
+      // Two-port boards get 1 mm of slack above and below: many cables are thicker than the spec allows.
+      const slack = twoPorts ? 0.9 : 0;
+      for (const y of ports) {
+        for (const dz of [-slack, slack]) {
+          assert.ok(overlap(base, plugAt(L.boardX, L.outerW / 2 + y, L.boardZ + dz, L.boardX + 5)) < 0.01, `the plug at ${y} mm is blocked`);
+        }
+      }
+      return null;
+    });
+  });
+}
+
+test("case-epaper-lafvin-wall-s3: holds the S3 DevKitC-1 and the 30-pin ESP32", () => {
+  const item = PRINTS.find((p) => p.id === "case-epaper-lafvin-wall-s3")!;
+  const def = partDef(item.part)!;
+  const v = cleanValues(def, { ...defaults(def), ...item.values });
+  const L = epaperCaseLayout(v);
+  build(k, (kk) => def.make(kk, v), (solid) => {
+    const [base, lid] = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1]);
+    const flipped = lid.rotate([180, 0, 0]);
+    const fb = flipped.boundingBox();
+    const placed = flipped.translate([0, -fb.min[1], L.height + 2 - fb.max[2]]);
+    for (const id of ["esp32s3", "esp32-doit"]) {
+      const b = CASE_BOARDS[id];
+      const y0 = L.outerW / 2 - b.width / 2;
+      const board = cube(k, L.boardX, y0, L.boardZ, b.length, b.width, 1.6 + 5);
+      assert.ok(overlap(base, board) < 0.01 && overlap(placed, board) < 0.01, `${id}: the board hits the case`);
+      assert.ok(overlap(base, cube(k, L.boardX, y0, L.boardZ - 0.2, b.length, b.width, 0.2)) > 1, `${id}: nothing under the board`);
+      for (const s of [-1, 1]) assert.ok(overlap(base, cube(k, L.boardX, L.outerW / 2 + (s * b.rows) / 2 - 1.27, L.boardZ - 11, b.length, 2.54, 11)) < 0.01, `${id}: a header row hits the frame`);
+      for (const y of id === "esp32s3" ? S3_CAM.usb : [0]) assert.ok(overlap(base, plugAt(L.boardX, L.outerW / 2 + y, L.boardZ, L.boardX + 5)) < 0.01, `${id}: the plug at ${y} mm is blocked`);
+    }
+    return null;
+  });
+});
+
+for (const item of PRINTS.filter((p) => p.part.endsWith("-sealed"))) {
+  const def = partDef(item.part)!;
+  const v = cleanValues(def, { ...defaults(def), ...item.values });
+  test(`${item.id}: the gland's nut and a plugged-in USB cable fit beside the board`, () => {
+    const L = item.part === "cam-case-sealed" ? camCaseSealedLayout(v) : item.part === "epaper-case-sealed" ? epaperCaseSealedLayout(v) : boardCaseSealedLayout(v);
+    build(k, (kk) => def.make(kk, v), (solid) => {
+      const base = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1])[0];
+      const board = cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6 + 3.2);
+      const nuts = [nutAt(L.wall + 0.05, L.outerW / 2, L.glandZ)];
+      if ("twoGlands" in L && L.twoGlands) nuts.push(nutAt(L.outerL - L.wall - NUT.t - 0.05, L.outerW / 2, L.glandZ));
+      for (const nut of nuts) {
+        assert.ok(overlap(board, nut) < 0.01, "the gland's nut hits the board");
+        assert.ok(overlap(base, nut) < 0.01, "the gland's nut hits the case");
+      }
+      // The AI-Thinker ESP32-CAM has no USB socket: its supply goes to the pins.
+      if (item.id !== "case-esp32-cam-sealed") {
+        for (const y of item.id === "case-esp32s3-cam-sealed" ? S3_CAM.usb : [0]) {
+          const plug = plugAt(L.boardX, L.outerW / 2 + y, L.boardZ, PLUG.len);
+          assert.ok(overlap(base, plug) < 0.01, `no room for the plug at ${y} mm`);
+          assert.ok(overlap(nuts[0], plug) < 0.01, "the plug hits the gland's nut");
+        }
+      }
+      // The board cannot slide into the cable's space, or towards the second gland.
+      const slid = cube(k, L.boardX - L.c - 1, L.boardY, L.boardZ, L.length, L.width, 1.6);
+      assert.ok(overlap(base, slid) > 0.5, "nothing stops the board from sliding to the gland");
+      return null;
+    });
+  });
+}
+
+for (const id of ["case-esp32s3-cam", "case-esp32s3-cam-sealed"]) {
+  const item = PRINTS.find((p) => p.id === id)!;
+  const def = partDef(item.part)!;
+  const v = cleanValues(def, { ...defaults(def), ...item.values });
+  test(`${id}: the lens looks out through the middle of its hole`, () => {
+    const L = item.part === "cam-case" ? camCaseLayout(v) : camCaseSealedLayout(v);
+    assert.ok(Math.abs(L.lensX - (L.boardX + L.length / 2 + S3_CAM.lens)) < 0.51, `the hole is ${(L.lensX - (L.boardX + L.length / 2 + S3_CAM.lens)).toFixed(1)} mm off the lens`);
+  });
+}
+
+for (const id of ["case-esp32s3-cam", "case-esp32s3-cam-sealed"]) {
+  const item = PRINTS.find((p) => p.id === id)!;
+  const def = partDef(item.part)!;
+  const v = cleanValues(def, { ...defaults(def), ...item.values });
+  test(`${id}: the board lies flat, clear of the parts underneath it`, () => {
+    const L = item.part === "cam-case" ? camCaseLayout(v) : camCaseSealedLayout(v);
+    const mid = L.outerW / 2;
+    const wrong: string[] = [];
+    build(k, (kk) => def.make(kk, v), (solid) => {
+      const base = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1])[0];
+      for (const [what, x, y, l, w, h] of S3_CAM_UNDER) {
+        if (overlap(base, cube(k, L.boardX + x, mid + y, L.boardZ - h, l, w, h)) >= 0.01) wrong.push(`${what} hits the case`);
+      }
+      // Held at the USB end, where plugs push, and past the middle, on both sides.
+      for (const [x, l] of [[0, 9], [L.length / 2, 21]]) for (const y of [-14, 0]) {
+        if (overlap(base, cube(k, L.boardX + x, mid + y, L.boardZ - 0.2, l, 14, 0.2)) < 1) wrong.push(`nothing under the board at ${x} mm`);
+      }
+      if (item.part === "cam-case") {
+        // A microSD card slides out past the antenna, through the end wall.
+        if (overlap(base, cube(k, L.boardX + 60.6, mid - 6, L.boardZ - 2, L.outerL + 5 - L.boardX - 60.6, 12, 1.5)) >= 0.01) wrong.push("the microSD card's way out is blocked");
+      }
+      return null;
+    });
+    assert.deepEqual(wrong, []);
+  });
+}
+
+/**
+ * AI-Thinker ESP32-CAM, from published drawings and other people's measured
+ * models: 2x8 header rows 22.86 mm apart with pin 1 4.58 mm from the microSD
+ * end, an ESP32-S module on the underside at the antenna end, and the lens
+ * 8 to 11 mm from the microSD end (it is taped on by hand).
+ */
+const AI_CAM = { rows: 22.86, pin1: 4.58, pins: 8, module: { l: 25.5, w: 18, h: 3.2 }, reset: { from: 2.75, l: 6.5, h: 3 }, lens: [8, 11] };
+
+// Real boards, tried in every case that says it takes them: the bare board's length
+// and width, how far the antenna sticks out, the header rows' distance and first and
+// last pin from the USB end, and the sockets. DevKits: measured in Espressif's CAD files.
+const REAL: Record<string, { l: number; w: number; ant?: [number, number]; rows: number; pins: [number, number]; usb: number[] }> = {
+  "S3-DevKitC-1": { l: 62.87, w: 25.4, ant: [6.3, 18], rows: 22.86, pins: [8, 61.34], usb: [-6.7, 6.7] },
+  "S2-DevKitC-1": { l: 62.87, w: 25.4, ant: [6.3, 18], rows: 22.86, pins: [8, 61.34], usb: [-6.7, 6.7] },
+  "C6-DevKitC-1": { l: 51.8, w: 25.4, ant: [6.35, 18], rows: 22.86, pins: [12.12, 50.23], usb: [-7.2, 7.2] },
+  "C3-DevKitM-1": { l: 38.91, w: 25.4, ant: [5.38, 13.2], rows: 22.86, pins: [1.68, 37.24], usb: [0] },
+  XIAO: { l: 21, w: 17.8, rows: 15.24, pins: [2.88, 18.12], usb: [0] }, // Seeed's size
+  "S3-CAM": { l: 67.6, w: 28.1, rows: 25.4, pins: [11, 59.9], usb: S3_CAM.usb },
+  "30-pin ESP32": { l: 51.5, w: 28.5, rows: 22.86, pins: [7, 45], usb: [0] },
+  "38-pin ESP32": { l: 54.4, w: 27.9, rows: 25.4, pins: [2, 48], usb: [0] },
+};
+const layoutOf = (part: string, v: Values) => (part === "board-case" ? caseLayout(v) : part === "epaper-case" ? epaperCaseLayout(v) : part === "board-case-sealed" ? boardCaseSealedLayout(v) : epaperCaseSealedLayout(v));
+for (const item of PRINTS.filter((p) => ["board-case", "epaper-case", "board-case-sealed", "epaper-case-sealed"].includes(p.part))) {
+  const def = partDef(item.part)!;
+  const v = cleanValues(def, { ...defaults(def), ...item.values });
+  const roomy = item.part.startsWith("epaper"); // the display makes the inside wide enough for any of them
+  const names: string[] =
+    v.board === "esp32s3" ? (roomy ? ["S3-DevKitC-1", "S3-CAM", "30-pin ESP32", "38-pin ESP32", "S2-DevKitC-1"] : ["S3-DevKitC-1", "S2-DevKitC-1", "S3-CAM"])
+    : v.board === "esp32c6" ? ["C6-DevKitC-1"] : v.board === "esp32c3" ? ["C3-DevKitM-1"] : v.board === "xiao" ? ["XIAO"]
+    : v.board === "esp32" && v.rows === 22.86 ? ["30-pin ESP32", "38-pin ESP32"] : [];
+  for (const name of names) {
+    test(`${item.id}: the ${name} lies flat in it`, () => {
+      const b = REAL[name];
+      const L = layoutOf(item.part, v);
+      const mid = L.outerW / 2;
+      const wrong: string[] = [];
+      build(k, (kk) => def.make(kk, v), (solid) => {
+        const base = solid.decompose().sort((a, c) => a.boundingBox().min[1] - c.boundingBox().min[1])[0];
+        const hits = (what: string, m: Manifold) => { if (overlap(base, m) >= 0.01) wrong.push(`${what} hits the case`); };
+        hits("the board", cube(k, L.boardX, mid - b.w / 2, L.boardZ, b.l, b.w, 1.6));
+        if (b.ant) hits("the antenna", cube(k, L.boardX + b.l, mid - b.ant[1] / 2, L.boardZ + 1.6, b.ant[0], b.ant[1], 0.8));
+        for (const side of [-1, 1]) hits("a header row", cube(k, L.boardX + b.pins[0] - 1.27, mid + (side * b.rows) / 2 - 1.27, L.boardZ - 9, b.pins[1] - b.pins[0] + 2.54, 2.54, 9));
+        if (name === "S3-CAM") for (const [what, x, y, l, w, h] of S3_CAM_UNDER) if (!what.startsWith("a header")) hits(what, cube(k, L.boardX + x, mid + y, L.boardZ - h, l, w, h));
+        // Slid as far to each side as the case lets it, its plugs must still go in. The one-port
+        // ESP32 opening is left out: it is the one on the two test-printed cases.
+        if (!item.part.endsWith("sealed") && !name.endsWith("-pin ESP32")) {
+          const solids = (dy: number) => k.Manifold.union([
+            cube(k, L.boardX, mid + dy - b.w / 2, L.boardZ + 0.01, b.l, b.w, 1.6),
+            ...[-1, 1].map((side) => cube(k, L.boardX + b.pins[0] - 1.27, mid + dy + (side * b.rows) / 2 - 1.27, L.boardZ - 2.5, b.pins[1] - b.pins[0] + 2.54, 2.54, 2.5)),
+          ]);
+          for (const side of [-1, 1]) {
+            let play = 0;
+            while (play < 3 && overlap(base, solids(side * (play + 0.1))) < 0.01) play += 0.1;
+            for (const y of b.usb) hits(`the plug at ${y} mm, board ${(side * play).toFixed(1)} mm off`, plugAt(L.boardX, mid + side * play + y, L.boardZ, L.boardX + 5));
+          }
+        }
+        // Held near the USB end and past the middle, so a plug cannot tip it.
+        for (const [x0, x1] of [[0, 12], [b.l / 2, b.l]]) if (overlap(base, cube(k, L.boardX + x0, mid - b.w / 2, L.boardZ - 0.2, x1 - x0, b.w, 0.2)) < 1) wrong.push(`nothing under it from ${x0} to ${x1} mm`);
+        return null;
+      });
+      assert.deepEqual(wrong, []);
+    });
+  }
+}
+
+test("case-epaper-lafvin-wall-s3: the ESP32-S3-CAM's camera clears the display", () => {
+  const item = PRINTS.find((p) => p.id === "case-epaper-lafvin-wall-s3")!;
+  const def = partDef(item.part)!;
+  const v = cleanValues(def, { ...defaults(def), ...item.values });
+  const L = epaperCaseLayout(v);
+  const mid = L.outerW / 2;
+  build(k, (kk) => def.make(kk, v), (solid) => {
+    const [base, lid] = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1]);
+    const flipped = lid.rotate([180, 0, 0]);
+    const fb = flipped.boundingBox();
+    const placed = flipped.translate([0, -fb.min[1], L.height + 2 - fb.max[2]]);
+    const camera = cube(k, L.boardX + 33.8 + S3_CAM.lens - 4.3, mid - 4.3, L.boardZ + 1.6, 8.6, 8.6, 10.5);
+    // The LAFVIN module with the header on its back: 14 mm deep at most.
+    const display = cube(k, L.panelX - 45.25, mid - 19, L.height - 14, 90.5, 38, 14);
+    assert.ok(overlap(base, camera) < 0.01 && overlap(placed, camera) < 0.01, "the camera hits the case");
+    assert.ok(overlap(display, camera) < 0.01, "the camera hits the display");
+    return null;
+  });
+});
+
+test("case-led-matrix: the module, its plug and the board fit, and every LED shows", () => {
+  const item = PRINTS.find((p) => p.id === "case-led-matrix")!;
+  const def = partDef(item.part)!;
+  const v = cleanValues(def, { ...defaults(def), ...item.values });
+  const L = epaperCaseLayout(v);
+  build(k, (kk) => def.make(kk, v), (solid) => {
+    const [base, lid] = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1]);
+    const flipped = lid.rotate([180, 0, 0]);
+    const fb = flipped.boundingBox();
+    const placed = flipped.translate([0, -fb.min[1], L.height + 2 - fb.max[2]]);
+    const mid = L.outerW / 2;
+    // The longest one measured is 131 x 32 x 14 mm; a 5-pin plug on its end stands out 16 mm.
+    const module = cube(k, L.panelX - 65.5, mid - 16, L.height - 14, 131, 32, 14);
+    const plug = cube(k, L.panelX + 65.5, mid - 7, L.height - 14, 16, 14, 8);
+    assert.ok(overlap(placed, module) < 0.01 && overlap(base, module) < 0.01, "the module does not fit");
+    assert.ok(overlap(placed, plug) < 0.01 && overlap(base, plug) < 0.01, "its plug does not fit");
+    // The board below, with the tallest thing on it: an S3-CAM's camera.
+    assert.ok(overlap(module, cube(k, L.boardX, mid - 14, L.boardZ, 68, 28, 1.6 + 10.5)) < 0.01, "the module hits the board");
+    // 32 x 8 LEDs, 3 mm across, about 4 mm apart: 127 x 31 mm in all.
+    const leds = cube(k, L.panelX - 63.4, mid - 15.4, L.height - 1, 126.8, 30.8, 4);
+    assert.ok(overlap(placed, leds) < 0.05 * 126.8, "the frame covers LEDs");
+    // A 128 mm module cannot fall through its window.
+    assert.ok(L.winL < 128 && L.winW < 32, "the window is larger than the module");
+    return null;
+  });
+});
+
+test("case-esp32-cam-usb: the stacked boards, plug, buttons, lens, LED and card fit", () => {
+  const def = partDef("cam-mb-case")!;
+  const L = camMbCaseLayout(defaults(def));
+  const mid = L.outerW / 2;
+  const end = L.farX;
+  build(k, (kk) => def.make(kk, defaults(def)), (solid) => {
+    const [base, lid] = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1]);
+    const flipped = lid.rotate([180, 0, 0]);
+    const fb = flipped.boundingBox();
+    const placed = flipped.translate([0, -fb.min[1], L.height + 2 - fb.max[2]]);
+    const wrong: string[] = [];
+    const clear = (what: string, m: Manifold) => { if (overlap(base, m) >= 0.01 || overlap(placed, m) >= 0.01) wrong.push(what); };
+    clear("the camera board", cube(k, end - 40.5, mid - 13.5, L.boardZ, 40.5, 27, 1.6 + 2.5));
+    clear("the camera", cube(k, end - 11 - 4.3, mid - 4.3, L.boardZ + 1.6, 11.6, 8.6, 10.5));
+    for (const shift of [0, 3]) {
+      const x = end - 40.5 - shift; // the MB board's USB end
+      const top = L.boardZ - 11;
+      clear("the MB board", cube(k, x, mid - 13.5, top - 1.6, 40.5, 27, 1.6));
+      for (const s of [-1, 1]) clear("the MB's solder joints", cube(k, x + 15, mid + s * 11.43 - 1.3, top - 4.6, 22, 2.6, 3));
+      clear("the MB's buttons", cube(k, x + 1.5, mid - 15, top, 8, 30, 3.5));
+// The fattest moulding found is 13 x 8 mm; the board can sit half a millimetre off.
+      for (const dy of [-0.5, 0.5]) for (const dz of [-0.4, 0.4]) {
+        const z = top + 1.5 + dz;
+        clear("the USB plug", k.Manifold.union(cube(k, -5, mid + dy - 6.5, z - 3, x + 5, 13, 6), cube(k, -5, mid + dy - 5.5, z - 4, x + 5, 11, 8)));
+      }
+      if (overlap(base, cube(k, x, mid - 13.5, top - 1.8, 40.5, 27, 0.2)) < 5) wrong.push("nothing under the MB board");
+    }
+    for (const d of AI_CAM.lens) clear("the lens's view", k.Manifold.cylinder(20, 3.75, 3.75, 24).translate([end - d, mid, L.boardZ + 1.6 + 8]));
+    clear("the flash LED's light", k.Manifold.cylinder(20, 2.5, 2.5, 24).translate([end - 30.2, mid - 11, L.boardZ + 3.5]));
+    clear("the microSD card's way out", cube(k, end - 10, mid - 6, L.boardZ + 1.6 + 0.4, 20, 12, 1.5));
+    assert.deepEqual(wrong, []);
+    assert.ok(overlap(base, placed) < 0.01, "the lid hits the base");
+    return null;
+  });
+});
+
+/** A jumper wire's housing on a header pin, below the header's plastic, and the bend of its wire. */
+const JUMPER = 2.5 + 14 + 2;
+
+test("case-esp32-cam-sealed: pins with jumper wires, the module underneath and the lens fit", () => {
+  const item = PRINTS.find((p) => p.id === "case-esp32-cam-sealed")!;
+  const def = partDef(item.part)!;
+  const v = cleanValues(def, { ...defaults(def), ...item.values });
+  const L = camCaseSealedLayout(v);
+  const sdEnd = L.boardX + L.length;
+  const mid = L.outerW / 2;
+  const wrong: string[] = [];
+  build(k, (kk) => def.make(kk, v), (solid) => {
+    const base = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1])[0];
+    const hits = (what: string, m: Manifold) => { if (overlap(base, m) >= 0.01) wrong.push(`${what} hits the case`); };
+    const x0 = sdEnd - AI_CAM.pin1 - (AI_CAM.pins - 1) * 2.54 - 1.27;
+    for (const side of [-1, 1]) hits("a header row with jumper wires", cube(k, x0, mid + (side * AI_CAM.rows) / 2 - 1.27, L.boardZ - JUMPER, AI_CAM.pins * 2.54, 2.54, JUMPER));
+    hits("the ESP32-S module", cube(k, L.boardX, mid - AI_CAM.module.w / 2, L.boardZ - AI_CAM.module.h, AI_CAM.module.l, AI_CAM.module.w, AI_CAM.module.h));
+    // The reset button is underneath too, beside the module; keep both sides free.
+    for (const y of [mid - L.width / 2, mid + L.width / 2 - 4]) hits("the reset button", cube(k, L.boardX + AI_CAM.reset.from, y, L.boardZ - AI_CAM.reset.h, AI_CAM.reset.l, 4, AI_CAM.reset.h));
+    // It rests on something at both ends, so it cannot tip.
+    for (const x of [L.boardX, sdEnd - 3]) if (overlap(base, cube(k, x, L.boardY, L.boardZ - 0.2, 3, L.width, 0.2)) < 1) wrong.push("nothing under one end of the board");
+    return null;
+  });
+  const [near, far] = AI_CAM.lens.map((d) => sdEnd - d);
+  // Wherever the camera is taped, the 7.5 mm lens barrel is inside the hole.
+  if (Math.max(Math.abs(near - L.lensX), Math.abs(far - L.lensX)) + 3.75 > L.lensD / 2) wrong.push(`the lens is ${(Math.min(near, far) - L.lensX).toFixed(1)} to ${(Math.max(near, far) - L.lensX).toFixed(1)} mm off the middle of a ${L.lensD} mm hole`);
+  assert.deepEqual(wrong, []);
+});
 
 // --- Fit: robot plates ------------------------------------------------------------------
 

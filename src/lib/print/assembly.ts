@@ -3,7 +3,7 @@
 // come from the same layouts the fit tests check, so the picture shows what
 // the tests prove. Rendered at build time to /prints/<id>-assembly.png.
 import type { Kernel, Manifold } from "./kernel";
-import { LCD1602, boardCaseSealedLayout, camCaseLayout, camCaseSealedLayout, caseLayout, defaults, epaperCaseLayout, epaperCaseSealedLayout, frameLayout, lineLayout, motorLayout, partDef, scaleLayout, servoLayout, shieldLayout, sonarLayout, balanceAxleX, type Values } from "./parts.ts";
+import { LCD1602, boardCaseSealedLayout, camCaseLayout, camCaseSealedLayout, camMbCaseLayout, caseLayout, defaults, epaperCaseLayout, epaperCaseSealedLayout, frameLayout, lineLayout, motorLayout, partDef, scaleLayout, servoLayout, shieldLayout, sonarLayout, balanceAxleX, type Values } from "./parts.ts";
 
 export type Colour = [number, number, number];
 export const COLOURS = {
@@ -16,7 +16,7 @@ export const COLOURS = {
 };
 
 /** Parts that have an assembly picture. */
-export const HAS_ASSEMBLY = new Set(["chassis-plate", "balance-base", "balance-deck", "shield-plate", "shield-top", "shield-base", "board-case", "board-case-sealed", "epaper-case", "epaper-case-sealed", "cam-case", "cam-case-sealed", "sonar-bracket", "line-mount", "pan-tilt", "scale-base", "scale-top", "display-frame"]);
+export const HAS_ASSEMBLY = new Set(["chassis-plate", "balance-base", "balance-deck", "shield-plate", "shield-top", "shield-base", "board-case", "board-case-sealed", "epaper-case", "epaper-case-sealed", "cam-case", "cam-mb-case", "cam-case-sealed", "sonar-bracket", "line-mount", "pan-tilt", "scale-base", "scale-top", "display-frame"]);
 
 export interface Piece {
   solid: Manifold;
@@ -143,6 +143,20 @@ export function assembly(k: Kernel, part: string, v: Values): Piece[] | undefine
     ];
   }
 
+  if (part === "cam-mb-case") {
+    const L = camMbCaseLayout(v);
+    const [base, lid] = made().decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1]);
+    const lifted = lid.rotate([180, 0, 0]);
+    const lb = lifted.boundingBox();
+    return [
+      { solid: base, colour: COLOURS.part },
+      { solid: lifted.translate([0, -lb.min[1], L.height + 2 - lb.max[2] + 24]), colour: COLOURS.part2 },
+      { solid: cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6), colour: COLOURS.pcb },
+      { solid: cube(k, L.boardX - 1.5, L.boardY, L.mbZ, L.length, L.width, 1.6), colour: COLOURS.pcb },
+      { solid: k.Manifold.cylinder(8, 4, 4, 32).translate([L.lensX, L.lensY, L.boardZ + 1.6]), colour: COLOURS.dark },
+    ];
+  }
+
   if (part === "cam-case-sealed") {
     const L = camCaseSealedLayout(v);
     const solid = made();
@@ -156,6 +170,8 @@ export function assembly(k: Kernel, part: string, v: Values): Piece[] | undefine
       { solid: cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6), colour: COLOURS.pcb },
       { solid: k.Manifold.cylinder(8, 4.5, 4.5, 32).translate([L.lensX, L.lensY, L.boardZ + 1.6]), colour: COLOURS.dark },
       { solid: k.Manifold.cylinder(1.5, L.pocketD / 2 - 0.3, L.pocketD / 2 - 0.3, 32).translate([L.lensX, L.lensY, L.height + 24 - L.pocketDepth]), colour: COLOURS.metal },
+      // A USB plug in one of the sockets, where there is room for one.
+      ...(L.plugRoom >= 25 ? [{ solid: cube(k, L.boardX - 22, L.outerW / 2 - 5.5 - 6, L.boardZ + 0.2, 22, 12, 6.2), colour: COLOURS.dark }] : []),
     ];
   }
 

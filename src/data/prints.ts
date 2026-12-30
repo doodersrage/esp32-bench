@@ -50,6 +50,12 @@ export const BED = { x: 220, y: 220, z: 250 };
 const CARS = ["wifi-car", "remote-car", "obstacle-car", "line-follower"];
 const WEATHER = ["outdoor-weather", "bme280-web"];
 
+/**
+ * A frame for the 30-pin board's rows (0.9 inch) also fits between the 38-pin
+ * board's (1 inch), so the DevKitC cases take either.
+ */
+const BOTH_ROWS = 22.86;
+
 export const PRINTS: PrintItem[] = [
   { id: "fit-test", part: "fit-test", group: "start", material: "PLA", layer: 0.2, infill: 20, walls: 3 },
   { id: "chassis-plate", part: "chassis-plate", projects: CARS, replaces: /robot car chassis/i, material: "PLA or PETG", layer: 0.2, infill: 25, walls: 3 },
@@ -60,7 +66,7 @@ export const PRINTS: PrintItem[] = [
   {
     id: "remote-case",
     part: "board-case",
-    values: { board: "esp32", joystick: true, wireSlot: false, vents: false },
+    values: { board: "esp32", rows: BOTH_ROWS, joystick: true, wireSlot: false, vents: false },
     projects: ["remote-car"],
     group: "robots",
     material: "PLA",
@@ -71,9 +77,12 @@ export const PRINTS: PrintItem[] = [
   { id: "shield-plate", part: "shield-plate", projects: WEATHER, group: "weather", copies: 5, material: "PETG or ASA, white", layer: 0.2, infill: 20, walls: 3 },
   { id: "shield-top", part: "shield-top", projects: WEATHER, group: "weather", material: "PETG or ASA, white", layer: 0.2, infill: 20, walls: 3 },
   { id: "shield-base", part: "shield-base", projects: WEATHER, group: "weather", replaces: /radiation shield/i, material: "PETG or ASA, white", layer: 0.2, infill: 30, walls: 3 },
-  { id: "case-esp32", part: "board-case", values: { board: "esp32" }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  { id: "case-esp32", part: "board-case", values: { board: "esp32", rows: BOTH_ROWS }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   { id: "case-esp32-doit", part: "board-case", values: { board: "esp32-doit", length: 51.5, width: 28.5, rows: 22.86 }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
-  { id: "case-esp32s3", part: "board-case", values: { board: "esp32s3", length: 62.7, width: 28, rows: 25.4 }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  { id: "case-esp32s3", part: "board-case", values: { board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86 }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  { id: "case-esp32c6", part: "board-case", values: { board: "esp32c6", length: 58.2, width: 29.2, rows: 22.86 }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  { id: "case-esp32c3", part: "board-case", values: { board: "esp32c3", length: 44.4, width: 25.4, rows: 22.86 }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  { id: "case-xiao", part: "board-case", values: { board: "xiao", length: 21, width: 17.8, rows: 15.24, tabs: true }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   {
     id: "case-esp32c3-supermini",
     part: "board-case",
@@ -86,7 +95,7 @@ export const PRINTS: PrintItem[] = [
   {
     id: "case-esp32-oled",
     part: "board-case",
-    values: { board: "esp32", oled: true },
+    values: { board: "esp32", rows: BOTH_ROWS, oled: true },
     forParts: /SSD1306 OLED/,
     material: "PLA",
     layer: 0.2,
@@ -96,18 +105,18 @@ export const PRINTS: PrintItem[] = [
   {
     id: "case-esp32s3-oled",
     part: "board-case",
-    values: { board: "esp32s3", length: 62.7, width: 28, rows: 25.4, oled: true },
+    values: { board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86, oled: true },
     forParts: /SSD1306 OLED/,
     material: "PLA",
     layer: 0.2,
     infill: 15,
     walls: 3,
   },
-  { id: "case-esp32-button", part: "board-case", values: { board: "esp32", button: 12 }, projects: ["deep-sleep"], material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  { id: "case-esp32-button", part: "board-case", values: { board: "esp32", rows: BOTH_ROWS, button: 12 }, projects: ["deep-sleep"], material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   {
     id: "case-esp32-oled-button",
     part: "board-case",
-    values: { board: "esp32", oled: true, button: 12 },
+    values: { board: "esp32", rows: BOTH_ROWS, oled: true, button: 12 },
     projects: ["dice"],
     material: "PLA",
     layer: 0.2,
@@ -117,7 +126,7 @@ export const PRINTS: PrintItem[] = [
   {
     id: "case-epaper",
     part: "epaper-case",
-    values: { board: "esp32" },
+    values: { board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86 },
     projects: ["epaper"],
     group: "cases",
     material: "PLA",
@@ -129,7 +138,7 @@ export const PRINTS: PrintItem[] = [
     id: "case-epaper-lafvin",
     part: "epaper-case",
     values: {
-      board: "esp32",
+      board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86,
       panelLength: 90.5,
       panelWidth: 38,
       windowLength: 68.5,
@@ -200,11 +209,13 @@ export const PRINTS: PrintItem[] = [
     values: {
       length: 40.5,
       width: 27,
-      lensHole: 12,
-      lensOffset: 6,
+      lensHole: 14,
+      lensOffset: 10.5,
       windowPocket: 20,
+      plugRoom: 15,
       above: 14,
-      under: 10,
+      under: 19,
+      cornerRest: true,
     },
     projects: ["esp32-cam-stream"],
     group: "cases",
@@ -216,7 +227,7 @@ export const PRINTS: PrintItem[] = [
   {
     id: "case-esp32-sealed",
     part: "board-case-sealed",
-    values: { board: "esp32", twoGlands: true },
+    values: { board: "esp32", rows: BOTH_ROWS, twoGlands: true },
     projects: ["outdoor-weather", "bme280-web", "battery-sensor", "probeharbor-probe", "mqtt-ha", "talking-plant"],
     group: "cases",
     material: "PETG or ASA",
@@ -227,7 +238,7 @@ export const PRINTS: PrintItem[] = [
   {
     id: "case-epaper-sealed",
     part: "epaper-case-sealed",
-    values: { board: "esp32" },
+    values: { board: "esp32", rows: BOTH_ROWS },
     projects: ["epaper"],
     group: "cases",
     material: "PETG or ASA",
@@ -239,7 +250,7 @@ export const PRINTS: PrintItem[] = [
     id: "case-epaper-lafvin-sealed",
     part: "epaper-case-sealed",
     values: {
-      board: "esp32",
+      board: "esp32", rows: BOTH_ROWS,
       panelLength: 90.5,
       panelWidth: 38,
       windowLength: 68.5,
@@ -286,6 +297,70 @@ export const PRINTS: PrintItem[] = [
       fitted: "30-pin ESP32 and LAFVIN 2.9 inch 4-color e-paper running ph-epaper-4c; fits cleanly (top bezel slightly overlaps the top edge of the yellow banner).",
     },
   },
+  {
+    // The same case with the S3's two-port opening. Its rest also holds the 30-pin and 38-pin ESP32.
+    id: "case-epaper-lafvin-wall-s3",
+    part: "epaper-case",
+    values: {
+      board: "esp32s3",
+      length: 69.2,
+      width: 28.1,
+      rows: 22.86,
+      panelLength: 90.5,
+      panelWidth: 38,
+      windowLength: 68.5,
+      windowWidth: 30.5,
+      windowOffset: 0,
+      holeX: 0,
+      holeY: 0,
+      probeSlot: false,
+      wallMount: true,
+      above: 30,
+    },
+    projects: ["ph-epaper-4c", "epaper-4c", "epaper"],
+    group: "cases",
+    material: "PLA or PETG",
+    layer: 0.2,
+    infill: 20,
+    walls: 3,
+  },
+  {
+    id: "case-tft-2in-s3",
+    part: "epaper-case",
+    values: { board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86, panelLength: 61.1, panelWidth: 36.5, windowLength: 42, windowWidth: 31.8, windowOffset: 0, holeX: 0, holeY: 0, probeSlot: false, above: 24 },
+    projects: ["tft-display", "ph-tft"],
+    group: "cases", material: "PLA", layer: 0.2, infill: 15, walls: 3,
+  },
+  {
+    // FC-16 style 4-in-1 modules are 128 to 131 mm long, 32 mm wide and about 14 mm deep, with the plug on the end.
+    id: "case-led-matrix",
+    part: "epaper-case",
+    values: { board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86, panelLength: 131.5, panelWidth: 33, windowLength: 127, windowWidth: 31, windowOffset: 0, holeX: 0, holeY: 0, wireRoom: 20, probeSlot: false, above: 34 },
+    projects: ["led-matrix"],
+    group: "cases", material: "PLA", layer: 0.2, infill: 15, walls: 3,
+  },
+  { id: "case-esp32-cam-usb", part: "cam-mb-case", projects: ["esp32-cam-stream"], group: "cases", material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  {
+    id: "case-esp32s3-sealed",
+    part: "board-case-sealed",
+    values: { board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86, twoGlands: true },
+    projects: ["outdoor-weather", "bme280-web", "battery-sensor", "probeharbor-probe", "mqtt-ha", "talking-plant"],
+    group: "cases", material: "PETG or ASA", layer: 0.16, infill: 30, walls: 4,
+  },
+  {
+    id: "case-epaper-sealed-s3",
+    part: "epaper-case-sealed",
+    values: { board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86 },
+    projects: ["epaper"],
+    group: "cases", material: "PETG or ASA", layer: 0.16, infill: 30, walls: 4,
+  },
+  {
+    id: "case-epaper-lafvin-sealed-s3",
+    part: "epaper-case-sealed",
+    values: { board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86, panelLength: 90.5, panelWidth: 38, windowLength: 68.5, windowWidth: 30.5, windowOffset: 0, above: 30 },
+    projects: ["epaper", "epaper-4c", "ph-epaper-4c"],
+    group: "cases", material: "PETG or ASA", layer: 0.16, infill: 30, walls: 4,
+  },
   { id: "pan-tilt", part: "pan-tilt", projects: ["joystick-turret"], replaces: /pan-tilt bracket/i, group: "projects", material: "PLA or PETG", layer: 0.2, infill: 30, walls: 3 },
   { id: "servo-mount", part: "pan-tilt", values: { tilt: false }, projects: ["ir-sweep"], group: "projects", material: "PLA or PETG", layer: 0.2, infill: 30, walls: 3 },
   { id: "scale-base", part: "scale-base", projects: ["scale"], replaces: /stiff plates/i, group: "projects", material: "PETG or PLA", layer: 0.2, infill: 40, walls: 4 },
@@ -297,12 +372,17 @@ export const printById = (id: string) => PRINTS.find((p) => p.id === id);
 
 /** The catalog section an entry is listed under. */
 export const printGroup = (item: PrintItem): NonNullable<PrintItem["group"]> =>
-  item.group ?? (item.part === "board-case" || item.part === "board-case-sealed" || item.part === "epaper-case" || item.part === "epaper-case-sealed" || item.part === "cam-case" || item.part === "cam-case-sealed" ? "cases" : "robots");
+  item.group ?? (item.part === "board-case" || item.part === "board-case-sealed" || item.part === "epaper-case" || item.part === "epaper-case-sealed" || item.part === "cam-case" || item.part === "cam-mb-case" || item.part === "cam-case-sealed" ? "cases" : "robots");
 
 /** The board case to suggest for a board on the site, if there is one. */
 export const CASE_FOR_BOARD: Record<string, string> = {
   esp32: "case-esp32",
   "esp32-doit": "case-esp32-doit",
   esp32s3: "case-esp32s3",
+  esp32s2: "case-esp32s3", // the same outline
+  esp32c6: "case-esp32c6",
+  esp32c3: "case-esp32c3",
   "esp32c3-supermini": "case-esp32c3-supermini",
+  "xiao-esp32c3": "case-xiao",
+  "xiao-esp32s3": "case-xiao",
 };

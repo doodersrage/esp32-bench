@@ -91,25 +91,39 @@ const yOpening = (k: Kernel, y0: number, y1: number, xc: number, zc: number, w: 
 
 // --- Board cases ---------------------------------------------------------------
 
+/** Plug opening height: a USB-C or micro-USB plug's overmould. */
+const USB_H = 7.5;
+/** The same for boards with two sockets side by side, with room for thicker plugs. */
+const USB_H_TWO = 8.5;
+
 /**
  * Board shapes for the case. Length runs from the USB end. `usb` lists the
- * plug openings across the USB end: centre (from the board's middle) and width.
+ * plug openings across the USB end: centre (from the board's middle), width, and
+ * height when it is not USB_H.
  */
-export const CASE_BOARDS: Record<string, { length: number; width: number; rows: number; usb: { y: number; w: number }[] }> = {
+export const CASE_BOARDS: Record<string, { length: number; width: number; rows: number; usb: { y: number; w: number; h?: number }[] }> = {
   // ESP32-DevKitC V4 and its 38-pin clones: rows a full inch apart.
   esp32: { length: 55, width: 28, rows: 25.4, usb: [{ y: 0, w: 13 }] },
   // ESP32 DevKit V1 (DOIT), 30 pin: rows 0.9 inch apart.
   "esp32-doit": { length: 51.5, width: 28.5, rows: 22.86, usb: [{ y: 0, w: 13 }] },
-  // ESP32-S3-DevKitC-1: two USB-C sockets side by side at one end.
-  esp32s3: { length: 62.7, width: 28, rows: 25.4, usb: [{ y: 0, w: 26 }] },
+  // ESP32-S3-DevKitC-1: 62.74 x 25.4 mm plus 6.3 mm of antenna, rows 0.9 inch apart
+  // (Espressif's drawing), two USB sockets at one end. Wide enough for the 28 mm
+  // clones and the ESP32-S3-CAM too. The S2-DevKitC-1 has the same outline.
+  esp32s3: { length: 69.2, width: 28.1, rows: 22.86, usb: [{ y: 0, w: 28, h: USB_H_TWO }] },
+  // ESP32-C6-DevKitC-1: 51.8 x 25.4 mm plus 6.35 mm of antenna. Its two USB-C sockets sit
+  // 7.2 mm off the middle, so the case is wider than the board to let the plugs in,
+  // also when the board sits a millimetre to one side.
+  esp32c6: { length: 58.2, width: 29.2, rows: 22.86, usb: [{ y: 0, w: 29.2, h: USB_H_TWO }] },
+  // ESP32-C3-DevKitM-1: 38.91 x 25.4 mm plus 5.4 mm of antenna.
+  esp32c3: { length: 44.4, width: 25.4, rows: 22.86, usb: [{ y: 0, w: 14 }] },
+  // Seeed Studio XIAO: 21 x 17.8 mm.
+  xiao: { length: 21, width: 17.8, rows: 15.24, usb: [{ y: 0, w: 14 }] },
   // ESP32-C3 SuperMini: 22.5 x 18 mm, rows 0.6 inch apart.
-  "esp32c3-supermini": { length: 22.5, width: 18, rows: 15.24, usb: [{ y: 0, w: 12 }] },
+  "esp32c3-supermini": { length: 22.5, width: 18, rows: 15.24, usb: [{ y: 0, w: 14 }] },
   custom: { length: 55, width: 28, rows: 25.4, usb: [{ y: 0, w: 13 }] },
 };
 
 const PCB = 1.6;
-/** Plug opening height: a USB-C or micro-USB plug's overmould. */
-const USB_H = 7.5;
 /** 0.96 inch SSD1306 module: board size, window over the glass, screw hole spacing. */
 const OLED = { board: 28, window: [25, 14] as [number, number], windowOffset: 2.5, holes: [23.4, 23.8] as [number, number], hole: 2.3 };
 /**
@@ -120,6 +134,33 @@ const OLED = { board: 28, window: [25, 14] as [number, number], windowOffset: 2.
 const STICK = { board: [40, 27] as [number, number], holes: [27, 20] as [number, number] };
 const LIP = 1.6;
 const LIP_H = 4;
+
+/**
+ * What a board rests on. Most boards are bare underneath and sit on a hollow
+ * frame between their pin rows. S3 boards get bars instead, placed where both the
+ * DevKitC-1 and the ESP32-S3-CAM (with its microSD socket, regulator and USB legs
+ * underneath) are free; the low pad catches the socket if the board tips.
+ */
+function addBoardRest(k: Kernel, base: Manifold, board: string, L: { boardX: number; boardZ: number; length: number; rows: number; railW: number; under: number; floor: number; outerW: number }): Manifold {
+  const z = L.floor - 0.01;
+  if (board === "esp32s3") {
+    const half = Math.max(2, Math.min(9.5, L.rows / 2 - 1.93));
+    const mid = L.outerW / 2;
+    const bars: Manifold[] = [];
+    for (const [a, b] of [[7.8, 9.1], [27, 31.5], [36, 40]]) {
+      if (b < L.length - 2) bars.push(box(k, L.boardX + a, mid - half, z, b - a, 2 * half, L.under + 0.01));
+    }
+    const low = Math.max(1, L.under - 4);
+    const end = Math.min(58, L.length - 3);
+    for (const y of [mid - half, mid + half - 1.6]) bars.push(box(k, L.boardX + 7.8, y, z, end - 7.8, 1.6, low));
+    if (L.length > 60) bars.push(box(k, L.boardX + 48, mid - Math.min(8, half), z, 4, 2 * Math.min(8, half), L.under - 2.15));
+    return base.add(k.Manifold.union(bars));
+  }
+  const railLen = Math.max(4, L.length - 6);
+  const rail = roundedRect(k, L.boardX + 3, L.outerW / 2 - L.railW / 2, railLen, L.railW, 0.5);
+  const railHole = roundedRect(k, L.boardX + 4.6, L.outerW / 2 - L.railW / 2 + 1.6, railLen - 3.2, L.railW - 3.2, 0.5);
+  return base.add((L.railW > 6 ? rail.subtract(railHole) : rail).extrude(L.under + 0.01).translate([0, 0, z]));
+}
 
 /** Every measurement of a board case, worked out once and shared with the tests. */
 export function caseLayout(v: Values) {
@@ -181,16 +222,12 @@ function boardCase(k: Kernel, v: Values): Manifold {
   let base = roundedRect(k, 0, 0, L.outerL, L.outerW, r).extrude(L.height);
   base = base.subtract(roundedRect(k, L.wall, L.wall, L.innerL, L.innerW, 1).extrude(L.height).translate([0, 0, L.floor]));
   // The rail under the board.
-  const railLen = Math.max(4, L.length - 6);
-  // A hollow frame, not a solid block: the board only needs its edges.
-  const rail = roundedRect(k, L.boardX + 3, L.outerW / 2 - L.railW / 2, railLen, L.railW, 0.5);
-  const railHole = roundedRect(k, L.boardX + 4.6, L.outerW / 2 - L.railW / 2 + 1.6, railLen - 3.2, L.railW - 3.2, 0.5);
-  base = base.add((L.railW > 6 ? rail.subtract(railHole) : rail).extrude(L.under + 0.01).translate([0, 0, L.floor - 0.01]));
+  base = addBoardRest(k, base, String(v.board), L);
   // USB plug openings in the end wall, centred on the sockets on top of the board.
   const usbZ = L.boardZ + PCB + 1.6;
   for (const u of board.usb) {
-    const w = Math.min(u.w, L.innerW - 2);
-    base = base.subtract(xOpening(k, -1, L.wall + 1, L.outerW / 2 + u.y, usbZ, w, USB_H, 2));
+    const w = Math.min(u.w, L.innerW - 1);
+    base = base.subtract(xOpening(k, -1, L.wall + 1, L.outerW / 2 + u.y, usbZ, w, u.h ?? USB_H, 2));
   }
   // Slot in the far end wall for the jumper wires.
   if (on(v, "wireSlot")) {
@@ -252,6 +289,28 @@ function boardCase(k: Kernel, v: Values): Manifold {
   return k.Manifold.union(parts);
 }
 
+/**
+ * What an ESP32-S3-CAM rests on. Its underside carries the microSD socket, the
+ * regulator and the USB sockets' legs, so a frame around it would hold the board
+ * up crooked. Instead: a block under each corner at the USB end, up to the first
+ * header pin, and a strip along each side between the headers and the socket.
+ */
+function addCamRest(k: Kernel, base: Manifold, L: { boardX: number; boardY: number; boardZ: number; length: number; width: number; wall: number; floor: number; under: number; outerW: number }): Manifold {
+  const parts: Manifold[] = [];
+  const z = L.floor - 0.01;
+  const h = L.under + 0.01;
+  const d = L.boardY + 2.9 - L.wall + 0.5;
+  for (const y of [L.wall - 0.5, L.outerW - L.wall + 0.5 - d]) parts.push(box(k, L.boardX, y, z, 8.5, d, h));
+  const x0 = L.boardX + 18;
+  const x1 = L.boardX + L.length - 13;
+  const out = L.width / 2 - 2.95; // clear of the plastic under the header rows
+  const t = 1.8;
+  for (const y of [L.outerW / 2 - out, L.outerW / 2 + out - t]) parts.push(box(k, x0, y, z, x1 - x0, t, h));
+  // Low walls across tie the strips together, well below the parts.
+  for (const x of [x0, x1 - t]) parts.push(box(k, x, L.outerW / 2 - out, z, t, 2 * out, Math.max(1, L.under - 4)));
+  return base.add(k.Manifold.union(parts));
+}
+
 // --- Camera case ----------------------------------------------------------------
 
 /** Every measurement of an ESP32-S3-CAM case, shared with tests and assembly. */
@@ -276,7 +335,6 @@ export function camCaseLayout(v: Values) {
   const boardX = wall + c;
   const boardY = (outerW - width) / 2;
   const boardZ = floor + under;
-  const railW = Math.max(4, width - 5.5);
   const maxLensD = Math.max(6, innerW - 2 * (LIP + fit + 1.5));
   const lensD = Math.min(lensHole, maxLensD);
   const maxShift = Math.max(0, (innerL - 2 * (LIP + fit + 1.5) - lensD) / 2);
@@ -286,7 +344,7 @@ export function camCaseLayout(v: Values) {
     length, width, c, wall, floor, fit, under, above,
     lensHole, lensOffset, lensD, lensX, lensY, usbWidth, sdSlot,
     innerL, innerW, outerL, outerW, height,
-    boardX, boardY, boardZ, railW,
+    boardX, boardY, boardZ,
   };
 }
 
@@ -298,21 +356,16 @@ function camCase(k: Kernel, v: Values): Manifold {
   // Base: rounded box with hollow cavity.
   let base = roundedRect(k, 0, 0, L.outerL, L.outerW, r).extrude(L.height);
   base = base.subtract(roundedRect(k, L.wall, L.wall, L.innerL, L.innerW, 1).extrude(L.height).translate([0, 0, L.floor]));
-  // Hollow rail under the board between its two header rows.
-  const railLen = Math.max(4, L.length - 6);
-  const rail = roundedRect(k, L.boardX + 3, L.outerW / 2 - L.railW / 2, railLen, L.railW, 0.5);
-  const railHole = roundedRect(k, L.boardX + 4.6, L.outerW / 2 - L.railW / 2 + 1.6, railLen - 3.2, L.railW - 3.2, 0.5);
-  base = base.add((L.railW > 6 ? rail.subtract(railHole) : rail).extrude(L.under + 0.01).translate([0, 0, L.floor - 0.01]));
+  base = addCamRest(k, base, L);
   // Wide USB-C opening for both OTG and TTL ports at the bottom end.
   const usbZ = L.boardZ + PCB + 1.6;
   const usbW = Math.min(L.usbWidth, L.innerW - 2);
-  base = base.subtract(xOpening(k, -1, L.wall + 1, L.outerW / 2, usbZ, usbW, USB_H, 2));
-  // Optional microSD card slot along the side wall near the back/far end.
+  base = base.subtract(xOpening(k, -1, L.wall + 1, L.outerW / 2, usbZ, usbW, USB_H_TWO, 2));
+  // Optional way out for the microSD card: its socket is under the board and opens
+  // towards the antenna, so the slot is in the far end wall.
   if (L.sdSlot) {
-    const slotW = Math.min(16, L.innerL - 10);
-    const slotH = Math.max(2.5, Math.min(3.5, L.under - 3));
-    const slotX = Math.max(L.wall + 6 + slotW / 2, L.outerL - L.wall - 8 - slotW / 2);
-    base = base.subtract(yOpening(k, -1, L.wall + 1, slotX, L.boardZ - slotH / 2 - 0.5, slotW, slotH, 1));
+    const h = Math.max(2.5, Math.min(6, L.under - 1));
+    base = base.subtract(xOpening(k, L.outerL - L.wall - 1, L.outerL + 1, L.outerW / 2, L.boardZ - h / 2, Math.min(16, L.innerW - 4), h, 1));
   }
   // Optional vents along both long walls above the board.
   if (on(v, "vents")) {
@@ -350,6 +403,119 @@ function camCase(k: Kernel, v: Values): Manifold {
   return k.Manifold.union(parts);
 }
 
+// --- ESP32-CAM on its USB programmer board ----------------------------------------
+
+/**
+ * An AI-Thinker ESP32-CAM plugged into an ESP32-CAM-MB. The stack is pushed
+ * against the far (microSD) end, so the lens is always in the same place; the MB
+ * board can be up to 3 mm further out at the USB end.
+ */
+export function camMbCaseLayout(v: Values) {
+  const length = num(v, "length");
+  const width = num(v, "width");
+  const c = num(v, "clearance");
+  const wall = num(v, "wall");
+  const fit = num(v, "fit");
+  const stackGap = num(v, "stackGap");
+  const above = num(v, "above");
+  const floor = 2;
+  const mbShift = 3; // how far the MB board may stick out past the camera board
+  const stubs = 3.5; // the solder joints under the MB board
+  const mbZ = floor + stubs;
+  const usbZ = mbZ + PCB + 1.5;
+  const boardZ = mbZ + PCB + stackGap;
+  const innerL = length + mbShift + 1 + 2 * c;
+  const innerW = width + 2 * c + 3; // the MB's buttons stick out of both sides
+  const outerL = innerL + 2 * wall;
+  const outerW = innerW + 2 * wall;
+  const height = boardZ + PCB + above;
+  const farX = outerL - wall - c; // the microSD end of the boards
+  const boardX = farX - length;
+  const boardY = (outerW - width) / 2;
+  const lensD = Math.min(num(v, "lensHole"), innerW - 2 * (LIP + fit + 1.5));
+  const edge = wall + fit + LIP + lensD / 2;
+  const lensX = Math.max(edge, Math.min(outerL - edge, boardX + length / 2 + num(v, "lensOffset")));
+  const lensY = outerW / 2;
+  return { length, width, c, wall, fit, floor, stackGap, above, mbShift, mbZ, usbZ, boardZ, innerL, innerW, outerL, outerW, height, farX, boardX, boardY, lensD, lensX, lensY, flashX: farX - 30.2, flashY: outerW / 2 - 11 };
+}
+
+function camMbCase(k: Kernel, v: Values): Manifold {
+  const L = camMbCaseLayout(v);
+  const r = L.wall + 1.5;
+  const mid = L.outerW / 2;
+  let base = roundedRect(k, 0, 0, L.outerL, L.outerW, r).extrude(L.height);
+  base = base.subtract(roundedRect(k, L.wall, L.wall, L.innerL, L.innerW, 1).extrude(L.height).translate([0, 0, L.floor]));
+  // Two bars under the middle of the MB board, between its rows of solder joints.
+  for (const x of [L.farX - 28, L.farX - 14]) base = base.add(box(k, x, mid - 7, L.floor - 0.01, 4, 14, L.mbZ - L.floor + 0.01));
+  // Guides that centre both boards, at the end without buttons.
+  const guide = (L.innerW - L.width) / 2 - L.c + 0.5;
+  for (const y of [L.wall - 0.5, L.outerW - L.wall + 0.5 - guide]) base = base.add(box(k, L.farX - 13, y, L.floor - 0.01, 8, guide, L.boardZ + PCB - L.floor));
+  // USB plug, sized for a fat micro-USB or USB-C overmould.
+  base = base.subtract(xOpening(k, -1, L.wall + 1, mid, L.usbZ, Math.min(num(v, "usbWidth"), L.innerW - 2), 10, 2));
+  // The IO0 and RST buttons, reached with a paperclip.
+  for (const [y0, y1] of [[-1, L.wall + 0.5], [L.outerW - L.wall - 0.5, L.outerW + 1]]) base = base.subtract(yOpening(k, y0, y1, L.farX - L.length + 4.4, L.mbZ + PCB + 1.8, 12, 4.5, 1));
+  // The microSD socket is on the camera side and opens at the far end.
+  if (on(v, "sdSlot")) base = base.subtract(xOpening(k, L.outerL - L.wall - 1, L.outerL + 1, mid, L.boardZ + PCB + 1.2, 14, 4, 1));
+  if (on(v, "vents")) {
+    const z = L.boardZ + PCB + 5.5;
+    for (let x = L.wall + 8; x + 6 < L.outerL - L.wall - 6; x += 5) {
+      for (const y0 of [-1, L.outerW - L.wall - 1]) base = base.subtract(box(k, x, y0, z - 1, 2, L.wall + 2, 2));
+    }
+  }
+  if (on(v, "tabs")) {
+    const span = Math.ceil((L.outerL + 8) / 10) * 10;
+    const x0 = (L.outerL - span) / 2;
+    base = base.add(roundedRect(k, x0 - 5, mid - 6, 10 - x0, 12, 3).extrude(L.floor));
+    base = base.add(roundedRect(k, L.outerL - 5, mid - 6, x0 + span + 10 - L.outerL, 12, 3).extrude(L.floor));
+    for (const hx of [x0, x0 + span]) base = base.subtract(zHole(k, hx, mid, 3.4, -1, L.floor + 1));
+  }
+
+  let lid = roundedRect(k, 0, 0, L.outerL, L.outerW, r).extrude(2);
+  const lipOuter = roundedRect(k, L.wall + L.fit, L.wall + L.fit, L.innerL - 2 * L.fit, L.innerW - 2 * L.fit, 1);
+  const lipInner = roundedRect(k, L.wall + L.fit + LIP, L.wall + L.fit + LIP, L.innerL - 2 * (L.fit + LIP), L.innerW - 2 * (L.fit + LIP), 0.5);
+  lid = lid.add(lipOuter.subtract(lipInner).extrude(LIP_H).translate([0, 0, 2 - 0.01]));
+  lid = lid.subtract(k.Manifold.cylinder(10, L.lensD / 2, L.lensD / 2, SEG).translate([L.lensX, L.lensY, -1]));
+  // The flash LED's hole; the lid is printed face down, so Y is mirrored.
+  if (on(v, "flashHole")) lid = lid.subtract(k.Manifold.cylinder(10, 3.5, 3.5, SEG).translate([L.flashX, L.outerW - L.flashY, -1]));
+  return k.Manifold.union([base, lid.translate([0, L.outerW + 8, 0])]);
+}
+
+// --- Shared by the sealed cases --------------------------------------------------
+
+/** Room past the board for the second gland's lock nut and the wires leaving it. */
+const FAR_ROOM = 14;
+/** The narrowest inside that takes a PG7 lock nut. */
+const NUT_ROOM = 20;
+/** A stop that keeps the board out of the cable's space: thickness, and how far it reaches over the board's corner. */
+const STOP_T = 2;
+const STOP_IN = 2;
+/** How far the corner posts reach under each end of the board: short of the first pin and the reset button. */
+const CORNER_REST = 2.6;
+
+/** Height of the gland's centre: level with the board, with its lock nut clear of the floor and the rim. */
+const glandHeight = (floor: number, height: number, hole: number, boardZ: number) =>
+  Math.min(height - hole / 2 - 3.6, Math.max(floor + hole / 2 + 3.6, boardZ + PCB / 2));
+
+/**
+ * Ribs on the side walls at the board's corners. They stop it from sliding into
+ * the space for the plug, and at the other end into the space for the second
+ * gland, and leave the middle open for the sockets, the antenna and the wires.
+ */
+function addBoardStops(k: Kernel, base: Manifold, L: { boardX: number; boardY: number; boardZ: number; length: number; width: number; c: number; wall: number; floor: number; outerL: number; outerW: number }): Manifold {
+  const ribs: Manifold[] = [];
+  const top = L.boardZ + PCB + 1.5;
+  const rib = (x: number, reach: number) => {
+    const d = L.boardY + reach - L.wall + 0.5;
+    ribs.push(box(k, x, L.wall - 0.5, L.floor - 0.01, STOP_T, d, top - L.floor));
+    ribs.push(box(k, x, L.outerW - L.wall + 0.5 - d, L.floor - 0.01, STOP_T, d, top - L.floor));
+  };
+  if (L.boardX - L.c - L.wall > STOP_T + 1) rib(L.boardX - L.c - STOP_T, STOP_IN);
+  const end = L.boardX + L.length + L.c;
+  // An antenna often hangs over this end, so these reach further in.
+  if (L.outerL - L.wall - end > STOP_T + 1) rib(end, Math.max(STOP_IN, L.width / 2 - 7));
+  return ribs.length ? base.add(k.Manifold.union(ribs)) : base;
+}
+
 // --- Weather-resistant (sealed) camera case ------------------------------------
 
 /** Every measurement of the gasketed, bolted camera case, shared with tests and assembly. */
@@ -361,6 +527,7 @@ export function camCaseSealedLayout(v: Values) {
   const floor = 3.2;
   const lidT = 3.2;
   const under = num(v, "under");
+  const plugRoom = num(v, "plugRoom");
   const above = Math.max(num(v, "above"), 10);
   const glandHole = num(v, "glandHole");
   const lensHole = num(v, "lensHole");
@@ -371,22 +538,22 @@ export function camCaseSealedLayout(v: Values) {
   const grooveD = 1.2;
   const bossR = 5.2;
   const bossOut = 1.8;
-  const innerL = length + 2 * c;
-  const innerW = width + 2 * c;
+  const innerL = plugRoom + length + 2 * c;
+  const innerW = Math.max(width + 2 * c, NUT_ROOM);
   const outerL = innerL + 2 * wall;
   const outerW = innerW + 2 * wall;
-  const minHForGland = floor + glandHole + 4;
+  const minHForGland = floor + glandHole + 7.2;
   const height = Math.max(floor + under + PCB + above, minHForGland);
-  const boardX = wall + c;
+  const boardX = wall + plugRoom + c;
   const boardY = (outerW - width) / 2;
   const boardZ = floor + under;
-  const railW = Math.max(4, width - 5.5);
   const lensD = Math.min(lensHole, Math.max(6, innerW - 6));
   const pocketD = Math.max(lensD + 3, Math.min(windowPocket, Math.max(lensD + 3, innerW - 2)));
-  const maxShift = Math.max(0, (innerL - pocketD - 2) / 2);
-  const lensX = outerL / 2 + Math.max(-maxShift, Math.min(maxShift, lensOffset));
+  // The lens is placed from the board's middle, not the case's: the plug's space is at one end only.
+  const lensMin = wall + pocketD / 2; // the disc stays inside the wall, clear of the gasket
+  const lensX = Math.max(lensMin, Math.min(outerL - lensMin, boardX + length / 2 + lensOffset));
   const lensY = outerW / 2;
-  const glandZ = Math.min(height - glandHole / 2 - 2.5, Math.max(floor + glandHole / 2 + 1.5, boardZ + PCB / 2));
+  const glandZ = glandHeight(floor, height, glandHole, boardZ);
   const bolts: [number, number][] = [];
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
@@ -394,12 +561,12 @@ export function camCaseSealedLayout(v: Values) {
     }
   }
   return {
-    length, width, c, wall, floor, lidT, under, above,
+    length, width, c, wall, floor, lidT, under, above, plugRoom,
     glandHole, glandZ, lensHole, lensOffset, lensD, lensX, lensY,
     windowPocket, pocketD, pocketDepth, grooveW, grooveD,
     bossR, bossOut, bolts,
     innerL, innerW, outerL, outerW, height,
-    boardX, boardY, boardZ, railW,
+    boardX, boardY, boardZ,
   };
 }
 
@@ -425,11 +592,17 @@ function camCaseSealed(k: Kernel, v: Values): Manifold {
   // Base: thick rounded box with full-height corner bolt bosses (zero overhangs).
   let base = addBosses(bodyFootprint().extrude(L.height), L.height);
   base = base.subtract(roundedRect(k, L.wall, L.wall, L.innerL, L.innerW, 1).extrude(L.height).translate([0, 0, L.floor]));
-  // Hollow rail under the board between its pin rows.
-  const railLen = Math.max(4, L.length - 6);
-  const rail = roundedRect(k, L.boardX + 3, L.outerW / 2 - L.railW / 2, railLen, L.railW, 0.5);
-  const railHole = roundedRect(k, L.boardX + 4.6, L.outerW / 2 - L.railW / 2 + 1.6, railLen - 3.2, L.railW - 3.2, 0.5);
-  base = base.add((L.railW > 6 ? rail.subtract(railHole) : rail).extrude(L.under + 0.01).translate([0, 0, L.floor - 0.01]));
+  if (on(v, "cornerRest")) {
+    // Four corner posts, for a board with parts underneath and pins close to one end.
+    const reach = 4;
+    const d = L.boardY + reach - L.wall + 0.5;
+    for (const x0 of [L.boardX - L.c, L.boardX + L.length - CORNER_REST]) {
+      for (const y0 of [L.wall - 0.5, L.outerW - L.wall + 0.5 - d]) base = base.add(box(k, x0, y0, L.floor - 0.01, CORNER_REST + L.c, d, L.under + 0.01));
+    }
+  } else {
+    base = addCamRest(k, base, L);
+  }
+  base = addBoardStops(k, base, L);
   // Continuous O-ring / silicone gasket groove around the top rim of the wall.
   const gHalf = L.grooveW / 2;
   const gOuter = roundedRect(k, L.wall / 2 - gHalf, L.wall / 2 - gHalf, L.outerL - L.wall + L.grooveW, L.outerW - L.wall + L.grooveW, 2);
@@ -439,7 +612,7 @@ function camCaseSealed(k: Kernel, v: Values): Manifold {
   for (const [bx, by] of L.bolts) {
     base = base.subtract(zHole(k, bx, by, 2.6, Math.max(L.floor, L.height - 12), L.height + 1));
   }
-  // Round cable-gland hole on the USB end wall (e.g. PG7 = 12.5 mm).
+  // Round cable-gland hole on the USB end wall (a PG7 thread is 12.5 mm).
   base = base.subtract(k.Manifold.cylinder(L.wall + 4, L.glandHole / 2, L.glandHole / 2, SEG).rotate([0, 90, 0]).translate([-2, L.outerW / 2, L.glandZ]));
   // Optional mounting tabs on both ends matching the 10 mm M3 grid.
   if (on(v, "tabs")) {
@@ -480,6 +653,7 @@ export function boardCaseSealedLayout(v: Values) {
   const floor = 3.2;
   const lidT = 3.2;
   const under = num(v, "under");
+  const plugRoom = num(v, "plugRoom");
   const above = Math.max(num(v, "above"), 10);
   const glandHole = num(v, "glandHole");
   const twoGlands = on(v, "twoGlands");
@@ -487,17 +661,18 @@ export function boardCaseSealedLayout(v: Values) {
   const grooveD = 1.2;
   const bossR = 5.2;
   const bossOut = 1.8;
-  const innerL = length + 2 * c;
-  const innerW = width + 2 * c;
+  const farRoom = twoGlands ? FAR_ROOM : 0;
+  const innerL = plugRoom + length + 2 * c + farRoom;
+  const innerW = Math.max(width + 2 * c, NUT_ROOM);
   const outerL = innerL + 2 * wall;
   const outerW = innerW + 2 * wall;
-  const minHForGland = floor + glandHole + 4;
+  const minHForGland = floor + glandHole + 7.2;
   const height = Math.max(floor + under + PCB + above, minHForGland);
-  const boardX = wall + c;
+  const boardX = wall + plugRoom + c;
   const boardY = (outerW - width) / 2;
   const boardZ = floor + under;
   const railW = Math.max(4, rows - 2 * (1.27 + 1.0));
-  const glandZ = Math.min(height - glandHole / 2 - 2.5, Math.max(floor + glandHole / 2 + 1.5, boardZ + PCB / 2));
+  const glandZ = glandHeight(floor, height, glandHole, boardZ);
   const bolts: [number, number][] = [];
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
@@ -505,7 +680,7 @@ export function boardCaseSealedLayout(v: Values) {
     }
   }
   return {
-    length, width, rows, c, wall, floor, lidT, under, above,
+    length, width, rows, c, wall, floor, lidT, under, above, plugRoom,
     glandHole, glandZ, twoGlands, grooveW, grooveD,
     bossR, bossOut, bolts,
     innerL, innerW, outerL, outerW, height,
@@ -535,10 +710,8 @@ function boardCaseSealed(k: Kernel, v: Values): Manifold {
   let base = addCornerBosses(k, body().extrude(L.height), L.outerL, L.outerW, L.wall, L.bolts, L.bossR, L.height);
   base = base.subtract(roundedRect(k, L.wall, L.wall, L.innerL, L.innerW, 1).extrude(L.height).translate([0, 0, L.floor]));
   // Hollow rail under the board between its pin rows.
-  const railLen = Math.max(4, L.length - 6);
-  const rail = roundedRect(k, L.boardX + 3, L.outerW / 2 - L.railW / 2, railLen, L.railW, 0.5);
-  const railHole = roundedRect(k, L.boardX + 4.6, L.outerW / 2 - L.railW / 2 + 1.6, railLen - 3.2, L.railW - 3.2, 0.5);
-  base = base.add((L.railW > 6 ? rail.subtract(railHole) : rail).extrude(L.under + 0.01).translate([0, 0, L.floor - 0.01]));
+  base = addBoardRest(k, base, String(v.board), L);
+  base = addBoardStops(k, base, L);
   // Continuous O-ring / silicone gasket groove around the top rim.
   const gHalf = L.grooveW / 2;
   const gOuter = roundedRect(k, L.wall / 2 - gHalf, L.wall / 2 - gHalf, L.outerL - L.wall + L.grooveW, L.outerW - L.wall + L.grooveW, 2);
@@ -585,6 +758,7 @@ export function epaperCaseSealedLayout(v: Values) {
   const floor = 3.2;
   const lidT = 3.2;
   const under = num(v, "under");
+  const plugRoom = num(v, "plugRoom");
   const above = Math.max(num(v, "above"), 20);
   const panelLength = num(v, "panelLength");
   const panelWidth = num(v, "panelWidth");
@@ -598,13 +772,14 @@ export function epaperCaseSealedLayout(v: Values) {
   const grooveD = 1.2;
   const bossR = 5.2;
   const bossOut = 1.8;
-  const innerL = Math.max(length + 2 * c, panelLength + 2);
+  const farRoom = twoGlands ? FAR_ROOM : 0;
+  const innerL = Math.max(plugRoom + length + 2 * c + farRoom, panelLength + 2);
   const innerW = Math.max(width + 2 * c, panelWidth + 2);
   const outerL = innerL + 2 * wall;
   const outerW = innerW + 2 * wall;
-  const minHForGland = floor + glandHole + 4;
+  const minHForGland = floor + glandHole + 7.2;
   const height = Math.max(floor + under + PCB + above, minHForGland);
-  const boardX = wall + c;
+  const boardX = outerL - wall - farRoom - c - length; // any length to spare goes to the plug
   const boardY = (outerW - width) / 2;
   const boardZ = floor + under;
   const railW = Math.max(4, rows - 2 * (1.27 + 1.0));
@@ -618,7 +793,7 @@ export function epaperCaseSealedLayout(v: Values) {
   const winX = panelX - Math.max(-winMaxShift, Math.min(winMaxShift, windowOffset));
   const pocketL = Math.min(winL + 4, innerL - 2);
   const pocketW = Math.min(winW + 4, innerW - 2);
-  const glandZ = Math.min(height - glandHole / 2 - 2.5, Math.max(floor + glandHole / 2 + 1.5, boardZ + PCB / 2));
+  const glandZ = glandHeight(floor, height, glandHole, boardZ);
   const bolts: [number, number][] = [];
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
@@ -626,7 +801,7 @@ export function epaperCaseSealedLayout(v: Values) {
     }
   }
   return {
-    length, width, rows, c, wall, floor, lidT, under, above,
+    length, width, rows, c, wall, floor, lidT, under, above, plugRoom,
     panelLength, panelWidth, windowLength, windowWidth, windowOffset,
     winL, winW, winX, pocketL, pocketW, pocketDepth,
     glandHole, glandZ, twoGlands, grooveW, grooveD,
@@ -644,10 +819,8 @@ function epaperCaseSealed(k: Kernel, v: Values): Manifold {
 
   let base = addCornerBosses(k, body().extrude(L.height), L.outerL, L.outerW, L.wall, L.bolts, L.bossR, L.height);
   base = base.subtract(roundedRect(k, L.wall, L.wall, L.innerL, L.innerW, 1).extrude(L.height).translate([0, 0, L.floor]));
-  const railLen = Math.max(4, L.length - 6);
-  const rail = roundedRect(k, L.boardX + 3, L.outerW / 2 - L.railW / 2, railLen, L.railW, 0.5);
-  const railHole = roundedRect(k, L.boardX + 4.6, L.outerW / 2 - L.railW / 2 + 1.6, railLen - 3.2, L.railW - 3.2, 0.5);
-  base = base.add((L.railW > 6 ? rail.subtract(railHole) : rail).extrude(L.under + 0.01).translate([0, 0, L.floor - 0.01]));
+  base = addBoardRest(k, base, String(v.board), L);
+  base = addBoardStops(k, base, L);
   // Continuous O-ring / silicone gasket groove around the top rim.
   const gHalf = L.grooveW / 2;
   const gOuter = roundedRect(k, L.wall / 2 - gHalf, L.wall / 2 - gHalf, L.outerL - L.wall + L.grooveW, L.outerW - L.wall + L.grooveW, 2);
@@ -702,7 +875,8 @@ export function epaperCaseLayout(v: Values) {
   const holeX = num(v, "holeX");
   const holeY = num(v, "holeY");
   const probeSlot = on(v, "probeSlot");
-  const innerL = Math.max(length + 2 * c, panelLength + 2 * (LIP + fit + 1));
+  const wireRoom = num(v, "wireRoom"); // beside the display, for plugs that leave it at the end
+  const innerL = Math.max(length + 2 * c, panelLength + 2 * (LIP + fit + 1) + wireRoom);
   const innerW = Math.max(width + 2 * c, panelWidth + 2 * (LIP + fit + 1));
   const outerL = innerL + 2 * wall;
   const outerW = innerW + 2 * wall;
@@ -711,9 +885,9 @@ export function epaperCaseLayout(v: Values) {
   const boardY = (outerW - width) / 2;
   const boardZ = floor + under;
   const railW = Math.max(4, rows - 2 * (1.27 + 1.0));
-  const panelX = outerL / 2;
+  const panelX = (outerL - wireRoom) / 2;
   const panelY = outerW / 2;
-  const maxWinL = Math.max(10, innerL - 2 * (LIP + fit + 1.5));
+  const maxWinL = Math.max(10, innerL - wireRoom - 2 * (LIP + fit + 1.5));
   const maxWinW = Math.max(10, innerW - 2 * (LIP + fit + 1.5));
   const winL = Math.min(windowLength, maxWinL);
   const winW = Math.min(windowWidth, maxWinW);
@@ -722,7 +896,7 @@ export function epaperCaseLayout(v: Values) {
   return {
     length, width, rows, c, wall, floor, fit, under, above,
     panelLength, panelWidth, windowLength, windowWidth, windowOffset,
-    winL, winW, winX, holeX, holeY, probeSlot,
+    winL, winW, winX, holeX, holeY, probeSlot, wireRoom,
     innerL, innerW, outerL, outerW, height,
     boardX, boardY, boardZ, railW, panelX, panelY,
   };
@@ -738,15 +912,12 @@ function epaperCase(k: Kernel, v: Values): Manifold {
   let base = roundedRect(k, 0, 0, L.outerL, L.outerW, r).extrude(L.height);
   base = base.subtract(roundedRect(k, L.wall, L.wall, L.innerL, L.innerW, 1).extrude(L.height).translate([0, 0, L.floor]));
   // Hollow rail under the ESP32 board, between the header rows.
-  const railLen = Math.max(4, L.length - 6);
-  const rail = roundedRect(k, L.boardX + 3, L.outerW / 2 - L.railW / 2, railLen, L.railW, 0.5);
-  const railHole = roundedRect(k, L.boardX + 4.6, L.outerW / 2 - L.railW / 2 + 1.6, railLen - 3.2, L.railW - 3.2, 0.5);
-  base = base.add((L.railW > 6 ? rail.subtract(railHole) : rail).extrude(L.under + 0.01).translate([0, 0, L.floor - 0.01]));
+  base = addBoardRest(k, base, String(v.board), L);
   // USB plug openings in the left end wall.
   const usbZ = L.boardZ + PCB + 1.6;
   for (const u of board.usb) {
     const w = Math.min(u.w, L.innerW - 2);
-    base = base.subtract(xOpening(k, -1, L.wall + 1, L.outerW / 2 + u.y, usbZ, w, USB_H, 2));
+    base = base.subtract(xOpening(k, -1, L.wall + 1, L.outerW / 2 + u.y, usbZ, w, u.h ?? USB_H, 2));
   }
   // DS18B20 probe cable slot in the far end wall.
   if (L.probeSlot) {
@@ -812,6 +983,13 @@ function epaperCase(k: Kernel, v: Values): Manifold {
         }
       }
     }
+  }
+  // Stops that keep the display out of the wire room, open in the middle for its plug.
+  if (L.wireRoom > 4) {
+    const x = L.panelX + L.panelLength / 2 + 0.5;
+    const edge = L.wall + L.fit + 0.5;
+    const reach = L.outerW / 2 - Math.min(10, L.panelWidth / 2 - 2) - edge;
+    for (const y of [edge, L.outerW - edge - reach]) lid = lid.add(box(k, x, y, 2 - 0.01, 2, reach, 8));
   }
   parts.push(lid.translate([0, ly, 0]));
   return k.Manifold.union(parts);
@@ -1277,13 +1455,14 @@ export const PART_DEFS: PartDef[] = [
       { key: "above", kind: "number", value: 24, min: 20, max: 50, step: 0.5 },
       { key: "wall", kind: "number", value: 2, min: 1.2, max: 4, step: 0.1 },
       { key: "fit", kind: "number", value: 0.2, min: 0, max: 0.6, step: 0.05 },
-      { key: "panelLength", kind: "number", value: 89.5, min: 60, max: 120, step: 0.1 },
+      { key: "panelLength", kind: "number", value: 89.5, min: 60, max: 140, step: 0.1 },
       { key: "panelWidth", kind: "number", value: 38, min: 25, max: 70, step: 0.1 },
-      { key: "windowLength", kind: "number", value: 68.5, min: 40, max: 110, step: 0.1 },
+      { key: "windowLength", kind: "number", value: 68.5, min: 40, max: 135, step: 0.1 },
       { key: "windowWidth", kind: "number", value: 30.5, min: 20, max: 60, step: 0.1 },
       { key: "windowOffset", kind: "number", value: 2.5, min: -15, max: 15, step: 0.1 },
       { key: "holeX", kind: "number", value: 84.5, min: 0, max: 115, step: 0.1 },
       { key: "holeY", kind: "number", value: 33, min: 0, max: 65, step: 0.1 },
+      { key: "wireRoom", kind: "number", value: 0, min: 0, max: 30, step: 1 },
       { key: "probeSlot", kind: "bool", value: true },
       { key: "vents", kind: "bool", value: true },
       { key: "tabs", kind: "bool", value: false },
@@ -1406,14 +1585,34 @@ export const PART_DEFS: PartDef[] = [
       { key: "above", kind: "number", value: 14, min: 8, max: 35, step: 0.5 },
       { key: "wall", kind: "number", value: 2, min: 1.2, max: 4, step: 0.1 },
       { key: "fit", kind: "number", value: 0.2, min: 0, max: 0.6, step: 0.05 },
-      { key: "lensHole", kind: "number", value: 14, min: 8, max: 24, step: 0.5 },
-      { key: "lensOffset", kind: "number", value: 10, min: -30, max: 30, step: 0.5 },
-      { key: "usbWidth", kind: "number", value: 26, min: 10, max: 36, step: 0.5 },
+      { key: "lensHole", kind: "number", value: 16, min: 8, max: 24, step: 0.5 },
+      { key: "lensOffset", kind: "number", value: 16, min: -30, max: 30, step: 0.5 },
+      { key: "usbWidth", kind: "number", value: 27, min: 10, max: 36, step: 0.5 },
       { key: "sdSlot", kind: "bool", value: true },
       { key: "vents", kind: "bool", value: true },
       { key: "tabs", kind: "bool", value: false },
     ],
     make: camCase,
+  },
+  {
+    id: "cam-mb-case",
+    params: [
+      { key: "length", kind: "number", value: 40.5, min: 38, max: 60, step: 0.1 },
+      { key: "width", kind: "number", value: 27, min: 24, max: 40, step: 0.1 },
+      { key: "clearance", kind: "number", value: 0.5, min: 0.1, max: 2, step: 0.1 },
+      { key: "stackGap", kind: "number", value: 11, min: 9, max: 16, step: 0.5 },
+      { key: "above", kind: "number", value: 14, min: 10, max: 35, step: 0.5 },
+      { key: "wall", kind: "number", value: 2, min: 1.2, max: 4, step: 0.1 },
+      { key: "fit", kind: "number", value: 0.2, min: 0, max: 0.6, step: 0.05 },
+      { key: "lensHole", kind: "number", value: 14, min: 8, max: 20, step: 0.5 },
+      { key: "lensOffset", kind: "number", value: 10.5, min: -20, max: 20, step: 0.5 },
+      { key: "usbWidth", kind: "number", value: 15.5, min: 10, max: 20, step: 0.5 },
+      { key: "sdSlot", kind: "bool", value: true },
+      { key: "flashHole", kind: "bool", value: true },
+      { key: "vents", kind: "bool", value: true },
+      { key: "tabs", kind: "bool", value: false },
+    ],
+    make: camMbCase,
   },
   {
     id: "cam-case-sealed",
@@ -1424,10 +1623,12 @@ export const PART_DEFS: PartDef[] = [
       { key: "under", kind: "number", value: 10, min: 4, max: 30, step: 0.5 },
       { key: "above", kind: "number", value: 14, min: 10, max: 35, step: 0.5 },
       { key: "wall", kind: "number", value: 4, min: 3, max: 5, step: 0.1 },
-      { key: "glandHole", kind: "number", value: 12.5, min: 6, max: 20, step: 0.5 },
-      { key: "lensHole", kind: "number", value: 14, min: 8, max: 24, step: 0.5 },
-      { key: "lensOffset", kind: "number", value: 10, min: -30, max: 30, step: 0.5 },
+      { key: "plugRoom", kind: "number", value: 30, min: 0, max: 50, step: 1 },
+      { key: "glandHole", kind: "number", value: 13, min: 6, max: 20, step: 0.5 },
+      { key: "lensHole", kind: "number", value: 16, min: 8, max: 24, step: 0.5 },
+      { key: "lensOffset", kind: "number", value: 16, min: -30, max: 30, step: 0.5 },
       { key: "windowPocket", kind: "number", value: 22, min: 14, max: 27, step: 0.5 },
+      { key: "cornerRest", kind: "bool", value: false },
       { key: "tabs", kind: "bool", value: true },
     ],
     make: camCaseSealed,
@@ -1449,7 +1650,8 @@ export const PART_DEFS: PartDef[] = [
       { key: "under", kind: "number", value: 16, min: 6, max: 40, step: 0.5 },
       { key: "above", kind: "number", value: 14, min: 10, max: 50, step: 0.5 },
       { key: "wall", kind: "number", value: 4, min: 3, max: 5, step: 0.1 },
-      { key: "glandHole", kind: "number", value: 12.5, min: 6, max: 20, step: 0.5 },
+      { key: "plugRoom", kind: "number", value: 30, min: 0, max: 50, step: 1 },
+      { key: "glandHole", kind: "number", value: 13, min: 6, max: 20, step: 0.5 },
       { key: "twoGlands", kind: "bool", value: true },
       { key: "tabs", kind: "bool", value: true },
     ],
@@ -1472,12 +1674,13 @@ export const PART_DEFS: PartDef[] = [
       { key: "under", kind: "number", value: 16, min: 8, max: 40, step: 0.5 },
       { key: "above", kind: "number", value: 24, min: 20, max: 50, step: 0.5 },
       { key: "wall", kind: "number", value: 4, min: 3, max: 5, step: 0.1 },
-      { key: "panelLength", kind: "number", value: 89.5, min: 60, max: 120, step: 0.1 },
+      { key: "panelLength", kind: "number", value: 89.5, min: 60, max: 140, step: 0.1 },
       { key: "panelWidth", kind: "number", value: 38, min: 25, max: 70, step: 0.1 },
-      { key: "windowLength", kind: "number", value: 68.5, min: 40, max: 110, step: 0.1 },
+      { key: "windowLength", kind: "number", value: 68.5, min: 40, max: 135, step: 0.1 },
       { key: "windowWidth", kind: "number", value: 30.5, min: 20, max: 60, step: 0.1 },
       { key: "windowOffset", kind: "number", value: 2.5, min: -15, max: 15, step: 0.1 },
-      { key: "glandHole", kind: "number", value: 12.5, min: 6, max: 20, step: 0.5 },
+      { key: "plugRoom", kind: "number", value: 30, min: 0, max: 50, step: 1 },
+      { key: "glandHole", kind: "number", value: 13, min: 6, max: 20, step: 0.5 },
       { key: "twoGlands", kind: "bool", value: true },
       { key: "tabs", kind: "bool", value: true },
     ],
@@ -1487,7 +1690,7 @@ export const PART_DEFS: PartDef[] = [
 
 /** How many separate pieces a part prints as. */
 export function pieceCount(part: string, v: Values): number {
-  if (part === "board-case" || part === "board-case-sealed" || part === "epaper-case" || part === "epaper-case-sealed" || part === "cam-case" || part === "cam-case-sealed" || part === "fit-test") return 2;
+  if (part === "board-case" || part === "board-case-sealed" || part === "epaper-case" || part === "epaper-case-sealed" || part === "cam-case" || part === "cam-mb-case" || part === "cam-case-sealed" || part === "fit-test") return 2;
   if (part === "pan-tilt") return on(v, "tilt") ? 3 : 2;
   return 1;
 }
