@@ -5,7 +5,8 @@
 // ones the /prints/<id>.3mf and .stl files are written from.
 import { localePaths } from "../../../i18n/locales";
 import Base from "../../../layouts/Base.astro";
-import { PRINTS, printGroup, type PrintItem } from "../../../data/prints";
+import { PRINTS, PRINT_FEATURES, printBoards, printFeatures, printGroup, type PrintItem } from "../../../data/prints";
+import { BOARDS } from "../../../data/boards";
 import { PROJECTS } from "../../../data/projects";
 import { printMesh, printValues } from "../../../lib/print/catalog";
 import { estimateGrams } from "../../../lib/print/formats";
@@ -53,6 +54,8 @@ const cards = await Promise.all(
       projects: projects.map((p) => ({ name: tc(p.name), href: link(`/projects/${p.id}/`) })),
       maker: makerHref(item),
       group: printGroup(item),
+      boards: printBoards(item),
+      features: printFeatures(item),
       assembly: HAS_ASSEMBLY.has(item.part),
       report: reportUrl("print", { part: item.id }),
     };
@@ -82,6 +85,17 @@ const groups = [
   { id: "cases", title: t("groupCases") },
 ];
 
+// The filter bar's choices, each with how many parts it finds.
+const boardOptions = [...BOARDS.map((b) => ({ id: b.id as string, name: b.name })), { id: "esp32s3-cam", name: "ESP32-S3-CAM" }]
+  .map((b) => ({ ...b, count: cards.filter((c) => c.boards.includes(b.id)).length }))
+  .filter((b) => b.count > 0);
+const featureOptions = PRINT_FEATURES.map((id) => ({
+  id,
+  name: { pins: t("featPins"), display: t("featDisplay"), weather: t("featWeather"), wall: t("featWall"), tested: t("tested") }[id],
+  count: cards.filter((c) => c.features.includes(id)).length,
+})).filter((f) => f.count > 0);
+for (const c of cards) for (const id of c.boards) if (!boardOptions.some((b) => b.id === id)) throw new Error(`prints: ${c.item.id} takes an unknown board "${id}"`);
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
@@ -103,15 +117,40 @@ const jsonLd = {
       <p set:html={t("statusP")} />
     </div>
 
+    <div class="filters" data-print-filters role="search" aria-label={t("filterLabel")}>
+      <input type="search" placeholder={t("filterSearch")} aria-label={t("filterSearch")} />
+      <label class="pick">
+        <span class="sr">{t("filterBoard")}</span>
+        <select data-by="board">
+          <option value="all">{t("anyBoard")}</option>
+          {boardOptions.map((b) => <option value={b.id}>{b.name} ({b.count})</option>)}
+        </select>
+      </label>
+      <label class="pick">
+        <span class="sr">{t("filterFeature")}</span>
+        <select data-by="feature">
+          <option value="all">{t("anyFeature")}</option>
+          {featureOptions.map((f) => <option value={f.id}>{f.name} ({f.count})</option>)}
+        </select>
+      </label>
+      <div class="row prtypes" role="group" aria-label={t("filterType")}>
+        <button class="chip sm" type="button" data-type="all" aria-pressed="true">{t("allParts")}</button>
+        {groups.map((g) => <button class="chip sm" type="button" data-type={g.id} aria-pressed="false">{g.title}</button>)}
+        <span class="prcount" role="status" data-count data-text={t("filterCount")} />
+        <button class="btn sm" type="button" data-clear hidden>{t("filterClear")}</button>
+      </div>
+    </div>
+    <div class="empty" data-print-empty hidden>{t("filterEmpty")}</div>
+
     {
       groups.map((g) => (
-        <section class="stack tight" aria-labelledby={`pg-${g.id}`}>
+        <section class="stack tight" data-print-group={g.id} aria-labelledby={`pg-${g.id}`}>
           <h2 class="h3" id={`pg-${g.id}`}>{g.title}</h2>
           <div class="prgrid">
             {cards
               .filter((c) => c.group === g.id)
               .map((c) => (
-                <article class="prcard" id={c.item.id}>
+                <article class="prcard" id={c.item.id} data-boards={c.boards.join(" ")} data-features={c.features.join(" ")}>
                   <a class="prthumb" href={c.maker} aria-label={t("customise")}>
                     <img src={link(`/prints/${c.item.id}.png`)} width="480" height="320" loading="lazy" decoding="async" alt={t("thumbAlt", { name: c.name })} />
                   </a>
@@ -218,10 +257,13 @@ const jsonLd = {
 
 <script id="print-reports-ui" type="application/json" set:html={JSON.stringify(reportUi)} />
 <script>
+  import "../../../scripts/print-filter.ts";
   import "../../../scripts/print-reports.ts";
 </script>
 
 <style>
+  .prtypes { flex: 1 0 100%; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .prcount { font: 500 0.78rem/1.3 var(--mono); color: var(--muted); margin-left: 6px; }
   .prnotice p { margin: 0; max-width: 75ch; }
   .prnotice h2 { margin: 0 0 6px; }
   .prgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }

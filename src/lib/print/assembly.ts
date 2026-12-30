@@ -105,6 +105,8 @@ export function assembly(k: Kernel, part: string, v: Values): Piece[] | undefine
       { solid: lifted.translate([0, -lb.min[1], L.height + 2 - lb.max[2] + 30]), colour: COLOURS.part2 },
       { solid: cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6), colour: COLOURS.pcb },
     ];
+    // Jumper plugs on some of the pins, coming out below.
+    if (v.pinSlots) for (const n of [3, 4, 5, 10, 11]) out.push({ solid: cube(k, L.boardX + 8 + n * 2.54, L.outerW / 2 - L.rows / 2 - 1.2, L.boardZ - 16.5, 2.4, 2.4, 14), colour: COLOURS.dark });
     if (L.stick) {
       const z = L.height - L.stickDrop - 1.6 + 30;
       out.push({ solid: cube(k, L.stickX - 20, L.outerW / 2 - 13.5, z, 40, 27, 1.6), colour: COLOURS.pcb });
@@ -140,6 +142,8 @@ export function assembly(k: Kernel, part: string, v: Values): Piece[] | undefine
       { solid: lifted.translate([0, -lb.min[1], L.height + 2 - lb.max[2] + 24]), colour: COLOURS.part2 },
       { solid: cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6), colour: COLOURS.pcb },
       { solid: k.Manifold.cylinder(8, 4.5, 4.5, 32).translate([L.lensX, L.lensY, L.boardZ + 1.6]), colour: COLOURS.dark },
+      // Jumper plugs on some of the pins, coming out below.
+      ...(v.pinSlots ? [0, 1, 2, 9, 10, 17].map((n) => ({ solid: cube(k, L.boardX + 11 + n * 2.57 - 1.2, L.boardY + 0.2, L.boardZ - 16.5, 2.4, 2.4, 14), colour: COLOURS.dark })) : []),
     ];
   }
 
@@ -169,6 +173,8 @@ export function assembly(k: Kernel, part: string, v: Values): Piece[] | undefine
       { solid: lifted.translate([0, bb.min[1] - lb.min[1], L.height + L.lidT - lb.max[2] + 24]), colour: COLOURS.part2 },
       { solid: cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6), colour: COLOURS.pcb },
       { solid: k.Manifold.cylinder(8, 4.5, 4.5, 32).translate([L.lensX, L.lensY, L.boardZ + 1.6]), colour: COLOURS.dark },
+      // Jumper plugs on some of the pins, coming out below.
+      ...(v.pinSlots ? [0, 1, 2, 9, 10, 17].map((n) => ({ solid: cube(k, L.boardX + 11 + n * 2.57 - 1.2, L.boardY + 0.2, L.boardZ - 16.5, 2.4, 2.4, 14), colour: COLOURS.dark })) : []),
       { solid: k.Manifold.cylinder(1.5, L.pocketD / 2 - 0.3, L.pocketD / 2 - 0.3, 32).translate([L.lensX, L.lensY, L.height + 24 - L.pocketDepth]), colour: COLOURS.metal },
       // A USB plug in one of the sockets, where there is room for one.
       ...(L.plugRoom >= 25 ? [{ solid: cube(k, L.boardX - 22, L.outerW / 2 - 5.5 - 6, L.boardZ + 0.2, 22, 12, 6.2), colour: COLOURS.dark }] : []),

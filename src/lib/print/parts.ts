@@ -101,21 +101,22 @@ const USB_H_TWO = 8.5;
  * plug openings across the USB end: centre (from the board's middle), width, and
  * height when it is not USB_H.
  */
-export const CASE_BOARDS: Record<string, { length: number; width: number; rows: number; usb: { y: number; w: number; h?: number }[] }> = {
+/** `pins`: where the header rows start and end from the USB end, wide enough for each board the case takes. */
+export const CASE_BOARDS: Record<string, { length: number; width: number; rows: number; usb: { y: number; w: number; h?: number }[]; pins?: [number, number] }> = {
   // ESP32-DevKitC V4 and its 38-pin clones: rows a full inch apart.
-  esp32: { length: 55, width: 28, rows: 25.4, usb: [{ y: 0, w: 13 }] },
+  esp32: { length: 55, width: 28, rows: 25.4, usb: [{ y: 0, w: 13 }], pins: [0.7, 50] },
   // ESP32 DevKit V1 (DOIT), 30 pin: rows 0.9 inch apart.
-  "esp32-doit": { length: 51.5, width: 28.5, rows: 22.86, usb: [{ y: 0, w: 13 }] },
+  "esp32-doit": { length: 51.5, width: 28.5, rows: 22.86, usb: [{ y: 0, w: 13 }], pins: [5, 47] },
   // ESP32-S3-DevKitC-1: 62.74 x 25.4 mm plus 6.3 mm of antenna, rows 0.9 inch apart
   // (Espressif's drawing), two USB sockets at one end. Wide enough for the 28 mm
   // clones and the ESP32-S3-CAM too. The S2-DevKitC-1 has the same outline.
-  esp32s3: { length: 69.2, width: 28.1, rows: 22.86, usb: [{ y: 0, w: 28, h: USB_H_TWO }] },
+  esp32s3: { length: 69.2, width: 28.1, rows: 22.86, usb: [{ y: 0, w: 28, h: USB_H_TWO }], pins: [6.4, 63] },
   // ESP32-C6-DevKitC-1: 51.8 x 25.4 mm plus 6.35 mm of antenna. Its two USB-C sockets sit
   // 7.2 mm off the middle, so the case is wider than the board to let the plugs in,
   // also when the board sits a millimetre to one side.
-  esp32c6: { length: 58.2, width: 29.2, rows: 22.86, usb: [{ y: 0, w: 29.2, h: USB_H_TWO }] },
+  esp32c6: { length: 58.2, width: 29.2, rows: 22.86, usb: [{ y: 0, w: 29.2, h: USB_H_TWO }], pins: [10.5, 51.8] },
   // ESP32-C3-DevKitM-1: 38.91 x 25.4 mm plus 5.4 mm of antenna.
-  esp32c3: { length: 44.4, width: 25.4, rows: 22.86, usb: [{ y: 0, w: 14 }] },
+  esp32c3: { length: 44.4, width: 25.4, rows: 22.86, usb: [{ y: 0, w: 14 }], pins: [0.4, 38.8] },
   // Seeed Studio XIAO: 21 x 17.8 mm.
   xiao: { length: 21, width: 17.8, rows: 15.24, usb: [{ y: 0, w: 14 }] },
   // ESP32-C3 SuperMini: 22.5 x 18 mm, rows 0.6 inch apart.
@@ -212,6 +213,31 @@ export function caseLayout(v: Values) {
   return { length, width, rows, c, wall, floor, fit, oled, button, stick, stickDrop, under, above, innerL, innerW, outerL, outerW, height, boardX, boardY, boardZ, railW, lidZ, oledX, stickX, buttonX };
 }
 
+/**
+ * Slots in the floor under both pin rows, so jumper wires plug in from below:
+ * from y0 to y1 off the middle, x0 to x1 along the case. A dimple marks the row
+ * with the 5V pin, because left and right are swapped seen from below.
+ */
+function cutPinSlots(k: Kernel, base: Manifold, L: { outerW: number; floor: number }, x0: number, x1: number, y0: number, y1: number, dimpleX: number): Manifold {
+  const len = x1 - x0;
+  for (const s of [-1, 1]) {
+    const y = s > 0 ? L.outerW / 2 + y0 : L.outerW / 2 - y1;
+    base = base.subtract(box(k, x0, y, -1, len, y1 - y0, L.floor + 1));
+    // A wider mouth outside guides the plugs in.
+    base = base.subtract(k.Manifold.hull([box(k, x0 - 0.6, y - 0.6, -0.01, len + 1.2, y1 - y0 + 1.2, 0.01), box(k, x0, y, 0.6, len, y1 - y0, 0.01)]));
+  }
+  return base.subtract(k.Manifold.cylinder(1.8, 1.8, 1.8, SEG).translate([dimpleX, L.outerW / 2 + y0 - 4, -1]));
+}
+
+/** Posts under the lid that keep the board down while plugs are pushed in from below: [x, gap above the board]. */
+function addHoldDowns(k: Kernel, lid: Manifold, L: { outerW: number; innerW: number; fit: number; above: number }, y0: number, posts: [number, number][]): Manifold {
+  const w = L.innerW / 2 - L.fit - y0;
+  for (const [x, gap] of posts) {
+    for (const y of [L.outerW / 2 + y0, L.outerW / 2 - y0 - w]) lid = lid.add(box(k, x, y, 2 - 0.01, 5, w, L.above - gap + 0.01));
+  }
+  return lid;
+}
+
 function boardCase(k: Kernel, v: Values): Manifold {
   const L = caseLayout(v);
   const board = CASE_BOARDS[String(v.board)] ?? CASE_BOARDS.custom;
@@ -229,6 +255,11 @@ function boardCase(k: Kernel, v: Values): Manifold {
     const w = Math.min(u.w, L.innerW - 1);
     base = base.subtract(xOpening(k, -1, L.wall + 1, L.outerW / 2 + u.y, usbZ, w, u.h ?? USB_H, 2));
   }
+  // Slots under the pins: from beside the rest out to the wall, so rows 0.9 and 1 inch apart both fit.
+  const [pin0, pinEnd] = board.pins ?? [1, L.length - 1];
+  const pin1 = Math.max(pin0 + 5, Math.min(pinEnd, L.length - 1));
+  const pinY = Math.min(L.railW / 2 + 0.4, L.innerW / 2 - 3);
+  if (on(v, "pinSlots")) base = cutPinSlots(k, base, L, L.boardX + pin0, L.boardX + pin1, pinY, L.innerW / 2, L.boardX + pin0 + 4);
   // Slot in the far end wall for the jumper wires.
   if (on(v, "wireSlot")) {
     const h = Math.max(3, L.under - 3);
@@ -266,6 +297,7 @@ function boardCase(k: Kernel, v: Values): Manifold {
   const lipOuter = roundedRect(k, L.wall + L.fit, L.wall + L.fit, L.innerL - 2 * L.fit, L.innerW - 2 * L.fit, 1);
   const lipInner = roundedRect(k, L.wall + L.fit + LIP, L.wall + L.fit + LIP, L.innerL - 2 * (L.fit + LIP), L.innerW - 2 * (L.fit + LIP), 0.5);
   lid = lid.add(lipOuter.subtract(lipInner).extrude(LIP_H).translate([0, 0, 2 - 0.01]));
+  if (on(v, "pinSlots")) lid = addHoldDowns(k, lid, L, Math.min(L.rows / 2 - 1, L.innerW / 2 - L.fit - 2), [[L.boardX + pin0 + 9, 1.8], [L.boardX + pin1 - 10, 1.8]]);
   // Lid features. Flipping the lid over the X axis keeps X and mirrors Y; everything is centred in Y.
   if (L.oled) {
     const [ww, wh] = OLED.window;
@@ -361,6 +393,9 @@ function camCase(k: Kernel, v: Values): Manifold {
   const usbZ = L.boardZ + PCB + 1.6;
   const usbW = Math.min(L.usbWidth, L.innerW - 2);
   base = base.subtract(xOpening(k, -1, L.wall + 1, L.outerW / 2, usbZ, usbW, USB_H_TWO, 2));
+  // Optional slots in the floor under both pin rows, so jumper wires plug in from below.
+  const pinSlots = on(v, "pinSlots");
+  if (pinSlots) base = cutPinSlots(k, base, L, L.boardX + 9.1, L.boardX + L.length - 5.9, L.width / 2 - 2.95, L.innerW / 2, L.boardX + 11);
   // Optional way out for the microSD card: its socket is under the board and opens
   // towards the antenna, so the slot is in the far end wall.
   if (L.sdSlot) {
@@ -397,6 +432,9 @@ function camCase(k: Kernel, v: Values): Manifold {
   const lipOuter = roundedRect(k, L.wall + L.fit, L.wall + L.fit, L.innerL - 2 * L.fit, L.innerW - 2 * L.fit, 1);
   const lipInner = roundedRect(k, L.wall + L.fit + LIP, L.wall + L.fit + LIP, L.innerL - 2 * (L.fit + LIP), L.innerW - 2 * (L.fit + LIP), 0.5);
   lid = lid.add(lipOuter.subtract(lipInner).extrude(LIP_H).translate([0, 0, 2 - 0.01]));
+  // Posts that keep the board down while plugs are pushed in from below: on the bare
+  // corners beside the USB sockets, and just over the soldered pin ends at the antenna.
+  if (pinSlots) lid = addHoldDowns(k, lid, L, L.width / 2 - 3, [[L.boardX + 0.8, 0.3], [L.boardX + L.length - 10, 1.8]]);
   // Camera lens hole in the lid.
   lid = lid.subtract(k.Manifold.cylinder(10, L.lensD / 2, L.lensD / 2, SEG).translate([L.lensX, L.lensY, -1]));
   parts.push(lid.translate([0, ly, 0]));
@@ -1432,6 +1470,7 @@ export const PART_DEFS: PartDef[] = [
       { key: "stickHole", kind: "number", value: 24, min: 18, max: 26, step: 0.5 },
       { key: "stickDrop", kind: "number", value: 10, min: 4, max: 20, step: 0.5 },
       { key: "wireSlot", kind: "bool", value: true },
+      { key: "pinSlots", kind: "bool", value: false },
       { key: "vents", kind: "bool", value: true },
       { key: "tabs", kind: "bool", value: false },
     ],
@@ -1589,6 +1628,7 @@ export const PART_DEFS: PartDef[] = [
       { key: "lensOffset", kind: "number", value: 16, min: -30, max: 30, step: 0.5 },
       { key: "usbWidth", kind: "number", value: 27, min: 10, max: 36, step: 0.5 },
       { key: "sdSlot", kind: "bool", value: true },
+      { key: "pinSlots", kind: "bool", value: false },
       { key: "vents", kind: "bool", value: true },
       { key: "tabs", kind: "bool", value: false },
     ],
