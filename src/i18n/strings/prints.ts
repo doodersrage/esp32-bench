@@ -110,6 +110,9 @@ export const PRINTS_UI = defineStrings({
     "board.esp32-doit": "ESP32 DevKit V1 (DOIT), 30 pin",
     "board.esp32s3": "ESP32-S3-DevKitC-1",
     "board.esp32c3-supermini": "ESP32-C3 SuperMini",
+    "board.esp32c6": "ESP32-C6-DevKitC-1",
+    "board.esp32c3": "ESP32-C3-DevKitM-1",
+    "board.xiao": "Seeed Studio XIAO",
     "board.custom": "Another board: enter its size",
     "name.chassis-plate": "Robot car chassis plate",
     "sum.chassis-plate":
@@ -138,15 +141,15 @@ export const PRINTS_UI = defineStrings({
     "note.balance-deck": "Put the board and motor driver on the middle deck and the battery holder on the top one, for a frame about 20 cm tall.",
     "name.case-esp32": "Case for the ESP32-DevKitC",
     "sum.case-esp32":
-      "A two-part case for the 38-pin ESP32-DevKitC and its clones, with room under the board for jumper wire plugs, a slot for the wires, vents and an opening for the USB plug.",
+      "A two-part case for the 38-pin ESP32-DevKitC and its clones, with room under the board for jumper wire plugs, a slot for the wires, vents and an opening for the USB plug. Takes the 38-pin DevKitC or the 30-pin ESP32.",
     "name.case-esp32-doit": "Case for the ESP32 DevKit V1 (DOIT)",
     "sum.case-esp32-doit": "The same case for the 30-pin DOIT board, whose pin rows are 0.9 inch apart.",
     "name.case-esp32s3": "Case for the ESP32-S3-DevKitC-1",
-    "sum.case-esp32s3": "The case for the S3 DevKitC-1, with one wide opening for both of its USB-C sockets.",
+    "sum.case-esp32s3": "The case for the S3 DevKitC-1, with one wide opening for both of its USB-C sockets. Sized to Espressif's drawing, antenna included; the S2-DevKitC-1 has the same outline. For a shorter clone, change the length in the part maker.",
     "name.case-esp32c3-supermini": "Case for the ESP32-C3 SuperMini",
     "sum.case-esp32c3-supermini": "A small case for the 22.5 × 18 mm SuperMini, with tabs that bolt to the robot plates' 10 mm grid.",
     "name.case-esp32-oled": "Case with a display window",
-    "sum.case-esp32-oled": "The DevKitC case with a window and screw holes in the lid for a 0.96 inch SSD1306 OLED, mounted under the lid.",
+    "sum.case-esp32-oled": "The DevKitC case with a window and screw holes in the lid for a 0.96 inch SSD1306 OLED, mounted under the lid. Takes the 38-pin DevKitC or the 30-pin ESP32.",
     "hw.case-esp32-oled": "4 M2 screws, 6 mm, and nuts",
     "note.case-esp32-oled":
       "Screw the display under the lid, glass toward the window. The case is taller than the plain one to leave room for the display's pins and the jumper plugs on them. The board sits on a frame between its pin rows; a dab of hot glue keeps it there.",
@@ -170,7 +173,7 @@ export const PRINTS_UI = defineStrings({
     "note.fit-test":
       "Push the peg into each square pocket. The one marked with one dot is 0.1 mm bigger each side, two dots 0.2 mm, three dots 0.3 mm. The tightest pocket the peg slides into by hand is your lid fit: set it in the part maker before printing a case (0.2 mm is the default). Of the three small holes, the biggest (3.4 mm) should take an M3 bolt freely, the middle one (2.6 mm) should let an M3 screw cut its own thread, and the smallest (2.3 mm) takes an M2 screw. The big hole should hold an HC-SR04 transducer. If the bolt hole is tight, your printer prints holes small; print the parts with a little more clearance.",
     "name.remote-case": "Remote control case",
-    "sum.remote-case": "A handheld case for the robot car's joystick remote: the DevKitC inside, the thumb joystick on four posts under the lid with its stick through the top, and an opening for the USB cable.",
+    "sum.remote-case": "A handheld case for the robot car's joystick remote: the DevKitC inside, the thumb joystick on four posts under the lid with its stick through the top, and an opening for the USB cable. Takes the 38-pin DevKitC or the 30-pin ESP32.",
     "hw.remote-case": "4 M3 screws, 6 to 8 mm, to hold the joystick",
     "note.remote-case":
       "Screw the joystick's board to the four posts under the lid, stick up through the hole; the screws cut their own thread in the posts. Joystick boards differ: if your holes are not about 27 × 20 mm apart, or the stick sits too low, change the joystick settings in the part maker. Power it from a power bank through the USB opening.",
@@ -223,11 +226,11 @@ export const PRINTS_UI = defineStrings({
     "sum.case-esp32s3-oled": "The ESP32-S3-DevKitC-1 case with a window and screw holes in the lid for a 0.96 inch SSD1306 OLED.",
     "hw.case-esp32s3-oled": "4 M2 screws, 6 mm, and nuts",
     "name.case-esp32-button": "Case with a button hole",
-    "sum.case-esp32-button": "The DevKitC case with a 12 mm hole in the lid for a panel push button.",
+    "sum.case-esp32-button": "The DevKitC case with a 12 mm hole in the lid for a panel push button. Takes the 38-pin DevKitC or the 30-pin ESP32.",
     "hw.case-esp32-button": "A 12 mm panel push button",
     "note.case-esp32-button": "Fit the button through the lid and tighten its nut from inside before you wire it. The case is taller than the plain one to leave room for the button's body. For another size of button, change the hole in the part maker.",
     "name.case-esp32-oled-button": "Case with a display and a button",
-    "sum.case-esp32-oled-button": "The DevKitC case with a window for a 0.96 inch OLED and a 12 mm hole for a panel push button, side by side in the lid.",
+    "sum.case-esp32-oled-button": "The DevKitC case with a window for a 0.96 inch OLED and a 12 mm hole for a panel push button, side by side in the lid. Takes the 38-pin DevKitC or the 30-pin ESP32.",
     "hw.case-esp32-oled-button": "4 M2 screws, 6 mm, and nuts; a 12 mm panel push button",
     "note.case-esp32-oled-button": "Screw the display under the lid, glass toward the window, and fit the button through its hole with the nut inside. Wire both before closing the case.",
     "name.pan-tilt": "Pan and tilt servo mount",
@@ -271,13 +274,13 @@ export const PRINTS_UI = defineStrings({
     "param.probeSlot": "Slot for the probe cable",
     "name.case-epaper": "Case for the e-paper temperature card",
     "sum.case-epaper":
-      "A two-part case for the ESP32-DevKitC and a 2.9 inch SPI e-paper module (SSD1680), with a display window and M2 holes in the lid, a USB opening and a slot for the DS18B20 probe cable.",
+      "A two-part case for the ESP32-DevKitC and a 2.9 inch SPI e-paper module (SSD1680), with a display window and M2 holes in the lid, a USB opening and a slot for the DS18B20 probe cable. Takes the 38-pin or 30-pin ESP32, or an ESP32-S3.",
     "hw.case-epaper": "4 M2 screws, 6 mm, and nuts",
     "note.case-epaper":
       "Screw the e-paper module under the lid with the glass facing the window. The board sits on a frame at the USB end, with room at the far end for the display cable, the pull-up resistor and the jumper wires. The slot in the far end lets the DS18B20 probe cable out.",
     "name.case-epaper-lafvin": "Case for the LAFVIN 2.9 inch e-paper module",
     "sum.case-epaper-lafvin":
-      "A variation of the e-paper case for the 90.5 × 38 mm LAFVIN 2.9 inch 4-color SPI module: 1 mm longer inside, 6 mm taller for the rear 2×20 header, and without the Waveshare screw holes.",
+      "A variation of the e-paper case for the 90.5 × 38 mm LAFVIN 2.9 inch 4-color SPI module: 1 mm longer inside, 6 mm taller for the rear 2×20 header, and without the Waveshare screw holes. Takes the 38-pin or 30-pin ESP32, or an ESP32-S3.",
     "hw.case-epaper-lafvin": "Double-sided foam tape or a dab of hot glue for the display",
     "note.case-epaper-lafvin":
       "Because the LAFVIN module uses a different corner-tab hole layout (and the manufacturer does not publish the horizontal hole spacing), the lid leaves out the screw holes: hold the module behind the window with foam tape or hot glue, or measure your holes and enter them in the part maker. Note that the 4-color panel needs its own driver library instead of the project's monochrome SSD1680 sketch.",
@@ -297,17 +300,19 @@ export const PRINTS_UI = defineStrings({
       "A two-part case for the 67.6 × 28.1 mm ESP32-S3-CAM (N16R8, OV3660): a wide opening for both USB-C ports, a microSD slot, vents and a lens hole in the lid.",
     "hw.case-esp32s3-cam": "Nothing: the lid presses on",
     "note.case-esp32s3-cam":
-      "The board rests on a frame between its pin rows with both USB-C ports at the open end. Check the lens position on your board before printing: if the OV3660 sits closer to or farther from the USB end, adjust the lens offset in the part maker.",
+      "The board rests on a frame between its pin rows with both USB-C ports at the open end. The microSD card goes in through the slot in the opposite end, under the antenna; it sits a few millimetres deep, so use tweezers. The lens hole is placed for the GOOUUU ESP32-S3-CAM V1.5. Other boards may differ: measure from the USB end to the lens and adjust the lens offset in the part maker.",
     "part.cam-case-sealed": "Sealed camera case",
+    "param.plugRoom": "Room for the USB plug",
     "param.glandHole": "Cable gland hole",
     "param.windowPocket": "Lens disc pocket diameter",
+    "param.cornerRest": "Rest the board on its corners",
     "name.case-esp32s3-cam-sealed": "Weather-resistant case for the ESP32-S3-CAM",
     "sum.case-esp32s3-cam-sealed":
       "A bolted, gasketed enclosure for the 67.6 × 28.1 mm ESP32-S3-CAM (OV3660): thick 4 mm walls, no vents, a PG7 cable gland hole, an O-ring groove around the rim, and a recessed pocket for a clear lens disc.",
     "hw.case-esp32s3-cam-sealed":
-      "4 M3 screws (10–12 mm), a PG7 cable gland, 2 mm silicone O-ring cord (or RTV silicone), and a 22 mm clear acrylic or glass disc",
+      "4 M3 screws (10–12 mm), a USB-C pigtail cable, a PG7 cable gland, 2 mm silicone O-ring cord (or RTV silicone), and a 22 mm clear acrylic or glass disc",
     "note.case-esp32s3-cam-sealed":
-      "Seal the 22 mm clear disc into the lid recess with silicone, lay 2 mm cord or RTV silicone in the rim groove, and tighten the four M3 corner screws evenly. Print in PETG or ASA with 4 walls and 0.16 mm layers (a thin exterior clear coat or epoxy helps seal layer lines). Rated for rain and splashes, not submersion.",
+      "Seal the 22 mm clear disc into the lid recess with silicone, lay 2 mm cord or RTV silicone in the rim groove, and tighten the four M3 corner screws evenly. Print in PETG or ASA with 4 walls and 0.16 mm layers (a thin exterior clear coat or epoxy helps seal layer lines). Power: a USB plug does not fit through a PG7 gland. Use a USB-C pigtail (a plug on a cable with bare ends): plug it in, lead the bare ends out through the gland and wire them to your 5 V supply. Flash the board before you close the case. The lens hole is placed for the GOOUUU ESP32-S3-CAM V1.5. Other boards may differ: measure from the USB end to the lens and adjust the lens offset in the part maker. Meant for rain and splashes, but not water-tested: test it empty with a paper towel inside first. Not for submersion.",
     "part.board-case-sealed": "Sealed board case",
     "part.epaper-case-sealed": "Sealed e-paper case",
     "param.twoGlands": "Second cable gland hole on the far end",
@@ -317,28 +322,28 @@ export const PRINTS_UI = defineStrings({
     "hw.case-esp32-cam-sealed":
       "4 M3 screws (10–12 mm), a PG7 cable gland, 2 mm silicone O-ring cord (or RTV silicone), and a 20 mm clear acrylic or glass disc",
     "note.case-esp32-cam-sealed":
-      "Seal the 20 mm clear disc into the lid recess with silicone, lay 2 mm cord or RTV silicone in the rim groove, and tighten the four M3 corner screws evenly. Print in PETG or ASA with 4 walls and 0.16 mm layers. Rated for rain and splashes, not submersion.",
+      "Seal the 20 mm clear disc into the lid recess with silicone, lay 2 mm cord or RTV silicone in the rim groove, and tighten the four M3 corner screws evenly. Print in PETG or ASA with 4 walls and 0.16 mm layers. Flash the board first: it has no USB port. Then lead the 5 V and GND wires in through the gland and push them onto the pins under the board. The ESP32-CAM-MB USB board does not fit; there is a separate USB case for it. The camera is taped on by hand, so check that the lens is about 10 mm from the microSD end. The lid covers the flash LED. Meant for rain and splashes, but not water-tested: test it empty with a paper towel inside first. Not for submersion.",
     "name.case-esp32-sealed": "Weather-resistant case for the ESP32-DevKitC",
     "sum.case-esp32-sealed":
-      "A bolted, gasketed junction box for outdoor ESP32 projects: thick 4 mm walls, solid lid, O-ring groove around the rim, two PG7 cable gland holes (power and sensor probe), and mounting tabs.",
+      "A bolted, gasketed junction box for outdoor ESP32 projects: thick 4 mm walls, solid lid, O-ring groove around the rim, two PG7 cable gland holes (power and sensor probe), and mounting tabs. Takes the 38-pin DevKitC or the 30-pin ESP32.",
     "hw.case-esp32-sealed":
-      "4 M3 screws (10–12 mm), 2 PG7 cable glands (or a plug for an unused hole), and 2 mm silicone O-ring cord (or RTV silicone)",
+      "4 M3 screws (10–12 mm), a USB pigtail cable, 2 PG7 cable glands (or a plug for an unused hole), and 2 mm silicone O-ring cord (or RTV silicone)",
     "note.case-esp32-sealed":
-      "Use one PG7 gland for power and the second for a DS18B20, BME280 or soil sensor cable (turn off the second gland in the part maker if you only need one). Print in PETG or ASA with 4 walls and 0.16 mm layers. Rated for rain and splashes, not submersion.",
+      "Use one PG7 gland for power and the second for a DS18B20, BME280 or soil sensor cable (turn off the second gland in the part maker if you only need one). Print in PETG or ASA with 4 walls and 0.16 mm layers. Power: a USB plug does not fit through a PG7 gland. Use a USB pigtail (a plug on a cable with bare ends) that matches your board, lead the bare ends out through the gland and wire them to your 5 V supply. Meant for rain and splashes, but not water-tested: test it empty with a paper towel inside first. Not for submersion.",
     "name.case-epaper-sealed": "Weather-resistant e-paper case (Waveshare 2.9″)",
     "sum.case-epaper-sealed":
-      "A bolted, gasketed enclosure for the ESP32-DevKitC and a Waveshare 2.9 inch SPI e-paper module: 4 mm walls, O-ring groove, PG7 cable glands, and a recessed pocket for a clear acrylic window.",
+      "A bolted, gasketed enclosure for the ESP32-DevKitC and a Waveshare 2.9 inch SPI e-paper module: 4 mm walls, O-ring groove, PG7 cable glands, and a recessed pocket for a clear acrylic window. Takes the 38-pin DevKitC or the 30-pin ESP32.",
     "hw.case-epaper-sealed":
-      "4 M3 screws (10–12 mm), 1–2 PG7 cable glands, 2 mm silicone O-ring cord (or RTV silicone), and a clear acrylic sheet cut to the lid pocket",
+      "4 M3 screws (10–12 mm), a USB pigtail cable, 1–2 PG7 cable glands, 2 mm silicone O-ring cord (or RTV silicone), and a clear acrylic sheet cut to the lid pocket",
     "note.case-epaper-sealed":
-      "Silicone-seal a 1.5 mm clear acrylic sheet (about 72.5 × 34.5 mm) into the inside pocket of the lid, tape the e-paper module behind it, and run the probe/power cables through the PG7 glands. Print in PETG or ASA with 4 walls and 0.16 mm layers. Great for a porch, shed or greenhouse; not for submersion.",
+      "Silicone-seal a 1.5 mm clear acrylic sheet (about 72.5 × 34.5 mm) into the inside pocket of the lid, tape the e-paper module behind it, and run the probe/power cables through the PG7 glands. Print in PETG or ASA with 4 walls and 0.16 mm layers. Great for a porch, shed or greenhouse. Power: a USB plug does not fit through a PG7 gland. Use a USB pigtail (a plug on a cable with bare ends) that matches your board, lead the bare ends out through the gland and wire them to your 5 V supply. Meant for rain and splashes, but not water-tested: test it empty with a paper towel inside first. Not for submersion.",
     "name.case-epaper-lafvin-sealed": "Weather-resistant e-paper case (LAFVIN 2.9″)",
     "sum.case-epaper-lafvin-sealed":
-      "The bolted, gasketed e-paper case sized for the 90.5 × 38 mm LAFVIN 2.9 inch 4-color module: 1 mm longer inside and 6 mm taller for the rear 2×20 header.",
+      "The bolted, gasketed e-paper case sized for the 90.5 × 38 mm LAFVIN 2.9 inch 4-color module: 6 mm taller inside for the rear 2×20 header. Takes the 38-pin DevKitC or the 30-pin ESP32.",
     "hw.case-epaper-lafvin-sealed":
-      "4 M3 screws (10–12 mm), 1–2 PG7 cable glands, 2 mm silicone O-ring cord (or RTV silicone), and a clear acrylic sheet cut to the lid pocket",
+      "4 M3 screws (10–12 mm), a USB pigtail cable, 1–2 PG7 cable glands, 2 mm silicone O-ring cord (or RTV silicone), and a clear acrylic sheet cut to the lid pocket",
     "note.case-epaper-lafvin-sealed":
-      "Same sealed build as the Waveshare version, with extra room inside for the LAFVIN PCB and rear 2×20 header. Print in PETG or ASA with 4 walls and 0.16 mm layers. Great for a porch, shed or greenhouse; not for submersion.",
+      "Same sealed build as the Waveshare version, with extra room inside for the LAFVIN PCB and rear 2×20 header. Print in PETG or ASA with 4 walls and 0.16 mm layers. Great for a porch, shed or greenhouse. Power: a USB plug does not fit through a PG7 gland. Use a USB pigtail (a plug on a cable with bare ends) that matches your board, lead the bare ends out through the gland and wire them to your 5 V supply. Meant for rain and splashes, but not water-tested: test it empty with a paper towel inside first. Not for submersion.",
     "param.wallMount": "Keyhole ears for wall mounting",
     "name.case-epaper-lafvin-wall": "Wall-mount case for the LAFVIN 2.9″ e-paper & 30-pin ESP32",
     "sum.case-epaper-lafvin-wall":
@@ -346,6 +351,46 @@ export const PRINTS_UI = defineStrings({
     "hw.case-epaper-lafvin-wall": "2 wall screws (3.5–4 mm shaft, head under 7.5 mm) and double-sided foam tape for the display",
     "note.case-epaper-lafvin-wall":
       "Mount two screws level on the wall, drop the top keyhole ears over the heads, and slide down to lock. Fits the 30-pin ESP32 DevKit V1 by default (switch to 38-pin DevKitC in the part maker if needed). USB power exits the side end.",
+    "name.case-epaper-lafvin-wall-s3": "Wall-mount case for the LAFVIN 2.9″ e-paper & ESP32-S3",
+    "sum.case-epaper-lafvin-wall-s3":
+      "The wall-mount e-paper case with a wide opening for both USB-C ports of the ESP32-S3-DevKitC-1 (44 pin). The 30-pin ESP32 fits it too.",
+    "hw.case-epaper-lafvin-wall-s3": "2 wall screws (3.5–4 mm shaft, head under 7.5 mm) and double-sided foam tape for the display",
+    "note.case-epaper-lafvin-wall-s3":
+      "Mount two screws level on the wall, drop the top keyhole ears over the heads, and slide down to lock. The USB cable leaves at the side end. The ESP32-S3-CAM fits too, with its camera hidden.",
+    "param.wireRoom": "Room beside the display for its plug",
+    "param.stackGap": "Gap between the two boards",
+    "param.flashHole": "Hole for the flash LED",
+    "part.cam-mb-case": "ESP32-CAM case with USB",
+    "name.case-esp32c6": "Case for the ESP32-C6-DevKitC-1",
+    "sum.case-esp32c6": "The case for the C6 DevKitC-1, antenna included, with one wide opening for both of its USB-C sockets.",
+    "name.case-esp32c3": "Case for the ESP32-C3-DevKitM-1",
+    "sum.case-esp32c3": "The case for the 30-pin C3 DevKitM-1, antenna included.",
+    "name.case-xiao": "Case for the Seeed Studio XIAO",
+    "sum.case-xiao": "A small case for the 21 × 17.8 mm XIAO ESP32-C3 or ESP32-S3, with tabs that bolt to the robot plates' 10 mm grid. There is no hole for an external antenna: keep the stick-on antenna inside.",
+    "name.case-tft-2in-s3": "Case for the ESP32-S3 & 2.0″ ST7789 TFT",
+    "sum.case-tft-2in-s3": "The 2.0 inch TFT case with room for the ESP32-S3-DevKitC-1 and a wide opening for both of its USB-C sockets.",
+    "hw.case-tft-2in-s3": "Double-sided foam tape or a dab of hot glue for the display",
+    "note.case-tft-2in-s3": "The GMT020-02-8P listing does not publish the mounting hole spacing, so the lid omits the screw holes: attach the display behind the window with foam tape or hot glue, or measure your holes and window offset and enter them in the part maker.",
+    "name.case-led-matrix": "Case for the scrolling LED matrix",
+    "sum.case-led-matrix": "A two-part case for a 4-in-1 MAX7219 matrix (FC-16 style, 128 to 131 mm long, 32 mm wide) with the ESP32 or ESP32-S3 behind it and room at the end for the matrix's plug.",
+    "hw.case-led-matrix": "Hot glue or foam tape to hold the matrix",
+    "note.case-led-matrix": "Lay the matrix in the lid with its LEDs in the window and the DIN plug in the free space at the end away from the USB opening, and fix its edges with a little hot glue. The case stands on its long side. If yours is more than about 14 mm deep, raise the space above the board in the part maker.",
+    "name.case-esp32-cam-usb": "USB case for the AI-Thinker ESP32-CAM",
+    "sum.case-esp32-cam-usb": "A case for an ESP32-CAM plugged into its ESP32-CAM-MB USB board: openings for the USB plug, the lens, the flash LED, the microSD card and both buttons. Indoor use.",
+    "hw.case-esp32-cam-usb": "Nothing: the lid presses on",
+    "note.case-esp32-cam-usb": "Plug the two boards together, then lower them in with the USB socket at the wide opening and the microSD end against the far wall. Press IO0 and RST through the side slots with a paperclip. The camera is taped on by hand: check that its lens is about 10 mm from the microSD end, or change the lens offset in the part maker.",
+    "name.case-esp32s3-sealed": "Weather-resistant case for the ESP32-S3",
+    "sum.case-esp32s3-sealed": "The bolted, gasketed junction box made longer for the ESP32-S3-DevKitC-1, with room inside for a USB plug and two PG7 cable gland holes.",
+    "hw.case-esp32s3-sealed": "4 M3 screws (10–12 mm), a USB pigtail cable, 2 PG7 cable glands (or a plug for an unused hole), and 2 mm silicone O-ring cord (or RTV silicone)",
+    "note.case-esp32s3-sealed": "Use one PG7 gland for power and the second for a DS18B20, BME280 or soil sensor cable (turn off the second gland in the part maker if you only need one). Print in PETG or ASA with 4 walls and 0.16 mm layers. Power: a USB plug does not fit through a PG7 gland. Use a USB pigtail (a plug on a cable with bare ends) that matches your board, lead the bare ends out through the gland and wire them to your 5 V supply. Meant for rain and splashes, but not water-tested: test it empty with a paper towel inside first. Not for submersion.",
+    "name.case-epaper-sealed-s3": "Weather-resistant e-paper case for the ESP32-S3 (Waveshare 2.9″)",
+    "sum.case-epaper-sealed-s3": "The bolted, gasketed Waveshare e-paper case made longer for the ESP32-S3-DevKitC-1.",
+    "hw.case-epaper-sealed-s3": "4 M3 screws (10–12 mm), a USB pigtail cable, 1–2 PG7 cable glands, 2 mm silicone O-ring cord (or RTV silicone), and a clear acrylic sheet cut to the lid pocket",
+    "note.case-epaper-sealed-s3": "Silicone-seal a 1.5 mm clear acrylic sheet (about 72.5 × 34.5 mm) into the inside pocket of the lid, tape the e-paper module behind it, and run the probe/power cables through the PG7 glands. Print in PETG or ASA with 4 walls and 0.16 mm layers. Great for a porch, shed or greenhouse. Power: a USB plug does not fit through a PG7 gland. Use a USB pigtail (a plug on a cable with bare ends) that matches your board, lead the bare ends out through the gland and wire them to your 5 V supply. Meant for rain and splashes, but not water-tested: test it empty with a paper towel inside first. Not for submersion.",
+    "name.case-epaper-lafvin-sealed-s3": "Weather-resistant e-paper case for the ESP32-S3 (LAFVIN 2.9″)",
+    "sum.case-epaper-lafvin-sealed-s3": "The bolted, gasketed LAFVIN e-paper case made longer for the ESP32-S3-DevKitC-1.",
+    "hw.case-epaper-lafvin-sealed-s3": "4 M3 screws (10–12 mm), a USB pigtail cable, 1–2 PG7 cable glands, 2 mm silicone O-ring cord (or RTV silicone), and a clear acrylic sheet cut to the lid pocket",
+    "note.case-epaper-lafvin-sealed-s3": "Same sealed build as the Waveshare version, with extra room inside for the LAFVIN PCB and rear 2×20 header. Print in PETG or ASA with 4 walls and 0.16 mm layers. Great for a porch, shed or greenhouse. Power: a USB plug does not fit through a PG7 gland. Use a USB pigtail (a plug on a cable with bare ends) that matches your board, lead the bare ends out through the gland and wire them to your 5 V supply. Meant for rain and splashes, but not water-tested: test it empty with a paper towel inside first. Not for submersion.",
   },
   es: {
     title: "Piezas imprimibles en 3D para proyectos con ESP32",
@@ -448,6 +493,9 @@ export const PRINTS_UI = defineStrings({
     "board.esp32-doit": "ESP32 DevKit V1 (DOIT), 30 pines",
     "board.esp32s3": "ESP32-S3-DevKitC-1",
     "board.esp32c3-supermini": "ESP32-C3 SuperMini",
+    "board.esp32c6": "ESP32-C6-DevKitC-1",
+    "board.esp32c3": "ESP32-C3-DevKitM-1",
+    "board.xiao": "Seeed Studio XIAO",
     "board.custom": "Otra placa: introduce su tamaño",
     "name.chassis-plate": "Base de chasis de coche robot",
     "sum.chassis-plate":
@@ -476,15 +524,15 @@ export const PRINTS_UI = defineStrings({
     "note.balance-deck": "Pon la placa y el driver de motores en el piso del medio y el portapilas en el de arriba, para un marco de unos 20 cm de alto.",
     "name.case-esp32": "Caja para la ESP32-DevKitC",
     "sum.case-esp32":
-      "Una caja de dos piezas para la ESP32-DevKitC de 38 pines y sus clones, con espacio bajo la placa para los conectores de los cables dupont, una ranura para los cables, ventilación y una abertura para el conector USB.",
+      "Una caja de dos piezas para la ESP32-DevKitC de 38 pines y sus clones, con espacio bajo la placa para los conectores de los cables dupont, una ranura para los cables, ventilación y una abertura para el conector USB. Sirve para la DevKitC de 38 pines y la ESP32 de 30 pines.",
     "name.case-esp32-doit": "Caja para la ESP32 DevKit V1 (DOIT)",
     "sum.case-esp32-doit": "La misma caja para la placa DOIT de 30 pines, cuyas filas de pines están a 0.9 pulgadas.",
     "name.case-esp32s3": "Caja para la ESP32-S3-DevKitC-1",
-    "sum.case-esp32s3": "La caja para la S3 DevKitC-1, con una abertura ancha para sus dos conectores USB-C.",
+    "sum.case-esp32s3": "La caja para la S3 DevKitC-1, con una abertura ancha para sus dos conectores USB-C. Con las medidas del plano de Espressif, antena incluida; la S2-DevKitC-1 tiene el mismo contorno. Para un clon más corto, cambia el largo en el creador de piezas.",
     "name.case-esp32c3-supermini": "Caja para la ESP32-C3 SuperMini",
     "sum.case-esp32c3-supermini": "Una caja pequeña para la SuperMini de 22.5 × 18 mm, con pestañas que se atornillan a la cuadrícula de 10 mm de las bases de los robots.",
     "name.case-esp32-oled": "Caja con ventana para pantalla",
-    "sum.case-esp32-oled": "La caja de la DevKitC con una ventana y agujeros para tornillos en la tapa para un OLED SSD1306 de 0.96 pulgadas, montado bajo la tapa.",
+    "sum.case-esp32-oled": "La caja de la DevKitC con una ventana y agujeros para tornillos en la tapa para un OLED SSD1306 de 0.96 pulgadas, montado bajo la tapa. Sirve para la DevKitC de 38 pines y la ESP32 de 30 pines.",
     "hw.case-esp32-oled": "4 tornillos M2 de 6 mm con tuerca",
     "note.case-esp32-oled":
       "Atornilla la pantalla bajo la tapa, con el cristal hacia la ventana. La caja es más alta que la normal para dejar sitio a los pines de la pantalla y a los conectores dupont que van en ellos. La placa se apoya en un marco entre sus filas de pines; un poco de cola caliente la mantiene en su sitio.",
@@ -508,7 +556,7 @@ export const PRINTS_UI = defineStrings({
     "note.fit-test":
       "Mete la espiga en cada hueco cuadrado. El marcado con un punto es 0.1 mm más grande por lado; dos puntos, 0.2 mm; tres puntos, 0.3 mm. El hueco más justo en el que la espiga entra a mano es tu ajuste de tapa: ponlo en el creador de piezas antes de imprimir una caja (por defecto es 0.2 mm). De los tres agujeros pequeños, el más grande (3.4 mm) debe dejar pasar un tornillo M3 sin esfuerzo, en el del medio (2.6 mm) un tornillo M3 debe hacerse su propia rosca, y el más pequeño (2.3 mm) admite un tornillo M2. El agujero grande debe sujetar un transductor del HC-SR04. Si el agujero del tornillo queda apretado, tu impresora imprime los agujeros pequeños; imprime las piezas con un poco más de holgura.",
     "name.remote-case": "Caja para el mando",
-    "sum.remote-case": "Una caja de mano para el mando con joystick del coche robot: la DevKitC dentro, el joystick de pulgar sobre cuatro postes bajo la tapa con la palanca asomando por arriba, y una abertura para el cable USB.",
+    "sum.remote-case": "Una caja de mano para el mando con joystick del coche robot: la DevKitC dentro, el joystick de pulgar sobre cuatro postes bajo la tapa con la palanca asomando por arriba, y una abertura para el cable USB. Sirve para la DevKitC de 38 pines y la ESP32 de 30 pines.",
     "hw.remote-case": "4 tornillos M3 de 6 a 8 mm para sujetar el joystick",
     "note.remote-case":
       "Atornilla la placa del joystick a los cuatro postes bajo la tapa, con la palanca hacia arriba por el agujero; los tornillos se hacen su propia rosca en los postes. Las placas de joystick varían: si tus agujeros no están a unos 27 × 20 mm entre sí, o la palanca queda demasiado baja, cambia los ajustes del joystick en el creador de piezas. Aliméntalo con una batería USB por la abertura USB.",
@@ -561,11 +609,11 @@ export const PRINTS_UI = defineStrings({
     "sum.case-esp32s3-oled": "La caja del ESP32-S3-DevKitC-1 con una ventana y agujeros en la tapa para una OLED SSD1306 de 0,96 pulgadas.",
     "hw.case-esp32s3-oled": "4 tornillos M2 de 6 mm con tuerca",
     "name.case-esp32-button": "Caja con agujero para un botón",
-    "sum.case-esp32-button": "La caja del DevKitC con un agujero de 12 mm en la tapa para un pulsador de panel.",
+    "sum.case-esp32-button": "La caja del DevKitC con un agujero de 12 mm en la tapa para un pulsador de panel. Sirve para la DevKitC de 38 pines y la ESP32 de 30 pines.",
     "hw.case-esp32-button": "Un pulsador de panel de 12 mm",
     "note.case-esp32-button": "Pasa el botón por la tapa y aprieta su tuerca por dentro antes de cablearlo. La caja es más alta que la normal para dejar sitio al cuerpo del botón. Para otro tamaño de botón, cambia el agujero en el creador de piezas.",
     "name.case-esp32-oled-button": "Caja con pantalla y botón",
-    "sum.case-esp32-oled-button": "La caja del DevKitC con una ventana para una OLED de 0,96 pulgadas y un agujero de 12 mm para un pulsador de panel, uno junto al otro en la tapa.",
+    "sum.case-esp32-oled-button": "La caja del DevKitC con una ventana para una OLED de 0,96 pulgadas y un agujero de 12 mm para un pulsador de panel, uno junto al otro en la tapa. Sirve para la DevKitC de 38 pines y la ESP32 de 30 pines.",
     "hw.case-esp32-oled-button": "4 tornillos M2 de 6 mm con tuerca; un pulsador de panel de 12 mm",
     "note.case-esp32-oled-button": "Atornilla la pantalla bajo la tapa, con el cristal hacia la ventana, y pasa el botón por su agujero con la tuerca por dentro. Cablea los dos antes de cerrar la caja.",
     "name.pan-tilt": "Soporte de giro e inclinación para servos",
@@ -609,13 +657,13 @@ export const PRINTS_UI = defineStrings({
     "param.probeSlot": "Ranura para el cable de la sonda",
     "name.case-epaper": "Caja para la tarjeta de temperatura con e-paper",
     "sum.case-epaper":
-      "Una caja de dos piezas para la ESP32-DevKitC y un módulo e-paper SPI de 2.9 pulgadas (SSD1680), con ventana y agujeros M2 en la tapa, abertura USB y ranura para el cable de la sonda DS18B20.",
+      "Una caja de dos piezas para la ESP32-DevKitC y un módulo e-paper SPI de 2.9 pulgadas (SSD1680), con ventana y agujeros M2 en la tapa, abertura USB y ranura para el cable de la sonda DS18B20. Sirve para la ESP32 de 38 o 30 pines y para la ESP32-S3.",
     "hw.case-epaper": "4 tornillos M2 de 6 mm con tuerca",
     "note.case-epaper":
       "Atornilla el módulo e-paper bajo la tapa, con el cristal hacia la ventana. La placa se apoya en un marco en el extremo USB, con espacio al otro lado para el cable de la pantalla, la resistencia pull-up y los cables dupont. La ranura del extremo deja salir el cable de la sonda DS18B20.",
     "name.case-epaper-lafvin": "Caja para el módulo e-paper LAFVIN de 2.9 pulgadas",
     "sum.case-epaper-lafvin":
-      "Una variante de la caja e-paper para el módulo SPI LAFVIN de 2.9 pulgadas y 4 colores (90.5 × 38 mm): 1 mm más larga, 6 mm más alta para el conector trasero 2×20 y sin los agujeros de Waveshare.",
+      "Una variante de la caja e-paper para el módulo SPI LAFVIN de 2.9 pulgadas y 4 colores (90.5 × 38 mm): 1 mm más larga, 6 mm más alta para el conector trasero 2×20 y sin los agujeros de Waveshare. Sirve para la ESP32 de 38 o 30 pines y para la ESP32-S3.",
     "hw.case-epaper-lafvin": "Cinta de espuma de doble cara o cola caliente para la pantalla",
     "note.case-epaper-lafvin":
       "Como el módulo LAFVIN usa una disposición de agujeros distinta (y el fabricante no publica la separación horizontal), la tapa no incluye agujeros para tornillos: sujeta la pantalla detrás de la ventana con cinta de espuma o cola caliente, o mide los agujeros e introdúcelos en el creador de piezas. Ten en cuenta que este panel de 4 colores necesita su propia librería en lugar del sketch monocromo SSD1680.",
@@ -635,48 +683,50 @@ export const PRINTS_UI = defineStrings({
       "Una caja de dos piezas para la ESP32-S3-CAM de 67.6 × 28.1 mm (N16R8, OV3660): abertura ancha para ambos puertos USB-C, ranura microSD, ventilación y agujero para el objetivo en la tapa.",
     "hw.case-esp32s3-cam": "Nada: la tapa encaja a presión",
     "note.case-esp32s3-cam":
-      "La placa se apoya en un marco entre sus filas de pines, con ambos puertos USB-C en el extremo abierto. Comprueba la posición del objetivo en tu placa antes de imprimir: si el OV3660 queda más cerca o lejos del USB, ajusta el desplazamiento en el creador de piezas.",
+      "La placa se apoya en un marco entre sus filas de pines, con ambos puertos USB-C en el extremo abierto. La tarjeta microSD entra por la ranura del extremo opuesto, bajo la antena; queda unos milímetros hacia dentro, así que usa pinzas. El agujero del objetivo está colocado para la GOOUUU ESP32-S3-CAM V1.5. Otras placas pueden variar: mide desde el extremo USB hasta el objetivo y ajusta el desplazamiento en el creador de piezas.",
     "part.cam-case-sealed": "Caja sellada para cámara",
+    "param.plugRoom": "Espacio para el conector USB",
     "param.glandHole": "Agujero para prensaestopas",
     "param.windowPocket": "Diámetro del hueco para el cristal",
-    "name.case-esp32s3-cam-sealed": "Caja estanca para la ESP32-S3-CAM",
+    "param.cornerRest": "Apoyar la placa en sus esquinas",
+    "name.case-esp32s3-cam-sealed": "Caja resistente a la intemperie para la ESP32-S3-CAM",
     "sum.case-esp32s3-cam-sealed":
       "Una caja atornillada con junta para la ESP32-S3-CAM de 67.6 × 28.1 mm (OV3660): paredes de 4 mm, sin ventilación, agujero para prensaestopas PG7, ranura para junta tórica y rebaje para cristal protector.",
     "hw.case-esp32s3-cam-sealed":
-      "4 tornillos M3 (10–12 mm), un prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y un disco transparente de acrílico o cristal de 22 mm",
+      "4 tornillos M3 (10–12 mm), un cable USB-C con extremos pelados, un prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y un disco transparente de acrílico o cristal de 22 mm",
     "note.case-esp32s3-cam-sealed":
-      "Sella el disco de 22 mm en el rebaje interior de la tapa con silicona, coloca el cordón de 2 mm o silicona RTV en la ranura del borde y aprieta los cuatro tornillos M3 por igual. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Pensada para lluvia y salpicaduras, no para inmersión.",
+      "Sella el disco de 22 mm en el rebaje interior de la tapa con silicona, coloca el cordón de 2 mm o silicona RTV en la ranura del borde y aprieta los cuatro tornillos M3 por igual. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Alimentación: un conector USB no pasa por un prensaestopas PG7. Usa un cable USB-C con extremos pelados: conéctalo, saca los hilos por el prensaestopas y únelos a tu fuente de 5 V. Graba la placa antes de cerrar la caja. El agujero del objetivo está colocado para la GOOUUU ESP32-S3-CAM V1.5. Otras placas pueden variar: mide desde el extremo USB hasta el objetivo y ajusta el desplazamiento en el creador de piezas. Pensada para lluvia y salpicaduras, pero sin probar con agua: pruébala antes vacía, con papel de cocina dentro. No apta para inmersión.",
     "part.board-case-sealed": "Caja sellada para placa",
     "part.epaper-case-sealed": "Caja sellada para e-paper",
     "param.twoGlands": "Segundo agujero para prensaestopas en el extremo opuesto",
-    "name.case-esp32-cam-sealed": "Caja estanca para la AI-Thinker ESP32-CAM",
+    "name.case-esp32-cam-sealed": "Caja resistente a la intemperie para la AI-Thinker ESP32-CAM",
     "sum.case-esp32-cam-sealed":
       "Una caja atornillada con junta para la AI-Thinker ESP32-CAM de 40.5 × 27 mm (OV2640): paredes de 4 mm, sin ventilación, prensaestopas PG7, ranura para junta tórica y rebaje de 20 mm para cristal.",
     "hw.case-esp32-cam-sealed":
       "4 tornillos M3 (10–12 mm), un prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y un disco transparente de acrílico o cristal de 20 mm",
     "note.case-esp32-cam-sealed":
-      "Sella el disco de 20 mm en el rebaje interior con silicona, coloca el cordón en la ranura y aprieta los cuatro tornillos M3 por igual. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Pensada para lluvia y salpicaduras, no para inmersión.",
-    "name.case-esp32-sealed": "Caja estanca para la ESP32-DevKitC",
+      "Sella el disco de 20 mm en el rebaje interior con silicona, coloca el cordón en la ranura y aprieta los cuatro tornillos M3 por igual. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Graba la placa antes: no tiene puerto USB. Luego pasa los cables de 5 V y GND por el prensaestopas y conéctalos a los pines de debajo. La placa USB ESP32-CAM-MB no cabe; hay otra caja USB para ella. La cámara va pegada a mano: comprueba que el objetivo quede a unos 10 mm del extremo microSD. La tapa cubre el LED de flash. Pensada para lluvia y salpicaduras, pero sin probar con agua: pruébala antes vacía, con papel de cocina dentro. No apta para inmersión.",
+    "name.case-esp32-sealed": "Caja resistente a la intemperie para la ESP32-DevKitC",
     "sum.case-esp32-sealed":
-      "Una caja de conexiones atornillada con junta para proyectos ESP32 de exterior: paredes de 4 mm, tapa ciega, ranura para junta tórica, dos agujeros PG7 y pestañas de montaje.",
+      "Una caja de conexiones atornillada con junta para proyectos ESP32 de exterior: paredes de 4 mm, tapa ciega, ranura para junta tórica, dos agujeros PG7 y pestañas de montaje. Sirve para la DevKitC de 38 pines y la ESP32 de 30 pines.",
     "hw.case-esp32-sealed":
-      "4 tornillos M3 (10–12 mm), 2 prensaestopas PG7 (o tapón para el que no uses) y cordón de silicona de 2 mm (o silicona RTV)",
+      "4 tornillos M3 (10–12 mm), un cable USB con extremos pelados, 2 prensaestopas PG7 (o tapón para el que no uses) y cordón de silicona de 2 mm (o silicona RTV)",
     "note.case-esp32-sealed":
-      "Usa un prensaestopas PG7 para alimentación y otro para el cable de una sonda DS18B20, BME280 o humedad de suelo. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Pensada para lluvia y salpicaduras, no para inmersión.",
-    "name.case-epaper-sealed": "Caja estanca e-paper (Waveshare 2.9″)",
+      "Usa un prensaestopas PG7 para alimentación y otro para el cable de una sonda DS18B20, BME280 o humedad de suelo. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Alimentación: un conector USB no pasa por un prensaestopas PG7. Usa un cable USB con extremos pelados que encaje en tu placa, saca los hilos por el prensaestopas y únelos a tu fuente de 5 V. Pensada para lluvia y salpicaduras, pero sin probar con agua: pruébala antes vacía, con papel de cocina dentro. No apta para inmersión.",
+    "name.case-epaper-sealed": "Caja e-paper resistente a la intemperie (Waveshare 2.9″)",
     "sum.case-epaper-sealed":
-      "Una caja atornillada con junta para la ESP32-DevKitC y un módulo e-paper SPI Waveshare de 2.9 pulgadas: paredes de 4 mm, ranura tórica, prensaestopas PG7 y rebaje interior para ventana acrílica.",
+      "Una caja atornillada con junta para la ESP32-DevKitC y un módulo e-paper SPI Waveshare de 2.9 pulgadas: paredes de 4 mm, ranura tórica, prensaestopas PG7 y rebaje interior para ventana acrílica. Sirve para la DevKitC de 38 pines y la ESP32 de 30 pines.",
     "hw.case-epaper-sealed":
-      "4 tornillos M3 (10–12 mm), 1–2 prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y una lámina acrílica transparente",
+      "4 tornillos M3 (10–12 mm), un cable USB con extremos pelados, 1–2 prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y una lámina acrílica transparente",
     "note.case-epaper-sealed":
-      "Sella una lámina acrílica de 1.5 mm (aprox. 72.5 × 34.5 mm) en el rebaje interior de la tapa con silicona, pega el módulo detrás y pasa los cables por los prensaestopas PG7. Ideal para porche, cobertizo o invernadero.",
-    "name.case-epaper-lafvin-sealed": "Caja estanca e-paper (LAFVIN 2.9″)",
+      "Sella una lámina acrílica de 1.5 mm (aprox. 72.5 × 34.5 mm) en el rebaje interior de la tapa con silicona, pega el módulo detrás y pasa los cables por los prensaestopas PG7. Ideal para porche, cobertizo o invernadero. Alimentación: un conector USB no pasa por un prensaestopas PG7. Usa un cable USB con extremos pelados que encaje en tu placa, saca los hilos por el prensaestopas y únelos a tu fuente de 5 V. Pensada para lluvia y salpicaduras, pero sin probar con agua: pruébala antes vacía, con papel de cocina dentro. No apta para inmersión.",
+    "name.case-epaper-lafvin-sealed": "Caja e-paper resistente a la intemperie (LAFVIN 2.9″)",
     "sum.case-epaper-lafvin-sealed":
-      "La caja e-paper estanca adaptada al módulo LAFVIN de 2.9 pulgadas y 4 colores (90.5 × 38 mm): 1 mm más larga y 6 mm más alta para el conector trasero 2×20.",
+      "La caja e-paper con junta adaptada al módulo LAFVIN de 2.9 pulgadas y 4 colores (90.5 × 38 mm): 6 mm más alta para el conector trasero 2×20. Sirve para la DevKitC de 38 pines y la ESP32 de 30 pines.",
     "hw.case-epaper-lafvin-sealed":
-      "4 tornillos M3 (10–12 mm), 1–2 prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y una lámina acrílica transparente",
+      "4 tornillos M3 (10–12 mm), un cable USB con extremos pelados, 1–2 prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y una lámina acrílica transparente",
     "note.case-epaper-lafvin-sealed":
-      "Igual que la versión Waveshare pero con espacio extra para la placa LAFVIN y el conector 2×20 trasero. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm.",
+      "Igual que la versión Waveshare pero con espacio extra para la placa LAFVIN y el conector 2×20 trasero. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Alimentación: un conector USB no pasa por un prensaestopas PG7. Usa un cable USB con extremos pelados que encaje en tu placa, saca los hilos por el prensaestopas y únelos a tu fuente de 5 V. Pensada para lluvia y salpicaduras, pero sin probar con agua: pruébala antes vacía, con papel de cocina dentro. No apta para inmersión.",
     "param.wallMount": "Orejas tipo cerradura para montaje en pared",
     "name.case-epaper-lafvin-wall": "Caja de pared para e-paper LAFVIN 2.9″ y ESP32 de 30 pines",
     "sum.case-epaper-lafvin-wall":
@@ -684,6 +734,46 @@ export const PRINTS_UI = defineStrings({
     "hw.case-epaper-lafvin-wall": "2 tornillos de pared (cabeza menor de 7.5 mm) y cinta de espuma de doble cara para la pantalla",
     "note.case-epaper-lafvin-wall":
       "Coloca dos tornillos nivelados en la pared, encaja las orejas sobre las cabezas y desliza hacia abajo para fijar. Ajustada para ESP32 de 30 pines (puedes cambiar a 38 pines en el creador de piezas).",
+    "name.case-epaper-lafvin-wall-s3": "Caja de pared para e-paper LAFVIN 2.9″ y ESP32-S3",
+    "sum.case-epaper-lafvin-wall-s3":
+      "La caja de pared para e-paper con una abertura ancha para los dos puertos USB-C de la ESP32-S3-DevKitC-1 (44 pines). También sirve para la ESP32 de 30 pines.",
+    "hw.case-epaper-lafvin-wall-s3": "2 tornillos de pared (cabeza menor de 7.5 mm) y cinta de espuma de doble cara para la pantalla",
+    "note.case-epaper-lafvin-wall-s3":
+      "Coloca dos tornillos nivelados en la pared, encaja las orejas sobre las cabezas y desliza hacia abajo para fijar. El cable USB sale por el lateral. También cabe la ESP32-S3-CAM, con la cámara tapada.",
+    "param.wireRoom": "Espacio junto a la pantalla para su conector",
+    "param.stackGap": "Separación entre las dos placas",
+    "param.flashHole": "Agujero para el LED de flash",
+    "part.cam-mb-case": "Caja para ESP32-CAM con USB",
+    "name.case-esp32c6": "Caja para la ESP32-C6-DevKitC-1",
+    "sum.case-esp32c6": "La caja para la C6 DevKitC-1, antena incluida, con una abertura ancha para sus dos conectores USB-C.",
+    "name.case-esp32c3": "Caja para la ESP32-C3-DevKitM-1",
+    "sum.case-esp32c3": "La caja para la C3 DevKitM-1 de 30 pines, antena incluida.",
+    "name.case-xiao": "Caja para la Seeed Studio XIAO",
+    "sum.case-xiao": "Una caja pequeña para la XIAO ESP32-C3 o ESP32-S3 de 21 × 17.8 mm, con pestañas que se atornillan a la cuadrícula de 10 mm de las bases de los robots. No tiene agujero para antena externa: deja la antena adhesiva dentro.",
+    "name.case-tft-2in-s3": "Caja para ESP32-S3 y TFT ST7789 de 2.0″",
+    "sum.case-tft-2in-s3": "La caja del TFT de 2.0 pulgadas con sitio para la ESP32-S3-DevKitC-1 y una abertura ancha para sus dos conectores USB-C.",
+    "hw.case-tft-2in-s3": "Cinta de espuma de doble cara o cola caliente para la pantalla",
+    "note.case-tft-2in-s3": "La ficha del GMT020-02-8P no indica la separación de los agujeros de montaje, así que la tapa no incluye agujeros: fija la pantalla detrás de la ventana con cinta de espuma o cola caliente, o mide los agujeros y el desplazamiento e introdúcelos en el creador de piezas.",
+    "name.case-led-matrix": "Caja para la matriz LED con texto",
+    "sum.case-led-matrix": "Una caja de dos piezas para una matriz MAX7219 4 en 1 (tipo FC-16, de 128 a 131 mm de largo y 32 mm de ancho), con la ESP32 o ESP32-S3 detrás y espacio en el extremo para el conector de la matriz.",
+    "hw.case-led-matrix": "Cola caliente o cinta de espuma para sujetar la matriz",
+    "note.case-led-matrix": "Coloca la matriz en la tapa con los LED en la ventana y el conector DIN en el hueco del extremo opuesto a la abertura USB, y fija los bordes con un poco de cola caliente. La caja se apoya sobre su lado largo. Si la tuya tiene más de unos 14 mm de fondo, aumenta el espacio sobre la placa en el creador de piezas.",
+    "name.case-esp32-cam-usb": "Caja USB para la AI-Thinker ESP32-CAM",
+    "sum.case-esp32-cam-usb": "Una caja para una ESP32-CAM conectada a su placa USB ESP32-CAM-MB: aberturas para el conector USB, el objetivo, el LED de flash, la tarjeta microSD y los dos botones. Para interior.",
+    "hw.case-esp32-cam-usb": "Nada: la tapa encaja a presión",
+    "note.case-esp32-cam-usb": "Une las dos placas y mételas con el conector USB en la abertura ancha y el extremo microSD contra la pared opuesta. Pulsa IO0 y RST por las ranuras laterales con un clip. La cámara va pegada a mano: comprueba que el objetivo quede a unos 10 mm del extremo microSD, o cambia su desplazamiento en el creador de piezas.",
+    "name.case-esp32s3-sealed": "Caja resistente a la intemperie para la ESP32-S3",
+    "sum.case-esp32s3-sealed": "La caja de conexiones atornillada con junta, más larga para la ESP32-S3-DevKitC-1, con espacio dentro para un conector USB y dos agujeros para prensaestopas PG7.",
+    "hw.case-esp32s3-sealed": "4 tornillos M3 (10–12 mm), un cable USB con extremos pelados, 2 prensaestopas PG7 (o tapón para el que no uses) y cordón de silicona de 2 mm (o silicona RTV)",
+    "note.case-esp32s3-sealed": "Usa un prensaestopas PG7 para alimentación y otro para el cable de una sonda DS18B20, BME280 o humedad de suelo. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Alimentación: un conector USB no pasa por un prensaestopas PG7. Usa un cable USB con extremos pelados que encaje en tu placa, saca los hilos por el prensaestopas y únelos a tu fuente de 5 V. Pensada para lluvia y salpicaduras, pero sin probar con agua: pruébala antes vacía, con papel de cocina dentro. No apta para inmersión.",
+    "name.case-epaper-sealed-s3": "Caja e-paper resistente a la intemperie para la ESP32-S3 (Waveshare 2.9″)",
+    "sum.case-epaper-sealed-s3": "La caja e-paper Waveshare atornillada con junta, más larga para la ESP32-S3-DevKitC-1.",
+    "hw.case-epaper-sealed-s3": "4 tornillos M3 (10–12 mm), un cable USB con extremos pelados, 1–2 prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y una lámina acrílica transparente",
+    "note.case-epaper-sealed-s3": "Sella una lámina acrílica de 1.5 mm (aprox. 72.5 × 34.5 mm) en el rebaje interior de la tapa con silicona, pega el módulo detrás y pasa los cables por los prensaestopas PG7. Ideal para porche, cobertizo o invernadero. Alimentación: un conector USB no pasa por un prensaestopas PG7. Usa un cable USB con extremos pelados que encaje en tu placa, saca los hilos por el prensaestopas y únelos a tu fuente de 5 V. Pensada para lluvia y salpicaduras, pero sin probar con agua: pruébala antes vacía, con papel de cocina dentro. No apta para inmersión.",
+    "name.case-epaper-lafvin-sealed-s3": "Caja e-paper resistente a la intemperie para la ESP32-S3 (LAFVIN 2.9″)",
+    "sum.case-epaper-lafvin-sealed-s3": "La caja e-paper LAFVIN atornillada con junta, más larga para la ESP32-S3-DevKitC-1.",
+    "hw.case-epaper-lafvin-sealed-s3": "4 tornillos M3 (10–12 mm), un cable USB con extremos pelados, 1–2 prensaestopas PG7, cordón de silicona de 2 mm (o silicona RTV) y una lámina acrílica transparente",
+    "note.case-epaper-lafvin-sealed-s3": "Igual que la versión Waveshare pero con espacio extra para la placa LAFVIN y el conector 2×20 trasero. Imprime en PETG o ASA con 4 paredes y capas de 0.16 mm. Alimentación: un conector USB no pasa por un prensaestopas PG7. Usa un cable USB con extremos pelados que encaje en tu placa, saca los hilos por el prensaestopas y únelos a tu fuente de 5 V. Pensada para lluvia y salpicaduras, pero sin probar con agua: pruébala antes vacía, con papel de cocina dentro. No apta para inmersión.",
   },
   de: {
     title: "3D-druckbare Teile für ESP32-Projekte",
@@ -786,6 +876,9 @@ export const PRINTS_UI = defineStrings({
     "board.esp32-doit": "ESP32 DevKit V1 (DOIT), 30 Pins",
     "board.esp32s3": "ESP32-S3-DevKitC-1",
     "board.esp32c3-supermini": "ESP32-C3 SuperMini",
+    "board.esp32c6": "ESP32-C6-DevKitC-1",
+    "board.esp32c3": "ESP32-C3-DevKitM-1",
+    "board.xiao": "Seeed Studio XIAO",
     "board.custom": "Anderes Board: Größe eingeben",
     "name.chassis-plate": "Chassisplatte fürs Roboterauto",
     "sum.chassis-plate":
@@ -814,15 +907,15 @@ export const PRINTS_UI = defineStrings({
     "note.balance-deck": "Setz Board und Motortreiber auf die mittlere Etage und den Batteriehalter auf die oberste, für einen etwa 20 cm hohen Rahmen.",
     "name.case-esp32": "Gehäuse für das ESP32-DevKitC",
     "sum.case-esp32":
-      "Ein zweiteiliges Gehäuse für das 38-polige ESP32-DevKitC und seine Klone, mit Platz unter dem Board für Jumperkabel-Stecker, einem Schlitz für die Kabel, Lüftungsschlitzen und einer Öffnung für den USB-Stecker.",
+      "Ein zweiteiliges Gehäuse für das 38-polige ESP32-DevKitC und seine Klone, mit Platz unter dem Board für Jumperkabel-Stecker, einem Schlitz für die Kabel, Lüftungsschlitzen und einer Öffnung für den USB-Stecker. Für das 38-Pin-DevKitC und das 30-Pin ESP32.",
     "name.case-esp32-doit": "Gehäuse für das ESP32 DevKit V1 (DOIT)",
     "sum.case-esp32-doit": "Dasselbe Gehäuse für das 30-polige DOIT-Board, dessen Pinreihen 0,9 Zoll auseinanderliegen.",
     "name.case-esp32s3": "Gehäuse für das ESP32-S3-DevKitC-1",
-    "sum.case-esp32s3": "Das Gehäuse für das S3 DevKitC-1, mit einer breiten Öffnung für beide USB-C-Buchsen.",
+    "sum.case-esp32s3": "Das Gehäuse für das S3 DevKitC-1, mit einer breiten Öffnung für beide USB-C-Buchsen. Nach der Zeichnung von Espressif, mit Antenne; das S2-DevKitC-1 hat denselben Umriss. Für einen kürzeren Klon ändere die Länge im Teile-Editor.",
     "name.case-esp32c3-supermini": "Gehäuse für das ESP32-C3 SuperMini",
     "sum.case-esp32c3-supermini": "Ein kleines Gehäuse für das 22,5 × 18 mm große SuperMini, mit Laschen, die sich im 10-mm-Raster der Roboterplatten festschrauben lassen.",
     "name.case-esp32-oled": "Gehäuse mit Displayfenster",
-    "sum.case-esp32-oled": "Das DevKitC-Gehäuse mit Fenster und Schraublöchern im Deckel für ein 0,96-Zoll-SSD1306-OLED, das unter dem Deckel sitzt.",
+    "sum.case-esp32-oled": "Das DevKitC-Gehäuse mit Fenster und Schraublöchern im Deckel für ein 0,96-Zoll-SSD1306-OLED, das unter dem Deckel sitzt. Für das 38-Pin-DevKitC und das 30-Pin ESP32.",
     "hw.case-esp32-oled": "4 M2-Schrauben, 6 mm, mit Muttern",
     "note.case-esp32-oled":
       "Schraub das Display unter den Deckel, das Glas zum Fenster. Das Gehäuse ist höher als das einfache, damit die Pins des Displays und die Jumperstecker darauf Platz haben. Das Board liegt auf einem Rahmen zwischen seinen Pinreihen; ein Tupfer Heißkleber hält es dort.",
@@ -846,7 +939,7 @@ export const PRINTS_UI = defineStrings({
     "note.fit-test":
       "Steck den Zapfen in jede quadratische Tasche. Die mit einem Punkt ist je Seite 0,1 mm größer, die mit zwei Punkten 0,2 mm, die mit drei Punkten 0,3 mm. Die engste Tasche, in die der Zapfen von Hand gleitet, ist deine Deckelpassung: Stell sie im Teile-Editor ein, bevor du ein Gehäuse druckst (Standard ist 0,2 mm). Von den drei kleinen Löchern sollte das größte (3,4 mm) eine M3-Schraube frei durchlassen, im mittleren (2,6 mm) sollte eine M3-Schraube ihr eigenes Gewinde schneiden, und das kleinste (2,3 mm) nimmt eine M2-Schraube auf. Das große Loch sollte einen Wandler des HC-SR04 halten. Ist das Schraubenloch zu eng, druckt dein Drucker Löcher zu klein; druck die Teile dann mit etwas mehr Spiel.",
     "name.remote-case": "Gehäuse für die Fernbedienung",
-    "sum.remote-case": "Ein Handgehäuse für die Joystick-Fernbedienung des Roboterautos: das DevKitC innen, der Daumen-Joystick auf vier Säulen unter dem Deckel mit dem Stick oben durch, und eine Öffnung für das USB-Kabel.",
+    "sum.remote-case": "Ein Handgehäuse für die Joystick-Fernbedienung des Roboterautos: das DevKitC innen, der Daumen-Joystick auf vier Säulen unter dem Deckel mit dem Stick oben durch, und eine Öffnung für das USB-Kabel. Für das 38-Pin-DevKitC und das 30-Pin ESP32.",
     "hw.remote-case": "4 M3-Schrauben, 6 bis 8 mm, für den Joystick",
     "note.remote-case":
       "Schraub die Joystick-Platine an die vier Säulen unter dem Deckel, den Stick nach oben durch das Loch; die Schrauben schneiden sich ihr Gewinde in den Säulen selbst. Joystick-Platinen sind verschieden: Liegen deine Löcher nicht etwa 27 × 20 mm auseinander oder sitzt der Stick zu tief, ändere die Joystick-Einstellungen im Teile-Editor. Versorg die Fernbedienung über die USB-Öffnung aus einer Powerbank.",
@@ -899,11 +992,11 @@ export const PRINTS_UI = defineStrings({
     "sum.case-esp32s3-oled": "Das Gehäuse für das ESP32-S3-DevKitC-1 mit Fenster und Schraubenlöchern im Deckel für ein 0,96-Zoll-SSD1306-OLED.",
     "hw.case-esp32s3-oled": "4 M2-Schrauben, 6 mm, mit Muttern",
     "name.case-esp32-button": "Gehäuse mit Tasterloch",
-    "sum.case-esp32-button": "Das DevKitC-Gehäuse mit einem 12-mm-Loch im Deckel für einen Einbautaster.",
+    "sum.case-esp32-button": "Das DevKitC-Gehäuse mit einem 12-mm-Loch im Deckel für einen Einbautaster. Für das 38-Pin-DevKitC und das 30-Pin ESP32.",
     "hw.case-esp32-button": "Ein 12-mm-Einbautaster",
     "note.case-esp32-button": "Steck den Taster durch den Deckel und zieh seine Mutter von innen fest, bevor du ihn verdrahtest. Das Gehäuse ist höher als das normale, damit der Tasterkörper Platz hat. Für einen anderen Taster änderst du das Loch im Teile-Editor.",
     "name.case-esp32-oled-button": "Gehäuse mit Display und Taster",
-    "sum.case-esp32-oled-button": "Das DevKitC-Gehäuse mit einem Fenster für ein 0,96-Zoll-OLED und einem 12-mm-Loch für einen Einbautaster, nebeneinander im Deckel.",
+    "sum.case-esp32-oled-button": "Das DevKitC-Gehäuse mit einem Fenster für ein 0,96-Zoll-OLED und einem 12-mm-Loch für einen Einbautaster, nebeneinander im Deckel. Für das 38-Pin-DevKitC und das 30-Pin ESP32.",
     "hw.case-esp32-oled-button": "4 M2-Schrauben, 6 mm, mit Muttern; ein 12-mm-Einbautaster",
     "note.case-esp32-oled-button": "Schraub das Display unter den Deckel, Glas zum Fenster, und steck den Taster durch sein Loch, Mutter innen. Verdrahte beide, bevor du das Gehäuse schließt.",
     "name.pan-tilt": "Schwenk-Neige-Halter für Servos",
@@ -947,13 +1040,13 @@ export const PRINTS_UI = defineStrings({
     "param.probeSlot": "Schlitz für das Sondenkabel",
     "name.case-epaper": "Gehäuse für die E-Paper-Temperaturkarte",
     "sum.case-epaper":
-      "Ein zweiteiliges Gehäuse für das ESP32-DevKitC und ein 2,9-Zoll-SPI-E-Paper-Modul (SSD1680), mit Displayfenster und M2-Löchern im Deckel, USB-Öffnung und Schlitz für das DS18B20-Sondenkabel.",
+      "Ein zweiteiliges Gehäuse für das ESP32-DevKitC und ein 2,9-Zoll-SPI-E-Paper-Modul (SSD1680), mit Displayfenster und M2-Löchern im Deckel, USB-Öffnung und Schlitz für das DS18B20-Sondenkabel. Für das ESP32 mit 38 oder 30 Pins und das ESP32-S3.",
     "hw.case-epaper": "4 M2-Schrauben, 6 mm, mit Muttern",
     "note.case-epaper":
       "Schraub das E-Paper-Modul unter den Deckel, das Glas zum Fenster. Das Board liegt auf einem Rahmen am USB-Ende, mit Platz am anderen Ende für das Displaykabel, den Pull-up-Widerstand und die Jumperkabel. Durch den Schlitz hinten läuft das Kabel der DS18B20-Sonde nach draußen.",
     "name.case-epaper-lafvin": "Gehäuse für das LAFVIN 2,9-Zoll-E-Paper-Modul",
     "sum.case-epaper-lafvin":
-      "Eine Variante des E-Paper-Gehäuses für das 90,5 × 38 mm große LAFVIN 4-Farben-SPI-Modul: 1 mm länger, 6 mm höher für die rückseitige 2×20-Buchsenleiste und ohne die Waveshare-Schraublöcher.",
+      "Eine Variante des E-Paper-Gehäuses für das 90,5 × 38 mm große LAFVIN 4-Farben-SPI-Modul: 1 mm länger, 6 mm höher für die rückseitige 2×20-Buchsenleiste und ohne die Waveshare-Schraublöcher. Für das ESP32 mit 38 oder 30 Pins und das ESP32-S3.",
     "hw.case-epaper-lafvin": "Doppelseitiges Schaumstoffklebeband oder Heißkleber für das Display",
     "note.case-epaper-lafvin":
       "Da das LAFVIN-Modul ein anderes Lochbild hat (und der Hersteller den horizontalen Lochabstand nicht angibt), verzichtet der Deckel auf die Schraublöcher: Befestige das Modul mit Schaumstoffklebeband oder Heißkleber hinter dem Fenster oder miss die Löcher aus und trage sie im Teile-Editor ein. Hinweis: Das 4-Farben-Panel benötigt eine eigene Treiberbibliothek statt des monochromen SSD1680-Sketches.",
@@ -973,17 +1066,19 @@ export const PRINTS_UI = defineStrings({
       "Ein zweiteiliges Gehäuse für die 67,6 × 28,1 mm große ESP32-S3-CAM (N16R8, OV3660): breite Öffnung für beide USB-C-Ports, microSD-Schlitz, Lüftungsschlitze und Objektivloch im Deckel.",
     "hw.case-esp32s3-cam": "Nichts: Der Deckel wird aufgesteckt",
     "note.case-esp32s3-cam":
-      "Das Board liegt auf einem Rahmen zwischen seinen Pinreihen, mit beiden USB-C-Ports am offenen Ende. Prüfe die Position des Objektivs vor dem Druck und passe den Versatz bei Bedarf im Teile-Editor an.",
+      "Das Board liegt auf einem Rahmen zwischen seinen Pinreihen, mit beiden USB-C-Ports am offenen Ende. Die microSD-Karte kommt durch den Schlitz am anderen Ende, unter der Antenne; sie sitzt einige Millimeter tief, nimm also eine Pinzette. Das Objektivloch passt zur GOOUUU ESP32-S3-CAM V1.5. Andere Boards können abweichen: Miss vom USB-Ende bis zum Objektiv und passe den Versatz im Teile-Editor an.",
     "part.cam-case-sealed": "Abgedichtetes Kameragehäuse",
+    "param.plugRoom": "Platz für den USB-Stecker",
     "param.glandHole": "Loch für Kabelverschraubung",
     "param.windowPocket": "Durchmesser der Glasaufnahme",
+    "param.cornerRest": "Board an den Ecken auflegen",
     "name.case-esp32s3-cam-sealed": "Wetterfestes Gehäuse für die ESP32-S3-CAM",
     "sum.case-esp32s3-cam-sealed":
       "Ein verschraubtes Gehäuse mit Dichtnut für die 67,6 × 28,1 mm große ESP32-S3-CAM (OV3660): 4 mm dicke Wände, ohne Lüftung, PG7-Kabelverschraubung, O-Ring-Nut und Aufnahme für eine klare Schutzscheibe.",
     "hw.case-esp32s3-cam-sealed":
-      "4 M3-Schrauben (10–12 mm), eine PG7-Kabelverschraubung, 2-mm-Silikon-O-Ring-Schnur (oder RTV-Silikon) und eine klare 22-mm-Acryl- oder Glasscheibe",
+      "4 M3-Schrauben (10–12 mm), ein USB-C-Kabel mit offenen Enden, eine PG7-Kabelverschraubung, 2-mm-Silikon-O-Ring-Schnur (oder RTV-Silikon) und eine klare 22-mm-Acryl- oder Glasscheibe",
     "note.case-esp32s3-cam-sealed":
-      "Klebe die 22-mm-Scheibe mit Silikon in die Innenaufnahme des Deckels, lege 2-mm-Schnur oder RTV-Silikon in die Nut und ziehe die vier M3-Eckschrauben gleichmäßig an. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken. Für Regen und Spritzwasser geeignet, nicht zum Untertauchen.",
+      "Klebe die 22-mm-Scheibe mit Silikon in die Innenaufnahme des Deckels, lege 2-mm-Schnur oder RTV-Silikon in die Nut und ziehe die vier M3-Eckschrauben gleichmäßig an. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken. Strom: Ein USB-Stecker passt nicht durch eine PG7-Verschraubung. Nimm ein USB-C-Kabel mit offenen Enden: einstecken, die Adern durch die Verschraubung nach außen führen und an dein 5-V-Netzteil anschließen. Flashe das Board, bevor du das Gehäuse schließt. Das Objektivloch passt zur GOOUUU ESP32-S3-CAM V1.5. Andere Boards können abweichen: Miss vom USB-Ende bis zum Objektiv und passe den Versatz im Teile-Editor an. Für Regen und Spritzwasser gedacht, aber nicht mit Wasser getestet: Prüfe es zuerst leer mit einem Papiertuch darin. Nicht zum Untertauchen.",
     "part.board-case-sealed": "Abgedichtetes Board-Gehäuse",
     "part.epaper-case-sealed": "Abgedichtetes E-Paper-Gehäuse",
     "param.twoGlands": "Zweites Kabelverschraubungsloch gegenüber",
@@ -993,28 +1088,28 @@ export const PRINTS_UI = defineStrings({
     "hw.case-esp32-cam-sealed":
       "4 M3-Schrauben (10–12 mm), eine PG7-Kabelverschraubung, 2-mm-Silikonschnur (oder RTV-Silikon) und eine klare 20-mm-Acryl- oder Glasscheibe",
     "note.case-esp32-cam-sealed":
-      "Klebe die 20-mm-Scheibe mit Silikon in die Innenaufnahme, lege die Dichtungs-Schnur in die Nut und ziehe die vier M3-Schrauben gleichmäßig an. In PETG oder ASA mit 4 Wänden drucken. Für Regen und Spritzwasser geeignet.",
+      "Klebe die 20-mm-Scheibe mit Silikon in die Innenaufnahme, lege die Dichtungs-Schnur in die Nut und ziehe die vier M3-Schrauben gleichmäßig an. In PETG oder ASA mit 4 Wänden drucken. Flashe das Board vorher: Es hat keinen USB-Port. Führe dann die Adern für 5 V und GND durch die Verschraubung und stecke sie auf die Pins unter dem Board. Die USB-Platine ESP32-CAM-MB passt nicht hinein; dafür gibt es ein eigenes USB-Gehäuse. Die Kamera ist von Hand aufgeklebt: Prüfe, ob das Objektiv etwa 10 mm vom microSD-Ende entfernt ist. Der Deckel verdeckt die Blitz-LED. Für Regen und Spritzwasser gedacht, aber nicht mit Wasser getestet: Prüfe es zuerst leer mit einem Papiertuch darin. Nicht zum Untertauchen.",
     "name.case-esp32-sealed": "Wetterfestes Gehäuse für das ESP32-DevKitC",
     "sum.case-esp32-sealed":
-      "Ein verschraubtes, abgedichtetes Gehäuse für Außenprojekte: 4 mm Wände, geschlossener Deckel, O-Ring-Nut, zwei PG7-Kabelverschraubungen (Strom und Sensor) und Befestigungslaschen.",
+      "Ein verschraubtes, abgedichtetes Gehäuse für Außenprojekte: 4 mm Wände, geschlossener Deckel, O-Ring-Nut, zwei PG7-Kabelverschraubungen (Strom und Sensor) und Befestigungslaschen. Für das 38-Pin-DevKitC und das 30-Pin ESP32.",
     "hw.case-esp32-sealed":
-      "4 M3-Schrauben (10–12 mm), 2 PG7-Kabelverschraubungen (oder Blindstopfen) und 2-mm-Silikonschnur (oder RTV-Silikon)",
+      "4 M3-Schrauben (10–12 mm), ein USB-Kabel mit offenen Enden, 2 PG7-Kabelverschraubungen (oder Blindstopfen) und 2-mm-Silikonschnur (oder RTV-Silikon)",
     "note.case-esp32-sealed":
-      "Nutze eine PG7-Verschraubung für Strom und die zweite für ein DS18B20-, BME280- oder Bodensensorkabel. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken. Für Regen und Spritzwasser geeignet, nicht zum Untertauchen.",
+      "Nutze eine PG7-Verschraubung für Strom und die zweite für ein DS18B20-, BME280- oder Bodensensorkabel. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken. Strom: Ein USB-Stecker passt nicht durch eine PG7-Verschraubung. Nimm ein zum Board passendes USB-Kabel mit offenen Enden, führe die Adern durch die Verschraubung nach außen und schließe sie an dein 5-V-Netzteil an. Für Regen und Spritzwasser gedacht, aber nicht mit Wasser getestet: Prüfe es zuerst leer mit einem Papiertuch darin. Nicht zum Untertauchen.",
     "name.case-epaper-sealed": "Wetterfestes E-Paper-Gehäuse (Waveshare 2,9″)",
     "sum.case-epaper-sealed":
-      "Ein verschraubtes Gehäuse mit Dichtnut für das ESP32-DevKitC und ein Waveshare 2,9-Zoll-E-Paper-Modul: 4 mm Wände, O-Ring-Nut, PG7-Verschraubungen und Aufnahme für eine klare Acrylscheibe.",
+      "Ein verschraubtes Gehäuse mit Dichtnut für das ESP32-DevKitC und ein Waveshare 2,9-Zoll-E-Paper-Modul: 4 mm Wände, O-Ring-Nut, PG7-Verschraubungen und Aufnahme für eine klare Acrylscheibe. Für das 38-Pin-DevKitC und das 30-Pin ESP32.",
     "hw.case-epaper-sealed":
-      "4 M3-Schrauben (10–12 mm), 1–2 PG7-Kabelverschraubungen, 2-mm-Silikonschnur (oder RTV-Silikon) und eine klare Acrylscheibe",
+      "4 M3-Schrauben (10–12 mm), ein USB-Kabel mit offenen Enden, 1–2 PG7-Kabelverschraubungen, 2-mm-Silikonschnur (oder RTV-Silikon) und eine klare Acrylscheibe",
     "note.case-epaper-sealed":
-      "Klebe eine 1,5 mm dicke Acrylscheibe (ca. 72,5 × 34,5 mm) mit Silikon in den Deckel, befestige das E-Paper dahinter und führe die Kabel durch die PG7-Verschraubungen. Ideal für Terrasse, Schuppen oder Gewächshaus.",
+      "Klebe eine 1,5 mm dicke Acrylscheibe (ca. 72,5 × 34,5 mm) mit Silikon in den Deckel, befestige das E-Paper dahinter und führe die Kabel durch die PG7-Verschraubungen. Ideal für Terrasse, Schuppen oder Gewächshaus. Strom: Ein USB-Stecker passt nicht durch eine PG7-Verschraubung. Nimm ein zum Board passendes USB-Kabel mit offenen Enden, führe die Adern durch die Verschraubung nach außen und schließe sie an dein 5-V-Netzteil an. Für Regen und Spritzwasser gedacht, aber nicht mit Wasser getestet: Prüfe es zuerst leer mit einem Papiertuch darin. Nicht zum Untertauchen.",
     "name.case-epaper-lafvin-sealed": "Wetterfestes E-Paper-Gehäuse (LAFVIN 2,9″)",
     "sum.case-epaper-lafvin-sealed":
-      "Das abgedichtete E-Paper-Gehäuse für das 90,5 × 38 mm große LAFVIN 4-Farben-Modul: 1 mm länger und 6 mm höher für die rückseitige 2×20-Buchsenleiste.",
+      "Das abgedichtete E-Paper-Gehäuse für das 90,5 × 38 mm große LAFVIN 4-Farben-Modul: 6 mm höher für die rückseitige 2×20-Buchsenleiste. Für das 38-Pin-DevKitC und das 30-Pin ESP32.",
     "hw.case-epaper-lafvin-sealed":
-      "4 M3-Schrauben (10–12 mm), 1–2 PG7-Kabelverschraubungen, 2-mm-Silikonschnur (oder RTV-Silikon) und eine klare Acrylscheibe",
+      "4 M3-Schrauben (10–12 mm), ein USB-Kabel mit offenen Enden, 1–2 PG7-Kabelverschraubungen, 2-mm-Silikonschnur (oder RTV-Silikon) und eine klare Acrylscheibe",
     "note.case-epaper-lafvin-sealed":
-      "Gleicher Aufbau wie die Waveshare-Version, mit mehr Platz für das LAFVIN-Board und den 2×20-Header. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken.",
+      "Gleicher Aufbau wie die Waveshare-Version, mit mehr Platz für das LAFVIN-Board und den 2×20-Header. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken. Strom: Ein USB-Stecker passt nicht durch eine PG7-Verschraubung. Nimm ein zum Board passendes USB-Kabel mit offenen Enden, führe die Adern durch die Verschraubung nach außen und schließe sie an dein 5-V-Netzteil an. Für Regen und Spritzwasser gedacht, aber nicht mit Wasser getestet: Prüfe es zuerst leer mit einem Papiertuch darin. Nicht zum Untertauchen.",
     "param.wallMount": "Schlüsselloch-Laschen für Wandmontage",
     "name.case-epaper-lafvin-wall": "Wandgehäuse für LAFVIN 2,9″ E-Paper & 30-Pin ESP32",
     "sum.case-epaper-lafvin-wall":
@@ -1022,6 +1117,46 @@ export const PRINTS_UI = defineStrings({
     "hw.case-epaper-lafvin-wall": "2 Wandschrauben (Kopf unter 7,5 mm) und doppelseitiges Schaumstoffklebeband für das Display",
     "note.case-epaper-lafvin-wall":
       "Zwei Schrauben waagerecht in die Wand setzen, die Laschen aufstecken und nach unten einrasten. Standardmäßig für 30-Pin ESP32 (im Teile-Editor auf 38-Pin umstellbar).",
+    "name.case-epaper-lafvin-wall-s3": "Wandgehäuse für LAFVIN 2,9″ E-Paper & ESP32-S3",
+    "sum.case-epaper-lafvin-wall-s3":
+      "Das E-Paper-Wandgehäuse mit breiter Öffnung für beide USB-C-Ports des ESP32-S3-DevKitC-1 (44 Pin). Das 30-Pin ESP32 passt ebenfalls hinein.",
+    "hw.case-epaper-lafvin-wall-s3": "2 Wandschrauben (Kopf unter 7,5 mm) und doppelseitiges Schaumstoffklebeband für das Display",
+    "note.case-epaper-lafvin-wall-s3":
+      "Zwei Schrauben waagerecht in die Wand setzen, die Laschen aufstecken und nach unten einrasten. Das USB-Kabel kommt seitlich heraus. Auch die ESP32-S3-CAM passt hinein, ihre Kamera ist dann verdeckt.",
+    "param.wireRoom": "Platz neben dem Display für den Stecker",
+    "param.stackGap": "Abstand zwischen den beiden Platinen",
+    "param.flashHole": "Loch für die Blitz-LED",
+    "part.cam-mb-case": "ESP32-CAM-Gehäuse mit USB",
+    "name.case-esp32c6": "Gehäuse für das ESP32-C6-DevKitC-1",
+    "sum.case-esp32c6": "Das Gehäuse für das C6 DevKitC-1 samt Antenne, mit einer breiten Öffnung für beide USB-C-Buchsen.",
+    "name.case-esp32c3": "Gehäuse für das ESP32-C3-DevKitM-1",
+    "sum.case-esp32c3": "Das Gehäuse für das 30-Pin C3 DevKitM-1 samt Antenne.",
+    "name.case-xiao": "Gehäuse für das Seeed Studio XIAO",
+    "sum.case-xiao": "Ein kleines Gehäuse für das 21 × 17,8 mm große XIAO ESP32-C3 oder ESP32-S3, mit Laschen, die sich im 10-mm-Raster der Roboterplatten festschrauben lassen. Es gibt kein Loch für eine externe Antenne: Lass die Klebeantenne im Gehäuse.",
+    "name.case-tft-2in-s3": "Gehäuse für ESP32-S3 & 2,0″ ST7789 TFT",
+    "sum.case-tft-2in-s3": "Das Gehäuse für das 2,0-Zoll-TFT mit Platz für das ESP32-S3-DevKitC-1 und einer breiten Öffnung für beide USB-C-Buchsen.",
+    "hw.case-tft-2in-s3": "Doppelseitiges Schaumstoffklebeband oder Heißkleber für das Display",
+    "note.case-tft-2in-s3": "In den Angaben zum GMT020-02-8P fehlt der Lochabstand, daher hat der Deckel keine Schraublöcher: Befestige das Display mit Schaumstoffklebeband oder Heißkleber hinter dem Fenster oder miss die Löcher und den Fensterversatz aus und trage sie im Teile-Editor ein.",
+    "name.case-led-matrix": "Gehäuse für die LED-Matrix-Laufschrift",
+    "sum.case-led-matrix": "Ein zweiteiliges Gehäuse für eine 4-in-1-MAX7219-Matrix (Typ FC-16, 128 bis 131 mm lang, 32 mm breit) mit dem ESP32 oder ESP32-S3 dahinter und Platz am Ende für den Stecker der Matrix.",
+    "hw.case-led-matrix": "Heißkleber oder Schaumstoffklebeband für die Matrix",
+    "note.case-led-matrix": "Lege die Matrix mit den LEDs ins Fenster des Deckels, den DIN-Stecker in den freien Platz am Ende gegenüber der USB-Öffnung, und fixiere die Ränder mit etwas Heißkleber. Das Gehäuse steht auf der langen Seite. Ist deine Matrix tiefer als etwa 14 mm, erhöhe den Platz über dem Board im Teile-Editor.",
+    "name.case-esp32-cam-usb": "USB-Gehäuse für die AI-Thinker ESP32-CAM",
+    "sum.case-esp32-cam-usb": "Ein Gehäuse für eine ESP32-CAM auf ihrer USB-Platine ESP32-CAM-MB: Öffnungen für USB-Stecker, Objektiv, Blitz-LED, microSD-Karte und beide Tasten. Für innen.",
+    "hw.case-esp32-cam-usb": "Nichts: Der Deckel wird aufgesteckt",
+    "note.case-esp32-cam-usb": "Stecke beide Platinen zusammen und setze sie ein, die USB-Buchse an der breiten Öffnung und das microSD-Ende an der Wand gegenüber. IO0 und RST drückst du mit einer Büroklammer durch die seitlichen Schlitze. Die Kamera ist von Hand aufgeklebt: Prüfe, ob das Objektiv etwa 10 mm vom microSD-Ende entfernt ist, oder ändere den Versatz im Teile-Editor.",
+    "name.case-esp32s3-sealed": "Wetterfestes Gehäuse für das ESP32-S3",
+    "sum.case-esp32s3-sealed": "Das verschraubte, abgedichtete Gehäuse, verlängert für das ESP32-S3-DevKitC-1, mit Platz für einen USB-Stecker und zwei Löchern für PG7-Kabelverschraubungen.",
+    "hw.case-esp32s3-sealed": "4 M3-Schrauben (10–12 mm), ein USB-Kabel mit offenen Enden, 2 PG7-Kabelverschraubungen (oder Blindstopfen) und 2-mm-Silikonschnur (oder RTV-Silikon)",
+    "note.case-esp32s3-sealed": "Nutze eine PG7-Verschraubung für Strom und die zweite für ein DS18B20-, BME280- oder Bodensensorkabel. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken. Strom: Ein USB-Stecker passt nicht durch eine PG7-Verschraubung. Nimm ein zum Board passendes USB-Kabel mit offenen Enden, führe die Adern durch die Verschraubung nach außen und schließe sie an dein 5-V-Netzteil an. Für Regen und Spritzwasser gedacht, aber nicht mit Wasser getestet: Prüfe es zuerst leer mit einem Papiertuch darin. Nicht zum Untertauchen.",
+    "name.case-epaper-sealed-s3": "Wetterfestes E-Paper-Gehäuse für das ESP32-S3 (Waveshare 2,9″)",
+    "sum.case-epaper-sealed-s3": "Das verschraubte, abgedichtete Waveshare-E-Paper-Gehäuse, verlängert für das ESP32-S3-DevKitC-1.",
+    "hw.case-epaper-sealed-s3": "4 M3-Schrauben (10–12 mm), ein USB-Kabel mit offenen Enden, 1–2 PG7-Kabelverschraubungen, 2-mm-Silikonschnur (oder RTV-Silikon) und eine klare Acrylscheibe",
+    "note.case-epaper-sealed-s3": "Klebe eine 1,5 mm dicke Acrylscheibe (ca. 72,5 × 34,5 mm) mit Silikon in den Deckel, befestige das E-Paper dahinter und führe die Kabel durch die PG7-Verschraubungen. Ideal für Terrasse, Schuppen oder Gewächshaus. Strom: Ein USB-Stecker passt nicht durch eine PG7-Verschraubung. Nimm ein zum Board passendes USB-Kabel mit offenen Enden, führe die Adern durch die Verschraubung nach außen und schließe sie an dein 5-V-Netzteil an. Für Regen und Spritzwasser gedacht, aber nicht mit Wasser getestet: Prüfe es zuerst leer mit einem Papiertuch darin. Nicht zum Untertauchen.",
+    "name.case-epaper-lafvin-sealed-s3": "Wetterfestes E-Paper-Gehäuse für das ESP32-S3 (LAFVIN 2,9″)",
+    "sum.case-epaper-lafvin-sealed-s3": "Das verschraubte, abgedichtete LAFVIN-E-Paper-Gehäuse, verlängert für das ESP32-S3-DevKitC-1.",
+    "hw.case-epaper-lafvin-sealed-s3": "4 M3-Schrauben (10–12 mm), ein USB-Kabel mit offenen Enden, 1–2 PG7-Kabelverschraubungen, 2-mm-Silikonschnur (oder RTV-Silikon) und eine klare Acrylscheibe",
+    "note.case-epaper-lafvin-sealed-s3": "Gleicher Aufbau wie die Waveshare-Version, mit mehr Platz für das LAFVIN-Board und den 2×20-Header. In PETG oder ASA mit 4 Wänden und 0,16 mm Schichthöhe drucken. Strom: Ein USB-Stecker passt nicht durch eine PG7-Verschraubung. Nimm ein zum Board passendes USB-Kabel mit offenen Enden, führe die Adern durch die Verschraubung nach außen und schließe sie an dein 5-V-Netzteil an. Für Regen und Spritzwasser gedacht, aber nicht mit Wasser getestet: Prüfe es zuerst leer mit einem Papiertuch darin. Nicht zum Untertauchen.",
   },
   fr: {
     title: "Pièces imprimables en 3D pour projets ESP32",
@@ -1124,6 +1259,9 @@ export const PRINTS_UI = defineStrings({
     "board.esp32-doit": "ESP32 DevKit V1 (DOIT), 30 broches",
     "board.esp32s3": "ESP32-S3-DevKitC-1",
     "board.esp32c3-supermini": "ESP32-C3 SuperMini",
+    "board.esp32c6": "ESP32-C6-DevKitC-1",
+    "board.esp32c3": "ESP32-C3-DevKitM-1",
+    "board.xiao": "Seeed Studio XIAO",
     "board.custom": "Autre carte : saisissez ses dimensions",
     "name.chassis-plate": "Plaque de châssis de voiture robot",
     "sum.chassis-plate":
@@ -1152,15 +1290,15 @@ export const PRINTS_UI = defineStrings({
     "note.balance-deck": "Placez la carte et le pilote de moteurs sur l’étage du milieu et le porte-piles sur celui du haut, pour un cadre d’environ 20 cm de haut.",
     "name.case-esp32": "Boîtier pour l’ESP32-DevKitC",
     "sum.case-esp32":
-      "Un boîtier en deux parties pour l’ESP32-DevKitC 38 broches et ses clones, avec de la place sous la carte pour les fiches des fils Dupont, une fente pour les fils, des aérations et une ouverture pour la prise USB.",
+      "Un boîtier en deux parties pour l’ESP32-DevKitC 38 broches et ses clones, avec de la place sous la carte pour les fiches des fils Dupont, une fente pour les fils, des aérations et une ouverture pour la prise USB. Convient à la DevKitC 38 broches et à l’ESP32 30 broches.",
     "name.case-esp32-doit": "Boîtier pour l’ESP32 DevKit V1 (DOIT)",
     "sum.case-esp32-doit": "Le même boîtier pour la carte DOIT 30 broches, dont les rangées de broches sont espacées de 0,9 pouce.",
     "name.case-esp32s3": "Boîtier pour l’ESP32-S3-DevKitC-1",
-    "sum.case-esp32s3": "Le boîtier pour la S3 DevKitC-1, avec une seule large ouverture pour ses deux prises USB-C.",
+    "sum.case-esp32s3": "Le boîtier pour la S3 DevKitC-1, avec une seule large ouverture pour ses deux prises USB-C. Aux cotes du plan d’Espressif, antenne comprise ; la S2-DevKitC-1 a le même contour. Pour un clone plus court, changez la longueur dans l’éditeur de pièces.",
     "name.case-esp32c3-supermini": "Boîtier pour l’ESP32-C3 SuperMini",
     "sum.case-esp32c3-supermini": "Un petit boîtier pour la SuperMini de 22,5 × 18 mm, avec des pattes qui se vissent sur la grille de 10 mm des plaques des robots.",
     "name.case-esp32-oled": "Boîtier avec fenêtre d’écran",
-    "sum.case-esp32-oled": "Le boîtier DevKitC avec une fenêtre et des trous de vis dans le couvercle pour un OLED SSD1306 de 0,96 pouce, fixé sous le couvercle.",
+    "sum.case-esp32-oled": "Le boîtier DevKitC avec une fenêtre et des trous de vis dans le couvercle pour un OLED SSD1306 de 0,96 pouce, fixé sous le couvercle. Convient à la DevKitC 38 broches et à l’ESP32 30 broches.",
     "hw.case-esp32-oled": "4 vis M2 de 6 mm et écrous",
     "note.case-esp32-oled":
       "Vissez l’écran sous le couvercle, la vitre vers la fenêtre. Le boîtier est plus haut que le modèle simple pour laisser de la place aux broches de l’écran et aux fiches Dupont qui s’y branchent. La carte repose sur un cadre entre ses rangées de broches ; un point de colle chaude la maintient.",
@@ -1184,7 +1322,7 @@ export const PRINTS_UI = defineStrings({
     "note.fit-test":
       "Enfoncez le tenon dans chaque logement carré. Celui marqué d’un point est plus grand de 0,1 mm par côté, deux points de 0,2 mm, trois points de 0,3 mm. Le logement le plus serré dans lequel le tenon entre à la main donne votre ajustement de couvercle : réglez-le dans l’éditeur de pièces avant d’imprimer un boîtier (0,2 mm par défaut). Des trois petits trous, le plus grand (3,4 mm) doit laisser passer librement une vis M3, dans celui du milieu (2,6 mm) une vis M3 doit tailler son propre filetage, et le plus petit (2,3 mm) reçoit une vis M2. Le grand trou doit tenir un transducteur du HC-SR04. Si le trou de la vis est serré, votre imprimante imprime les trous trop petits : imprimez les pièces avec un peu plus de jeu.",
     "name.remote-case": "Boîtier de télécommande",
-    "sum.remote-case": "Un boîtier à tenir en main pour la télécommande à joystick de la voiture robot : la DevKitC à l’intérieur, le joystick sur quatre plots sous le couvercle avec sa manette qui sort par le dessus, et une ouverture pour le câble USB.",
+    "sum.remote-case": "Un boîtier à tenir en main pour la télécommande à joystick de la voiture robot : la DevKitC à l’intérieur, le joystick sur quatre plots sous le couvercle avec sa manette qui sort par le dessus, et une ouverture pour le câble USB. Convient à la DevKitC 38 broches et à l’ESP32 30 broches.",
     "hw.remote-case": "4 vis M3 de 6 à 8 mm pour tenir le joystick",
     "note.remote-case":
       "Vissez la carte du joystick sur les quatre plots sous le couvercle, manette vers le haut à travers le trou ; les vis taillent leur propre filetage dans les plots. Les cartes de joystick varient : si vos trous ne sont pas espacés d’environ 27 × 20 mm, ou si la manette est trop basse, modifiez les réglages du joystick dans l’éditeur de pièces. Alimentez la télécommande avec une batterie USB par l’ouverture USB.",
@@ -1237,11 +1375,11 @@ export const PRINTS_UI = defineStrings({
     "sum.case-esp32s3-oled": "Le boîtier de l’ESP32-S3-DevKitC-1 avec une fenêtre et des trous de vis dans le couvercle pour un OLED SSD1306 de 0,96 pouce.",
     "hw.case-esp32s3-oled": "4 vis M2 de 6 mm et écrous",
     "name.case-esp32-button": "Boîtier avec trou pour un bouton",
-    "sum.case-esp32-button": "Le boîtier du DevKitC avec un trou de 12 mm dans le couvercle pour un bouton-poussoir de panneau.",
+    "sum.case-esp32-button": "Le boîtier du DevKitC avec un trou de 12 mm dans le couvercle pour un bouton-poussoir de panneau. Convient à la DevKitC 38 broches et à l’ESP32 30 broches.",
     "hw.case-esp32-button": "Un bouton-poussoir de panneau de 12 mm",
     "note.case-esp32-button": "Passez le bouton dans le couvercle et serrez son écrou de l’intérieur avant de le câbler. Le boîtier est plus haut que le modèle simple pour laisser de la place au corps du bouton. Pour une autre taille de bouton, changez le trou dans le éditeur de pièces.",
     "name.case-esp32-oled-button": "Boîtier avec écran et bouton",
-    "sum.case-esp32-oled-button": "Le boîtier du DevKitC avec une fenêtre pour un OLED de 0,96 pouce et un trou de 12 mm pour un bouton-poussoir de panneau, côte à côte dans le couvercle.",
+    "sum.case-esp32-oled-button": "Le boîtier du DevKitC avec une fenêtre pour un OLED de 0,96 pouce et un trou de 12 mm pour un bouton-poussoir de panneau, côte à côte dans le couvercle. Convient à la DevKitC 38 broches et à l’ESP32 30 broches.",
     "hw.case-esp32-oled-button": "4 vis M2 de 6 mm et écrous ; un bouton-poussoir de panneau de 12 mm",
     "note.case-esp32-oled-button": "Vissez l’écran sous le couvercle, la vitre côté fenêtre, et passez le bouton dans son trou, écrou à l’intérieur. Câblez les deux avant de fermer le boîtier.",
     "name.pan-tilt": "Support panoramique et inclinaison pour servos",
@@ -1285,13 +1423,13 @@ export const PRINTS_UI = defineStrings({
     "param.probeSlot": "Fente pour le câble de la sonde",
     "name.case-epaper": "Boîtier pour la carte température e-paper",
     "sum.case-epaper":
-      "Un boîtier en deux parties pour l’ESP32-DevKitC et un module e-paper SPI de 2,9 pouces (SSD1680), avec fenêtre et trous M2 dans le couvercle, ouverture USB et fente pour le câble de la sonde DS18B20.",
+      "Un boîtier en deux parties pour l’ESP32-DevKitC et un module e-paper SPI de 2,9 pouces (SSD1680), avec fenêtre et trous M2 dans le couvercle, ouverture USB et fente pour le câble de la sonde DS18B20. Convient à l’ESP32 38 ou 30 broches et à l’ESP32-S3.",
     "hw.case-epaper": "4 vis M2 de 6 mm et écrous",
     "note.case-epaper":
       "Vissez le module e-paper sous le couvercle, vitre vers la fenêtre. La carte repose sur un cadre côté USB, avec de la place au fond pour le câble d’écran, la résistance de rappel et les fils Dupont. La fente au bout laisse passer le câble de la sonde DS18B20.",
     "name.case-epaper-lafvin": "Boîtier pour le module e-paper LAFVIN 2,9 pouces",
     "sum.case-epaper-lafvin":
-      "Une variante du boîtier e-paper pour le module SPI LAFVIN 2,9 pouces 4 couleurs (90,5 × 38 mm) : 1 mm plus long, 6 mm plus haut pour le connecteur arrière 2×20 et sans les trous Waveshare.",
+      "Une variante du boîtier e-paper pour le module SPI LAFVIN 2,9 pouces 4 couleurs (90,5 × 38 mm) : 1 mm plus long, 6 mm plus haut pour le connecteur arrière 2×20 et sans les trous Waveshare. Convient à l’ESP32 38 ou 30 broches et à l’ESP32-S3.",
     "hw.case-epaper-lafvin": "Adhésif mousse double face ou point de colle chaude pour l’écran",
     "note.case-epaper-lafvin":
       "Comme le module LAFVIN utilise des trous de fixation différents (et que l’entraxe horizontal n’est pas publié), le couvercle omet les trous de vis : fixez l’écran derrière la fenêtre avec de l’adhésif mousse ou de la colle chaude, ou mesurez vos trous dans l’éditeur de pièces. Ce panneau 4 couleurs nécessite aussi sa propre bibliothèque plutôt que le sketch monochrome SSD1680.",
@@ -1311,48 +1449,50 @@ export const PRINTS_UI = defineStrings({
       "Un boîtier en deux parties pour l’ESP32-S3-CAM de 67,6 × 28,1 mm (N16R8, OV3660) : ouverture large pour les deux ports USB-C, fente microSD, aérations et trou d’objectif dans le couvercle.",
     "hw.case-esp32s3-cam": "Rien : le couvercle s’emboîte",
     "note.case-esp32s3-cam":
-      "La carte repose sur un cadre entre ses rangées de broches, avec les deux ports USB-C côté ouverture. Vérifiez la position de l’objectif avant d’imprimer et ajustez le décalage dans l’éditeur de pièces si besoin.",
-    "part.cam-case-sealed": "Boîtier caméra étanche",
+      "La carte repose sur un cadre entre ses rangées de broches, avec les deux ports USB-C côté ouverture. La carte microSD s’insère par la fente à l’autre bout, sous l’antenne ; elle est à quelques millimètres de profondeur, utilisez une pince à épiler. Le trou d’objectif est placé pour la GOOUUU ESP32-S3-CAM V1.5. D’autres cartes peuvent différer : mesurez du côté USB jusqu’à l’objectif et ajustez le décalage dans l’éditeur de pièces.",
+    "part.cam-case-sealed": "Boîtier caméra avec joint",
+    "param.plugRoom": "Place pour la fiche USB",
     "param.glandHole": "Trou pour presse-étoupe",
     "param.windowPocket": "Diamètre du logement de vitre",
+    "param.cornerRest": "Poser la carte sur ses coins",
     "name.case-esp32s3-cam-sealed": "Boîtier résistant aux intempéries pour l’ESP32-S3-CAM",
     "sum.case-esp32s3-cam-sealed":
       "Un boîtier vissé avec joint pour l’ESP32-S3-CAM de 67,6 × 28,1 mm (OV3660) : parois épaisses de 4 mm, sans aérations, trou presse-étoupe PG7, gorge de joint torique et logement pour vitre de protection.",
     "hw.case-esp32s3-cam-sealed":
-      "4 vis M3 (10–12 mm), un presse-étoupe PG7, du cordon silicone 2 mm (ou silicone RTV) et un disque transparent acrylique ou verre de 22 mm",
+      "4 vis M3 (10–12 mm), un câble USB-C à fils nus, un presse-étoupe PG7, du cordon silicone 2 mm (ou silicone RTV) et un disque transparent acrylique ou verre de 22 mm",
     "note.case-esp32s3-cam-sealed":
-      "Collez le disque de 22 mm au silicone dans le logement intérieur du couvercle, placez le cordon de 2 mm ou le silicone RTV dans la gorge et serrez les quatre vis M3 uniformément. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm. Prévu pour la pluie et les éclaboussures, pas l’immersion.",
-    "part.board-case-sealed": "Boîtier carte étanche",
-    "part.epaper-case-sealed": "Boîtier e-paper étanche",
+      "Collez le disque de 22 mm au silicone dans le logement intérieur du couvercle, placez le cordon de 2 mm ou le silicone RTV dans la gorge et serrez les quatre vis M3 uniformément. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm. Alimentation : une fiche USB ne passe pas dans un presse-étoupe PG7. Utilisez un câble USB-C à fils nus : branchez-le, sortez les fils par le presse-étoupe et reliez-les à votre alimentation 5 V. Flashez la carte avant de fermer le boîtier. Le trou d’objectif est placé pour la GOOUUU ESP32-S3-CAM V1.5. D’autres cartes peuvent différer : mesurez du côté USB jusqu’à l’objectif et ajustez le décalage dans l’éditeur de pièces. Prévu pour la pluie et les éclaboussures, mais non testé à l’eau : essayez-le d’abord vide, avec un essuie-tout à l’intérieur. Pas pour l’immersion.",
+    "part.board-case-sealed": "Boîtier carte avec joint",
+    "part.epaper-case-sealed": "Boîtier e-paper résistant aux intempéries",
     "param.twoGlands": "Deuxième trou presse-étoupe à l’opposé",
-    "name.case-esp32-cam-sealed": "Boîtier étanche pour l’AI-Thinker ESP32-CAM",
+    "name.case-esp32-cam-sealed": "Boîtier résistant aux intempéries pour l’AI-Thinker ESP32-CAM",
     "sum.case-esp32-cam-sealed":
       "Un boîtier vissé avec joint pour l’AI-Thinker ESP32-CAM de 40,5 × 27 mm (OV2640) : parois de 4 mm, sans aérations, presse-étoupe PG7, gorge torique et logement de 20 mm pour vitre.",
     "hw.case-esp32-cam-sealed":
       "4 vis M3 (10–12 mm), un presse-étoupe PG7, cordon silicone 2 mm (ou silicone RTV) et un disque transparent acrylique ou verre de 20 mm",
     "note.case-esp32-cam-sealed":
-      "Collez le disque de 20 mm au silicone dans le logement intérieur, placez le cordon dans la gorge et serrez les quatre vis M3 uniformément. Imprimez en PETG ou ASA avec 4 parois.",
+      "Collez le disque de 20 mm au silicone dans le logement intérieur, placez le cordon dans la gorge et serrez les quatre vis M3 uniformément. Imprimez en PETG ou ASA avec 4 parois. Flashez d’abord la carte : elle n’a pas de port USB. Passez ensuite les fils 5 V et GND par le presse-étoupe et enfichez-les sur les broches sous la carte. La carte USB ESP32-CAM-MB n’y tient pas ; un boîtier USB séparé existe pour elle. La caméra est collée à la main : vérifiez que l’objectif est à environ 10 mm du côté microSD. Le couvercle cache la LED flash. Prévu pour la pluie et les éclaboussures, mais non testé à l’eau : essayez-le d’abord vide, avec un essuie-tout à l’intérieur. Pas pour l’immersion.",
     "name.case-esp32-sealed": "Boîtier résistant aux intempéries pour l’ESP32-DevKitC",
     "sum.case-esp32-sealed":
-      "Une boîte de jonction vissée avec joint pour les projets ESP32 extérieurs : parois de 4 mm, couvercle plein, gorge torique, deux presse-étoupes PG7 et pattes de fixation.",
+      "Une boîte de jonction vissée avec joint pour les projets ESP32 extérieurs : parois de 4 mm, couvercle plein, gorge torique, deux presse-étoupes PG7 et pattes de fixation. Convient à la DevKitC 38 broches et à l’ESP32 30 broches.",
     "hw.case-esp32-sealed":
-      "4 vis M3 (10–12 mm), 2 presse-étoupes PG7 (ou un bouchon) et cordon silicone 2 mm (ou silicone RTV)",
+      "4 vis M3 (10–12 mm), un câble USB à fils nus, 2 presse-étoupes PG7 (ou un bouchon) et cordon silicone 2 mm (ou silicone RTV)",
     "note.case-esp32-sealed":
-      "Utilisez un PG7 pour l’alimentation et le second pour une sonde DS18B20, BME280 ou capteur de sol. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm. Prévu pour la pluie et les éclaboussures.",
-    "name.case-epaper-sealed": "Boîtier e-paper étanche (Waveshare 2,9″)",
+      "Utilisez un PG7 pour l’alimentation et le second pour une sonde DS18B20, BME280 ou capteur de sol. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm. Alimentation : une fiche USB ne passe pas dans un presse-étoupe PG7. Utilisez un câble USB à fils nus adapté à votre carte, sortez les fils par le presse-étoupe et reliez-les à votre alimentation 5 V. Prévu pour la pluie et les éclaboussures, mais non testé à l’eau : essayez-le d’abord vide, avec un essuie-tout à l’intérieur. Pas pour l’immersion.",
+    "name.case-epaper-sealed": "Boîtier e-paper résistant aux intempéries (Waveshare 2,9″)",
     "sum.case-epaper-sealed":
-      "Un boîtier vissé avec joint pour l’ESP32-DevKitC et un module e-paper SPI Waveshare 2,9 pouces : parois de 4 mm, gorge torique, presse-étoupes PG7 et logement pour vitre acrylique.",
+      "Un boîtier vissé avec joint pour l’ESP32-DevKitC et un module e-paper SPI Waveshare 2,9 pouces : parois de 4 mm, gorge torique, presse-étoupes PG7 et logement pour vitre acrylique. Convient à la DevKitC 38 broches et à l’ESP32 30 broches.",
     "hw.case-epaper-sealed":
-      "4 vis M3 (10–12 mm), 1–2 presse-étoupes PG7, cordon silicone 2 mm (ou silicone RTV) et une plaque acrylique transparente",
+      "4 vis M3 (10–12 mm), un câble USB à fils nus, 1–2 presse-étoupes PG7, cordon silicone 2 mm (ou silicone RTV) et une plaque acrylique transparente",
     "note.case-epaper-sealed":
-      "Collez une plaque acrylique de 1,5 mm (environ 72,5 × 34,5 mm) au silicone dans le couvercle, fixez l’écran derrière et passez les câbles par les PG7. Idéal pour véranda, abri ou serre.",
-    "name.case-epaper-lafvin-sealed": "Boîtier e-paper étanche (LAFVIN 2,9″)",
+      "Collez une plaque acrylique de 1,5 mm (environ 72,5 × 34,5 mm) au silicone dans le couvercle, fixez l’écran derrière et passez les câbles par les PG7. Idéal pour véranda, abri ou serre. Alimentation : une fiche USB ne passe pas dans un presse-étoupe PG7. Utilisez un câble USB à fils nus adapté à votre carte, sortez les fils par le presse-étoupe et reliez-les à votre alimentation 5 V. Prévu pour la pluie et les éclaboussures, mais non testé à l’eau : essayez-le d’abord vide, avec un essuie-tout à l’intérieur. Pas pour l’immersion.",
+    "name.case-epaper-lafvin-sealed": "Boîtier e-paper résistant aux intempéries (LAFVIN 2,9″)",
     "sum.case-epaper-lafvin-sealed":
-      "Le boîtier e-paper étanche adapté au module LAFVIN 2,9 pouces 4 couleurs (90,5 × 38 mm) : 1 mm plus long et 6 mm plus haut pour le connecteur arrière 2×20.",
+      "Le boîtier e-paper avec joint adapté au module LAFVIN 2,9 pouces 4 couleurs (90,5 × 38 mm) : 6 mm plus haut pour le connecteur arrière 2×20. Convient à la DevKitC 38 broches et à l’ESP32 30 broches.",
     "hw.case-epaper-lafvin-sealed":
-      "4 vis M3 (10–12 mm), 1–2 presse-étoupes PG7, cordon silicone 2 mm (ou silicone RTV) et une plaque acrylique transparente",
+      "4 vis M3 (10–12 mm), un câble USB à fils nus, 1–2 presse-étoupes PG7, cordon silicone 2 mm (ou silicone RTV) et une plaque acrylique transparente",
     "note.case-epaper-lafvin-sealed":
-      "Même conception étanche que la version Waveshare, avec plus de place pour la carte LAFVIN et le connecteur 2×20. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm.",
+      "Même conception avec joint que la version Waveshare, avec plus de place pour la carte LAFVIN et le connecteur 2×20. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm. Alimentation : une fiche USB ne passe pas dans un presse-étoupe PG7. Utilisez un câble USB à fils nus adapté à votre carte, sortez les fils par le presse-étoupe et reliez-les à votre alimentation 5 V. Prévu pour la pluie et les éclaboussures, mais non testé à l’eau : essayez-le d’abord vide, avec un essuie-tout à l’intérieur. Pas pour l’immersion.",
     "param.wallMount": "Pattes trou de serrure pour montage mural",
     "name.case-epaper-lafvin-wall": "Boîtier mural pour e-paper LAFVIN 2,9″ et ESP32 30 broches",
     "sum.case-epaper-lafvin-wall":
@@ -1360,6 +1500,46 @@ export const PRINTS_UI = defineStrings({
     "hw.case-epaper-lafvin-wall": "2 vis murales (tête sous 7,5 mm) et adhésif mousse double face pour l’écran",
     "note.case-epaper-lafvin-wall":
       "Posez deux vis de niveau, placez les pattes dessus et faites glisser vers le bas. Prévu pour ESP32 30 broches (modifiable en 38 broches dans l’éditeur de pièces).",
+    "name.case-epaper-lafvin-wall-s3": "Boîtier mural pour e-paper LAFVIN 2,9″ et ESP32-S3",
+    "sum.case-epaper-lafvin-wall-s3":
+      "Le boîtier mural e-paper avec une ouverture large pour les deux ports USB-C de l’ESP32-S3-DevKitC-1 (44 broches). L’ESP32 30 broches y tient aussi.",
+    "hw.case-epaper-lafvin-wall-s3": "2 vis murales (tête sous 7,5 mm) et adhésif mousse double face pour l’écran",
+    "note.case-epaper-lafvin-wall-s3":
+      "Posez deux vis de niveau, placez les pattes dessus et faites glisser vers le bas. Le câble USB sort sur le côté. L’ESP32-S3-CAM y tient aussi, sa caméra étant alors cachée.",
+    "param.wireRoom": "Place à côté de l’écran pour sa fiche",
+    "param.stackGap": "Écart entre les deux cartes",
+    "param.flashHole": "Trou pour la LED flash",
+    "part.cam-mb-case": "Boîtier ESP32-CAM avec USB",
+    "name.case-esp32c6": "Boîtier pour l’ESP32-C6-DevKitC-1",
+    "sum.case-esp32c6": "Le boîtier pour la C6 DevKitC-1, antenne comprise, avec une ouverture large pour ses deux ports USB-C.",
+    "name.case-esp32c3": "Boîtier pour l’ESP32-C3-DevKitM-1",
+    "sum.case-esp32c3": "Le boîtier pour la C3 DevKitM-1 30 broches, antenne comprise.",
+    "name.case-xiao": "Boîtier pour la Seeed Studio XIAO",
+    "sum.case-xiao": "Un petit boîtier pour la XIAO ESP32-C3 ou ESP32-S3 de 21 × 17,8 mm, avec des pattes à visser sur la grille de 10 mm des plaques de robot. Il n’a pas de trou pour une antenne externe : gardez l’antenne adhésive à l’intérieur.",
+    "name.case-tft-2in-s3": "Boîtier pour ESP32-S3 et TFT ST7789 2,0″",
+    "sum.case-tft-2in-s3": "Le boîtier du TFT 2,0 pouces avec la place pour l’ESP32-S3-DevKitC-1 et une ouverture large pour ses deux ports USB-C.",
+    "hw.case-tft-2in-s3": "Adhésif mousse double face ou point de colle chaude pour l’écran",
+    "note.case-tft-2in-s3": "La fiche du GMT020-02-8P ne précise pas l’entraxe des trous de fixation, donc le couvercle n’en a pas : fixez l’écran derrière la fenêtre avec de l’adhésif mousse ou de la colle chaude, ou mesurez les trous et le décalage dans l’éditeur de pièces.",
+    "name.case-led-matrix": "Boîtier pour la matrice LED défilante",
+    "sum.case-led-matrix": "Un boîtier en deux parties pour une matrice MAX7219 4 en 1 (type FC-16, 128 à 131 mm de long, 32 mm de large), avec l’ESP32 ou l’ESP32-S3 derrière et de la place au bout pour la fiche de la matrice.",
+    "hw.case-led-matrix": "Colle chaude ou adhésif mousse pour tenir la matrice",
+    "note.case-led-matrix": "Posez la matrice dans le couvercle, LED dans la fenêtre et fiche DIN dans l’espace libre du côté opposé à l’ouverture USB, puis fixez les bords avec un peu de colle chaude. Le boîtier tient debout sur son long côté. Si votre matrice fait plus d’environ 14 mm de profondeur, augmentez l’espace au-dessus de la carte dans l’éditeur de pièces.",
+    "name.case-esp32-cam-usb": "Boîtier USB pour l’AI-Thinker ESP32-CAM",
+    "sum.case-esp32-cam-usb": "Un boîtier pour une ESP32-CAM enfichée sur sa carte USB ESP32-CAM-MB : ouvertures pour la fiche USB, l’objectif, la LED flash, la carte microSD et les deux boutons. Pour l’intérieur.",
+    "hw.case-esp32-cam-usb": "Rien : le couvercle s’emboîte",
+    "note.case-esp32-cam-usb": "Assemblez les deux cartes, puis posez-les avec le port USB face à l’ouverture large et le côté microSD contre la paroi opposée. Appuyez sur IO0 et RST par les fentes latérales avec un trombone. La caméra est collée à la main : vérifiez que l’objectif est à environ 10 mm du côté microSD, ou changez son décalage dans l’éditeur de pièces.",
+    "name.case-esp32s3-sealed": "Boîtier résistant aux intempéries pour l’ESP32-S3",
+    "sum.case-esp32s3-sealed": "La boîte de jonction vissée avec joint, allongée pour l’ESP32-S3-DevKitC-1, avec la place pour une fiche USB et deux trous de presse-étoupe PG7.",
+    "hw.case-esp32s3-sealed": "4 vis M3 (10–12 mm), un câble USB à fils nus, 2 presse-étoupes PG7 (ou un bouchon) et cordon silicone 2 mm (ou silicone RTV)",
+    "note.case-esp32s3-sealed": "Utilisez un PG7 pour l’alimentation et le second pour une sonde DS18B20, BME280 ou capteur de sol. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm. Alimentation : une fiche USB ne passe pas dans un presse-étoupe PG7. Utilisez un câble USB à fils nus adapté à votre carte, sortez les fils par le presse-étoupe et reliez-les à votre alimentation 5 V. Prévu pour la pluie et les éclaboussures, mais non testé à l’eau : essayez-le d’abord vide, avec un essuie-tout à l’intérieur. Pas pour l’immersion.",
+    "name.case-epaper-sealed-s3": "Boîtier e-paper résistant aux intempéries pour l’ESP32-S3 (Waveshare 2,9″)",
+    "sum.case-epaper-sealed-s3": "Le boîtier e-paper Waveshare vissé avec joint, allongé pour l’ESP32-S3-DevKitC-1.",
+    "hw.case-epaper-sealed-s3": "4 vis M3 (10–12 mm), un câble USB à fils nus, 1–2 presse-étoupes PG7, cordon silicone 2 mm (ou silicone RTV) et une plaque acrylique transparente",
+    "note.case-epaper-sealed-s3": "Collez une plaque acrylique de 1,5 mm (environ 72,5 × 34,5 mm) au silicone dans le couvercle, fixez l’écran derrière et passez les câbles par les PG7. Idéal pour véranda, abri ou serre. Alimentation : une fiche USB ne passe pas dans un presse-étoupe PG7. Utilisez un câble USB à fils nus adapté à votre carte, sortez les fils par le presse-étoupe et reliez-les à votre alimentation 5 V. Prévu pour la pluie et les éclaboussures, mais non testé à l’eau : essayez-le d’abord vide, avec un essuie-tout à l’intérieur. Pas pour l’immersion.",
+    "name.case-epaper-lafvin-sealed-s3": "Boîtier e-paper résistant aux intempéries pour l’ESP32-S3 (LAFVIN 2,9″)",
+    "sum.case-epaper-lafvin-sealed-s3": "Le boîtier e-paper LAFVIN vissé avec joint, allongé pour l’ESP32-S3-DevKitC-1.",
+    "hw.case-epaper-lafvin-sealed-s3": "4 vis M3 (10–12 mm), un câble USB à fils nus, 1–2 presse-étoupes PG7, cordon silicone 2 mm (ou silicone RTV) et une plaque acrylique transparente",
+    "note.case-epaper-lafvin-sealed-s3": "Même conception avec joint que la version Waveshare, avec plus de place pour la carte LAFVIN et le connecteur 2×20. Imprimez en PETG ou ASA avec 4 parois et des couches de 0,16 mm. Alimentation : une fiche USB ne passe pas dans un presse-étoupe PG7. Utilisez un câble USB à fils nus adapté à votre carte, sortez les fils par le presse-étoupe et reliez-les à votre alimentation 5 V. Prévu pour la pluie et les éclaboussures, mais non testé à l’eau : essayez-le d’abord vide, avec un essuie-tout à l’intérieur. Pas pour l’immersion.",
   },
   "pt-br": {
     title: "Peças para impressão 3D para projetos com ESP32",
@@ -1462,6 +1642,9 @@ export const PRINTS_UI = defineStrings({
     "board.esp32-doit": "ESP32 DevKit V1 (DOIT), 30 pinos",
     "board.esp32s3": "ESP32-S3-DevKitC-1",
     "board.esp32c3-supermini": "ESP32-C3 SuperMini",
+    "board.esp32c6": "ESP32-C6-DevKitC-1",
+    "board.esp32c3": "ESP32-C3-DevKitM-1",
+    "board.xiao": "Seeed Studio XIAO",
     "board.custom": "Outra placa: digite o tamanho dela",
     "name.chassis-plate": "Chapa de chassi do carrinho robô",
     "sum.chassis-plate":
@@ -1490,15 +1673,15 @@ export const PRINTS_UI = defineStrings({
     "note.balance-deck": "Coloque a placa e o driver de motor no andar do meio e o suporte de pilhas no de cima, para uma estrutura de cerca de 20 cm de altura.",
     "name.case-esp32": "Case para a ESP32-DevKitC",
     "sum.case-esp32":
-      "Um case de duas partes para a ESP32-DevKitC de 38 pinos e seus clones, com espaço embaixo da placa para os conectores dos jumpers, uma fenda para os fios, ventilação e uma abertura para o conector USB.",
+      "Um case de duas partes para a ESP32-DevKitC de 38 pinos e seus clones, com espaço embaixo da placa para os conectores dos jumpers, uma fenda para os fios, ventilação e uma abertura para o conector USB. Serve para a DevKitC de 38 pinos e o ESP32 de 30 pinos.",
     "name.case-esp32-doit": "Case para a ESP32 DevKit V1 (DOIT)",
     "sum.case-esp32-doit": "O mesmo case para a placa DOIT de 30 pinos, cujas fileiras de pinos ficam a 0,9 polegada uma da outra.",
     "name.case-esp32s3": "Case para a ESP32-S3-DevKitC-1",
-    "sum.case-esp32s3": "O case para a S3 DevKitC-1, com uma abertura larga para os dois conectores USB-C.",
+    "sum.case-esp32s3": "O case para a S3 DevKitC-1, com uma abertura larga para os dois conectores USB-C. Nas medidas do desenho da Espressif, com a antena; a S2-DevKitC-1 tem o mesmo contorno. Para um clone mais curto, mude o comprimento no editor de peças.",
     "name.case-esp32c3-supermini": "Case para a ESP32-C3 SuperMini",
     "sum.case-esp32c3-supermini": "Um case pequeno para a SuperMini de 22,5 × 18 mm, com abas que se parafusam na grade de 10 mm das chapas dos robôs.",
     "name.case-esp32-oled": "Case com janela para display",
-    "sum.case-esp32-oled": "O case da DevKitC com uma janela e furos para parafusos na tampa para um OLED SSD1306 de 0,96 polegada, montado embaixo da tampa.",
+    "sum.case-esp32-oled": "O case da DevKitC com uma janela e furos para parafusos na tampa para um OLED SSD1306 de 0,96 polegada, montado embaixo da tampa. Serve para a DevKitC de 38 pinos e o ESP32 de 30 pinos.",
     "hw.case-esp32-oled": "4 parafusos M2 de 6 mm com porca",
     "note.case-esp32-oled":
       "Parafuse o display embaixo da tampa, com o vidro virado para a janela. O case é mais alto que o simples para deixar espaço para os pinos do display e os conectores dos jumpers neles. A placa fica apoiada numa moldura entre as fileiras de pinos; um pingo de cola quente a mantém no lugar.",
@@ -1522,7 +1705,7 @@ export const PRINTS_UI = defineStrings({
     "note.fit-test":
       "Encaixe o pino em cada cavidade quadrada. A marcada com um ponto é 0,1 mm maior de cada lado; com dois pontos, 0,2 mm; com três pontos, 0,3 mm. A cavidade mais justa em que o pino entra com a mão é o seu encaixe de tampa: defina esse valor no editor de peças antes de imprimir um case (o padrão é 0,2 mm). Dos três furos pequenos, o maior (3,4 mm) deve deixar passar um parafuso M3 com folga, no do meio (2,6 mm) um parafuso M3 deve abrir a própria rosca, e o menor (2,3 mm) recebe um parafuso M2. O furo grande deve segurar um transdutor do HC-SR04. Se o furo do parafuso ficar apertado, sua impressora imprime furos pequenos; imprima as peças com um pouco mais de folga.",
     "name.remote-case": "Case do controle",
-    "sum.remote-case": "Um case de mão para o controle com joystick do carrinho robô: a DevKitC dentro, o joystick de polegar em quatro colunas embaixo da tampa com a alavanca saindo por cima, e uma abertura para o cabo USB.",
+    "sum.remote-case": "Um case de mão para o controle com joystick do carrinho robô: a DevKitC dentro, o joystick de polegar em quatro colunas embaixo da tampa com a alavanca saindo por cima, e uma abertura para o cabo USB. Serve para a DevKitC de 38 pinos e o ESP32 de 30 pinos.",
     "hw.remote-case": "4 parafusos M3 de 6 a 8 mm para prender o joystick",
     "note.remote-case":
       "Parafuse a placa do joystick nas quatro colunas embaixo da tampa, com a alavanca para cima pelo furo; os parafusos abrem a própria rosca nas colunas. Placas de joystick variam: se os seus furos não ficam a cerca de 27 × 20 mm um do outro, ou se a alavanca fica baixa demais, mude as configurações do joystick no editor de peças. Alimente o controle com um power bank pela abertura USB.",
@@ -1575,11 +1758,11 @@ export const PRINTS_UI = defineStrings({
     "sum.case-esp32s3-oled": "A caixa do ESP32-S3-DevKitC-1 com uma janela e furos na tampa para uma OLED SSD1306 de 0,96 polegada.",
     "hw.case-esp32s3-oled": "4 parafusos M2 de 6 mm com porca",
     "name.case-esp32-button": "Caixa com furo para botão",
-    "sum.case-esp32-button": "A caixa do DevKitC com um furo de 12 mm na tampa para um botão de painel.",
+    "sum.case-esp32-button": "A caixa do DevKitC com um furo de 12 mm na tampa para um botão de painel. Serve para a DevKitC de 38 pinos e o ESP32 de 30 pinos.",
     "hw.case-esp32-button": "Um botão de painel de 12 mm",
     "note.case-esp32-button": "Passe o botão pela tampa e aperte a porca por dentro antes de ligar os fios. A caixa é mais alta que a comum para caber o corpo do botão. Para outro tamanho de botão, mude o furo no editor de peças.",
     "name.case-esp32-oled-button": "Caixa com tela e botão",
-    "sum.case-esp32-oled-button": "A caixa do DevKitC com uma janela para uma OLED de 0,96 polegada e um furo de 12 mm para um botão de painel, lado a lado na tampa.",
+    "sum.case-esp32-oled-button": "A caixa do DevKitC com uma janela para uma OLED de 0,96 polegada e um furo de 12 mm para um botão de painel, lado a lado na tampa. Serve para a DevKitC de 38 pinos e o ESP32 de 30 pinos.",
     "hw.case-esp32-oled-button": "4 parafusos M2 de 6 mm com porca; um botão de painel de 12 mm",
     "note.case-esp32-oled-button": "Parafuse a tela embaixo da tampa, com o vidro para a janela, e passe o botão pelo furo com a porca por dentro. Ligue os fios dos dois antes de fechar a caixa.",
     "name.pan-tilt": "Suporte pan e tilt para servos",
@@ -1623,13 +1806,13 @@ export const PRINTS_UI = defineStrings({
     "param.probeSlot": "Fenda para o cabo da sonda",
     "name.case-epaper": "Case para o cartão de temperatura e-paper",
     "sum.case-epaper":
-      "Um case em duas partes para o ESP32-DevKitC e um módulo e-paper SPI de 2,9 polegadas (SSD1680), com janela e furos M2 na tampa, abertura USB e fenda para o cabo da sonda DS18B20.",
+      "Um case em duas partes para o ESP32-DevKitC e um módulo e-paper SPI de 2,9 polegadas (SSD1680), com janela e furos M2 na tampa, abertura USB e fenda para o cabo da sonda DS18B20. Serve para o ESP32 de 38 ou 30 pinos e para o ESP32-S3.",
     "hw.case-epaper": "4 parafusos M2 de 6 mm e porcas",
     "note.case-epaper":
       "Parafuse o módulo e-paper embaixo da tampa, com o vidro virado para a janela. A placa fica apoiada numa moldura na ponta USB, com espaço na outra ponta para o cabo do display, o resistor pull-up e os jumpers. A fenda na ponta deixa sair o cabo da sonda DS18B20.",
     "name.case-epaper-lafvin": "Case para o módulo e-paper LAFVIN de 2,9 polegadas",
     "sum.case-epaper-lafvin":
-      "Uma variação do case e-paper para o módulo SPI LAFVIN de 2,9 polegadas e 4 cores (90,5 × 38 mm): 1 mm mais longo, 6 mm mais alto para o conector traseiro 2×20 e sem os furos da Waveshare.",
+      "Uma variação do case e-paper para o módulo SPI LAFVIN de 2,9 polegadas e 4 cores (90,5 × 38 mm): 1 mm mais longo, 6 mm mais alto para o conector traseiro 2×20 e sem os furos da Waveshare. Serve para o ESP32 de 38 ou 30 pinos e para o ESP32-S3.",
     "hw.case-epaper-lafvin": "Fita dupla face de espuma ou cola quente para o display",
     "note.case-epaper-lafvin":
       "Como o módulo LAFVIN usa um padrão diferente de furos nos cantos (e o fabricante não divulga o espaçamento horizontal), a tampa não traz os furos de parafuso: prenda a tela atrás da janela com fita de espuma ou cola quente, ou meça os furos e informe no editor de peças. Este painel de 4 cores também precisa de biblioteca própria no lugar do sketch monocromático SSD1680.",
@@ -1649,17 +1832,19 @@ export const PRINTS_UI = defineStrings({
       "Um case em duas partes para a ESP32-S3-CAM de 67,6 × 28,1 mm (N16R8, OV3660): abertura larga para as duas portas USB-C, fenda microSD, ventilação e furo da lente na tampa.",
     "hw.case-esp32s3-cam": "Nada: a tampa encaixa sob pressão",
     "note.case-esp32s3-cam":
-      "A placa fica apoiada numa moldura entre as fileiras de pinos, com as duas portas USB-C na ponta aberta. Confira a posição da lente antes de imprimir e ajuste o deslocamento no editor de peças se precisar.",
+      "A placa fica apoiada numa moldura entre as fileiras de pinos, com as duas portas USB-C na ponta aberta. O cartão microSD entra pela fenda na outra ponta, embaixo da antena; ele fica alguns milímetros para dentro, então use uma pinça. O furo da lente está na posição da GOOUUU ESP32-S3-CAM V1.5. Outras placas podem variar: meça da ponta USB até a lente e ajuste o deslocamento no editor de peças.",
     "part.cam-case-sealed": "Case selado para câmera",
+    "param.plugRoom": "Espaço para o plugue USB",
     "param.glandHole": "Furo do prensa-cabo",
     "param.windowPocket": "Diâmetro do rebaixo da lente",
+    "param.cornerRest": "Apoiar a placa nos cantos",
     "name.case-esp32s3-cam-sealed": "Case resistente à chuva para a ESP32-S3-CAM",
     "sum.case-esp32s3-cam-sealed":
       "Um case parafusado com vedação para a ESP32-S3-CAM de 67,6 × 28,1 mm (OV3660): paredes de 4 mm, sem ventilação, furo para prensa-cabo PG7, canaleta para anel O-ring e rebaixo para disco transparente.",
     "hw.case-esp32s3-cam-sealed":
-      "4 parafusos M3 (10–12 mm), um prensa-cabo PG7, cordão de silicone de 2 mm (ou silicone RTV) e um disco transparente de acrílico ou vidro de 22 mm",
+      "4 parafusos M3 (10–12 mm), um cabo USB-C com pontas soltas, um prensa-cabo PG7, cordão de silicone de 2 mm (ou silicone RTV) e um disco transparente de acrílico ou vidro de 22 mm",
     "note.case-esp32s3-cam-sealed":
-      "Vede o disco de 22 mm no rebaixo interno da tampa com silicone, coloque o cordão de 2 mm ou silicone RTV na canaleta da borda e aperte os quatro parafusos M3 por igual. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm. Feito para chuva e respingos, não para submersão.",
+      "Vede o disco de 22 mm no rebaixo interno da tampa com silicone, coloque o cordão de 2 mm ou silicone RTV na canaleta da borda e aperte os quatro parafusos M3 por igual. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm. Alimentação: um plugue USB não passa por um prensa-cabo PG7. Use um cabo USB-C com pontas soltas: conecte-o, passe os fios para fora pelo prensa-cabo e ligue-os à sua fonte de 5 V. Grave a placa antes de fechar o case. O furo da lente está na posição da GOOUUU ESP32-S3-CAM V1.5. Outras placas podem variar: meça da ponta USB até a lente e ajuste o deslocamento no editor de peças. Feito para chuva e respingos, mas não testado com água: teste antes vazio, com papel-toalha dentro. Não serve para submersão.",
     "part.board-case-sealed": "Case selado para placa",
     "part.epaper-case-sealed": "Case selado para e-paper",
     "param.twoGlands": "Segundo furo para prensa-cabo na outra ponta",
@@ -1669,28 +1854,28 @@ export const PRINTS_UI = defineStrings({
     "hw.case-esp32-cam-sealed":
       "4 parafusos M3 (10–12 mm), um prensa-cabo PG7, cordão de silicone de 2 mm (ou silicone RTV) e um disco transparente de acrílico ou vidro de 20 mm",
     "note.case-esp32-cam-sealed":
-      "Vede o disco de 20 mm no rebaixo interno com silicone, coloque o cordão na canaleta e aperte os quatro parafusos M3 por igual. Imprima em PETG ou ASA com 4 paredes.",
+      "Vede o disco de 20 mm no rebaixo interno com silicone, coloque o cordão na canaleta e aperte os quatro parafusos M3 por igual. Imprima em PETG ou ASA com 4 paredes. Grave a placa antes: ela não tem porta USB. Depois passe os fios de 5 V e GND pelo prensa-cabo e encaixe-os nos pinos embaixo da placa. A placa USB ESP32-CAM-MB não cabe; há um case USB separado para ela. A câmera é colada à mão: confira se a lente fica a cerca de 10 mm da ponta do microSD. A tampa cobre o LED de flash. Feito para chuva e respingos, mas não testado com água: teste antes vazio, com papel-toalha dentro. Não serve para submersão.",
     "name.case-esp32-sealed": "Case resistente à chuva para o ESP32-DevKitC",
     "sum.case-esp32-sealed":
-      "Uma caixa de passagem parafusada com vedação para projetos ESP32 externos: paredes de 4 mm, tampa fechada, canaleta O-ring, dois furos para prensa-cabo PG7 e abas de fixação.",
+      "Uma caixa de passagem parafusada com vedação para projetos ESP32 externos: paredes de 4 mm, tampa fechada, canaleta O-ring, dois furos para prensa-cabo PG7 e abas de fixação. Serve para a DevKitC de 38 pinos e o ESP32 de 30 pinos.",
     "hw.case-esp32-sealed":
-      "4 parafusos M3 (10–12 mm), 2 prensa-cabos PG7 (ou tampão) e cordão de silicone de 2 mm (ou silicone RTV)",
+      "4 parafusos M3 (10–12 mm), um cabo USB com pontas soltas, 2 prensa-cabos PG7 (ou tampão) e cordão de silicone de 2 mm (ou silicone RTV)",
     "note.case-esp32-sealed":
-      "Use um PG7 para alimentação e outro para sonda DS18B20, BME280 ou sensor de solo. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm. Feito para chuva e respingos.",
+      "Use um PG7 para alimentação e outro para sonda DS18B20, BME280 ou sensor de solo. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm. Alimentação: um plugue USB não passa por um prensa-cabo PG7. Use um cabo USB com pontas soltas que sirva na sua placa, passe os fios para fora pelo prensa-cabo e ligue-os à sua fonte de 5 V. Feito para chuva e respingos, mas não testado com água: teste antes vazio, com papel-toalha dentro. Não serve para submersão.",
     "name.case-epaper-sealed": "Case e-paper resistente à chuva (Waveshare 2,9″)",
     "sum.case-epaper-sealed":
-      "Um case parafusado com vedação para o ESP32-DevKitC e um módulo e-paper SPI Waveshare de 2,9 polegadas: paredes de 4 mm, canaleta O-ring, prensa-cabos PG7 e rebaixo para acrílico transparente.",
+      "Um case parafusado com vedação para o ESP32-DevKitC e um módulo e-paper SPI Waveshare de 2,9 polegadas: paredes de 4 mm, canaleta O-ring, prensa-cabos PG7 e rebaixo para acrílico transparente. Serve para a DevKitC de 38 pinos e o ESP32 de 30 pinos.",
     "hw.case-epaper-sealed":
-      "4 parafusos M3 (10–12 mm), 1–2 prensa-cabos PG7, cordão de silicone de 2 mm (ou silicone RTV) e uma chapa de acrílico transparente",
+      "4 parafusos M3 (10–12 mm), um cabo USB com pontas soltas, 1–2 prensa-cabos PG7, cordão de silicone de 2 mm (ou silicone RTV) e uma chapa de acrílico transparente",
     "note.case-epaper-sealed":
-      "Vede uma chapa de acrílico de 1,5 mm (cerca de 72,5 × 34,5 mm) no rebaixo interno da tampa com silicone, prenda a tela atrás e passe os cabos pelos PG7. Ótimo para varanda, galpão ou estufa.",
+      "Vede uma chapa de acrílico de 1,5 mm (cerca de 72,5 × 34,5 mm) no rebaixo interno da tampa com silicone, prenda a tela atrás e passe os cabos pelos PG7. Ótimo para varanda, galpão ou estufa. Alimentação: um plugue USB não passa por um prensa-cabo PG7. Use um cabo USB com pontas soltas que sirva na sua placa, passe os fios para fora pelo prensa-cabo e ligue-os à sua fonte de 5 V. Feito para chuva e respingos, mas não testado com água: teste antes vazio, com papel-toalha dentro. Não serve para submersão.",
     "name.case-epaper-lafvin-sealed": "Case e-paper resistente à chuva (LAFVIN 2,9″)",
     "sum.case-epaper-lafvin-sealed":
-      "O case e-paper vedado ajustado para o módulo LAFVIN de 2,9 polegadas e 4 cores (90,5 × 38 mm): 1 mm mais longo e 6 mm mais alto para o conector traseiro 2×20.",
+      "O case e-paper vedado ajustado para o módulo LAFVIN de 2,9 polegadas e 4 cores (90,5 × 38 mm): 6 mm mais alto para o conector traseiro 2×20. Serve para a DevKitC de 38 pinos e o ESP32 de 30 pinos.",
     "hw.case-epaper-lafvin-sealed":
-      "4 parafusos M3 (10–12 mm), 1–2 prensa-cabos PG7, cordão de silicone de 2 mm (ou silicone RTV) e uma chapa de acrílico transparente",
+      "4 parafusos M3 (10–12 mm), um cabo USB com pontas soltas, 1–2 prensa-cabos PG7, cordão de silicone de 2 mm (ou silicone RTV) e uma chapa de acrílico transparente",
     "note.case-epaper-lafvin-sealed":
-      "Mesma construção vedada da versão Waveshare, com espaço extra para a placa LAFVIN e o conector 2×20. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm.",
+      "Mesma construção vedada da versão Waveshare, com espaço extra para a placa LAFVIN e o conector 2×20. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm. Alimentação: um plugue USB não passa por um prensa-cabo PG7. Use um cabo USB com pontas soltas que sirva na sua placa, passe os fios para fora pelo prensa-cabo e ligue-os à sua fonte de 5 V. Feito para chuva e respingos, mas não testado com água: teste antes vazio, com papel-toalha dentro. Não serve para submersão.",
     "param.wallMount": "Abas tipo fechadura para fixação na parede",
     "name.case-epaper-lafvin-wall": "Case de parede para e-paper LAFVIN 2,9″ e ESP32 30 pinos",
     "sum.case-epaper-lafvin-wall":
@@ -1698,6 +1883,46 @@ export const PRINTS_UI = defineStrings({
     "hw.case-epaper-lafvin-wall": "2 parafusos de parede (cabeça até 7,5 mm) e fita dupla face de espuma para o display",
     "note.case-epaper-lafvin-wall":
       "Coloque dois parafusos nivelados na parede, encaixe as abas e deslize para baixo para travar. Ajustado para ESP32 30 pinos (mude para 38 pinos no editor de peças se precisar).",
+    "name.case-epaper-lafvin-wall-s3": "Case de parede para e-paper LAFVIN 2,9″ e ESP32-S3",
+    "sum.case-epaper-lafvin-wall-s3":
+      "O case de parede para e-paper com abertura larga para as duas portas USB-C do ESP32-S3-DevKitC-1 (44 pinos). O ESP32 de 30 pinos também cabe.",
+    "hw.case-epaper-lafvin-wall-s3": "2 parafusos de parede (cabeça até 7,5 mm) e fita dupla face de espuma para o display",
+    "note.case-epaper-lafvin-wall-s3":
+      "Coloque dois parafusos nivelados na parede, encaixe as abas e deslize para baixo para travar. O cabo USB sai pela lateral. A ESP32-S3-CAM também cabe, com a câmera coberta.",
+    "param.wireRoom": "Espaço ao lado da tela para o conector",
+    "param.stackGap": "Distância entre as duas placas",
+    "param.flashHole": "Furo para o LED de flash",
+    "part.cam-mb-case": "Case para ESP32-CAM com USB",
+    "name.case-esp32c6": "Case para a ESP32-C6-DevKitC-1",
+    "sum.case-esp32c6": "O case para a C6 DevKitC-1, com a antena, e uma abertura larga para as duas portas USB-C.",
+    "name.case-esp32c3": "Case para a ESP32-C3-DevKitM-1",
+    "sum.case-esp32c3": "O case para a C3 DevKitM-1 de 30 pinos, com a antena.",
+    "name.case-xiao": "Case para a Seeed Studio XIAO",
+    "sum.case-xiao": "Um case pequeno para a XIAO ESP32-C3 ou ESP32-S3 de 21 × 17,8 mm, com abas que se parafusam na grade de 10 mm das placas de robô. Não há furo para antena externa: deixe a antena adesiva dentro.",
+    "name.case-tft-2in-s3": "Case para ESP32-S3 e TFT ST7789 de 2,0″",
+    "sum.case-tft-2in-s3": "O case do TFT de 2,0 polegadas com espaço para a ESP32-S3-DevKitC-1 e abertura larga para as duas portas USB-C.",
+    "hw.case-tft-2in-s3": "Fita dupla face de espuma ou cola quente para o display",
+    "note.case-tft-2in-s3": "A página do GMT020-02-8P não informa o espaçamento dos furos de fixação, então a tampa não inclui furos: prenda a tela atrás da janela com fita de espuma ou cola quente, ou meça os furos e o deslocamento no editor de peças.",
+    "name.case-led-matrix": "Case para a matriz de LED com texto",
+    "sum.case-led-matrix": "Um case em duas partes para uma matriz MAX7219 4 em 1 (tipo FC-16, de 128 a 131 mm de comprimento e 32 mm de largura), com o ESP32 ou ESP32-S3 atrás e espaço na ponta para o conector da matriz.",
+    "hw.case-led-matrix": "Cola quente ou fita de espuma para prender a matriz",
+    "note.case-led-matrix": "Coloque a matriz na tampa com os LEDs na janela e o conector DIN no espaço livre da ponta oposta à abertura USB, e prenda as bordas com um pouco de cola quente. O case fica em pé sobre o lado comprido. Se a sua tiver mais de uns 14 mm de profundidade, aumente o espaço acima da placa no editor de peças.",
+    "name.case-esp32-cam-usb": "Case USB para a AI-Thinker ESP32-CAM",
+    "sum.case-esp32-cam-usb": "Um case para uma ESP32-CAM encaixada na placa USB ESP32-CAM-MB: aberturas para o plugue USB, a lente, o LED de flash, o cartão microSD e os dois botões. Para uso interno.",
+    "hw.case-esp32-cam-usb": "Nada: a tampa encaixa sob pressão",
+    "note.case-esp32-cam-usb": "Encaixe as duas placas e coloque-as com a porta USB na abertura larga e a ponta do microSD contra a parede oposta. Aperte IO0 e RST pelas fendas laterais com um clipe. A câmera é colada à mão: confira se a lente fica a cerca de 10 mm da ponta do microSD, ou mude o deslocamento no editor de peças.",
+    "name.case-esp32s3-sealed": "Case resistente à chuva para o ESP32-S3",
+    "sum.case-esp32s3-sealed": "A caixa parafusada com vedação, mais longa para a ESP32-S3-DevKitC-1, com espaço para um plugue USB e dois furos para prensa-cabo PG7.",
+    "hw.case-esp32s3-sealed": "4 parafusos M3 (10–12 mm), um cabo USB com pontas soltas, 2 prensa-cabos PG7 (ou tampão) e cordão de silicone de 2 mm (ou silicone RTV)",
+    "note.case-esp32s3-sealed": "Use um PG7 para alimentação e outro para sonda DS18B20, BME280 ou sensor de solo. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm. Alimentação: um plugue USB não passa por um prensa-cabo PG7. Use um cabo USB com pontas soltas que sirva na sua placa, passe os fios para fora pelo prensa-cabo e ligue-os à sua fonte de 5 V. Feito para chuva e respingos, mas não testado com água: teste antes vazio, com papel-toalha dentro. Não serve para submersão.",
+    "name.case-epaper-sealed-s3": "Case e-paper resistente à chuva para o ESP32-S3 (Waveshare 2,9″)",
+    "sum.case-epaper-sealed-s3": "O case e-paper Waveshare parafusado com vedação, mais longo para a ESP32-S3-DevKitC-1.",
+    "hw.case-epaper-sealed-s3": "4 parafusos M3 (10–12 mm), um cabo USB com pontas soltas, 1–2 prensa-cabos PG7, cordão de silicone de 2 mm (ou silicone RTV) e uma chapa de acrílico transparente",
+    "note.case-epaper-sealed-s3": "Vede uma chapa de acrílico de 1,5 mm (cerca de 72,5 × 34,5 mm) no rebaixo interno da tampa com silicone, prenda a tela atrás e passe os cabos pelos PG7. Ótimo para varanda, galpão ou estufa. Alimentação: um plugue USB não passa por um prensa-cabo PG7. Use um cabo USB com pontas soltas que sirva na sua placa, passe os fios para fora pelo prensa-cabo e ligue-os à sua fonte de 5 V. Feito para chuva e respingos, mas não testado com água: teste antes vazio, com papel-toalha dentro. Não serve para submersão.",
+    "name.case-epaper-lafvin-sealed-s3": "Case e-paper resistente à chuva para o ESP32-S3 (LAFVIN 2,9″)",
+    "sum.case-epaper-lafvin-sealed-s3": "O case e-paper LAFVIN parafusado com vedação, mais longo para a ESP32-S3-DevKitC-1.",
+    "hw.case-epaper-lafvin-sealed-s3": "4 parafusos M3 (10–12 mm), um cabo USB com pontas soltas, 1–2 prensa-cabos PG7, cordão de silicone de 2 mm (ou silicone RTV) e uma chapa de acrílico transparente",
+    "note.case-epaper-lafvin-sealed-s3": "Mesma construção vedada da versão Waveshare, com espaço extra para a placa LAFVIN e o conector 2×20. Imprima em PETG ou ASA com 4 paredes e camadas de 0,16 mm. Alimentação: um plugue USB não passa por um prensa-cabo PG7. Use um cabo USB com pontas soltas que sirva na sua placa, passe os fios para fora pelo prensa-cabo e ligue-os à sua fonte de 5 V. Feito para chuva e respingos, mas não testado com água: teste antes vazio, com papel-toalha dentro. Não serve para submersão.",
   },
 });
 
