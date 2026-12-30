@@ -183,4 +183,5 @@ export const CHIP_FOR_BOARD: Record<string, string> = {
   "esp32-cam": "esp32",
   "esp32-doit": "esp32",
   "esp32c3-supermini": "esp32c3",
+  "esp32s3-cam": "esp32s3",
 };

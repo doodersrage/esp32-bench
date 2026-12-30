@@ -2600,7 +2600,7 @@ void loop() {
   {
     id: "esp32-s3-cam-stream", needs: [], name: "ESP32-S3-CAM video stream", level: "Intermediate", mins: 20, tags: ["wireless", "no-parts"], added: "2026-12-25",
     sum: "Stream live MJPEG video from an ESP32-S3-CAM (N16R8, OV3660) over Wi-Fi straight from its built-in USB-C port, with no external serial adapter.",
-    boards: ["esp32s3"],
+    boards: ["esp32s3-cam"],
     pins: [],
     libs: ["esp32-camera (built into the ESP32 core)", "WiFi (built in)"],
     baud: 115200,
@@ -2762,7 +2762,7 @@ void loop() {
 }`,
     settings: WIFI,
     verified: [
-      { board: "esp32s3", what: "FORIOT ESP32-S3-CAM (N16R8, OV3660) with 8 MB OPI PSRAM streaming SVGA 800×600 MJPEG over Wi-Fi", when: "2026-12-28" },
+      { board: "esp32s3-cam", what: "FORIOT ESP32-S3-CAM (N16R8, OV3660) with 8 MB OPI PSRAM streaming SVGA 800×600 MJPEG over Wi-Fi", when: "2026-12-28" },
     ],
     notes: [
       "Select ESP32S3 Dev Module and set PSRAM to OPI PSRAM, Flash Size to 16MB, and Partition Scheme to Huge APP (or Default with SPIFFS).",

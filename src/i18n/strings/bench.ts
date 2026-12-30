@@ -1131,6 +1131,10 @@ export const PAD_WHY = defineStrings({
     w40: "used for flash or PSRAM on modules with octal memory.",
     w41: "used for octal flash or PSRAM on modules that have it.",
     w42: "wired to the flash chip.",
+    w43: "used by the camera.",
+    w44: "used by the microSD slot.",
+    w45: "used by the memory inside the module.",
+    w46: "drives the RGB LED.",
   },
   es: {
     w1: "No es un GPIO.",
@@ -1175,6 +1179,10 @@ export const PAD_WHY = defineStrings({
     w40: "Se usa para la flash o la PSRAM en módulos con memoria octal.",
     w41: "Se usa para la flash o PSRAM octal en los módulos que la tienen.",
     w42: "Está conectado al chip de flash.",
+    w43: "lo usa la cámara.",
+    w44: "lo usa la ranura microSD.",
+    w45: "lo usa la memoria dentro del módulo.",
+    w46: "controla el LED RGB.",
   },
   de: {
     w1: "Das ist kein GPIO.",
@@ -1219,6 +1227,10 @@ export const PAD_WHY = defineStrings({
     w40: "Wird auf Modulen mit Octal-Speicher für Flash oder PSRAM genutzt.",
     w41: "Wird auf Modulen, die sie haben, für Octal-Flash oder -PSRAM genutzt.",
     w42: "Ist mit dem Flash-Chip verbunden.",
+    w43: "wird von der Kamera benutzt.",
+    w44: "wird vom microSD-Steckplatz benutzt.",
+    w45: "wird vom Speicher im Modul benutzt.",
+    w46: "steuert die RGB-LED.",
   },
   fr: {
     w1: "Ce n’est pas un GPIO.",
@@ -1263,6 +1275,10 @@ export const PAD_WHY = defineStrings({
     w40: "Elle sert à la flash ou à la PSRAM sur les modules à mémoire octale.",
     w41: "Elle sert à la flash ou PSRAM octale sur les modules qui en ont.",
     w42: "Elle est reliée à la puce flash.",
+    w43: "utilisé par la caméra.",
+    w44: "utilisé par l’emplacement microSD.",
+    w45: "utilisé par la mémoire du module.",
+    w46: "pilote la LED RGB.",
   },
   "pt-br": {
     w1: "Não é um GPIO.",
@@ -1307,6 +1323,10 @@ export const PAD_WHY = defineStrings({
     w40: "É usado pela flash ou pela PSRAM em módulos com memória octal.",
     w41: "É usado pela flash ou PSRAM octal nos módulos que a têm.",
     w42: "Está ligado ao chip de flash.",
+    w43: "usado pela câmera.",
+    w44: "usado pelo slot microSD.",
+    w45: "usado pela memória dentro do módulo.",
+    w46: "controla o LED RGB.",
   },
 });
 

@@ -1741,7 +1741,7 @@ const PARTS: PartDef[] = [
   },
 ];
 
-const SHELLS: Record<string, (v: Values) => { outerL: number; outerW: number; height: number; wall: number; floor: number; boardZ: number; fit?: number; lidT?: number; grooveD?: number }> = {
+const SHELLS: Record<string, (v: Values) => { outerL: number; outerW: number; height: number; wall: number; floor: number; boardZ: number; boardX: number; boardY: number; length: number; width: number; fit?: number; lidT?: number; grooveD?: number }> = {
   "board-case": caseLayout,
   "epaper-case": epaperCaseLayout,
   "cam-case": camCaseLayout,
@@ -1755,10 +1755,10 @@ const SHELLS: Record<string, (v: Values) => { outerL: number; outerW: number; he
 export function caseShell(part: string, v: Values): CaseShell | undefined {
   const L = SHELLS[part]?.(v);
   if (!L) return undefined;
-  const { outerL, outerW, height, wall, floor, boardZ } = L;
+  const { outerL, outerW, height, wall, floor, boardZ, boardX, boardY, length, width } = L;
   // The sealed cases have a flat lid on a gasket; the others a lid with a rim inside the walls.
   const sealed = L.grooveD !== undefined;
-  return { outerL, outerW, height, wall, floor, boardZ, lidT: L.lidT ?? 2, rim: sealed ? 0 : LIP + num(v, "fit"), top: sealed ? L.grooveD! + 2 : 1.5 };
+  return { outerL, outerW, height, wall, floor, boardZ, boardX, boardY, length, width, lidT: L.lidT ?? 2, rim: sealed ? 0 : LIP + num(v, "fit"), top: sealed ? L.grooveD! + 2 : 1.5 };
 }
 
 /** Every part, and on each case the option of extra openings. */

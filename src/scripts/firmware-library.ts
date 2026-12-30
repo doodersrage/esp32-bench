@@ -54,6 +54,7 @@ const FAMILY: Record<string, string> = {
   "esp32-cam": "ESP32",
   "esp32-doit": "ESP32",
   "esp32c3-supermini": "ESP32-C3",
+  "esp32s3-cam": "ESP32-S3",
 };
 
 const box = document.querySelector<HTMLElement>("#fwlib");

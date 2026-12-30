@@ -27,7 +27,7 @@ import { buyFor, shopVendor } from "../../../lib/shop";
 import { kitFor } from "../../../lib/kit";
 import { PATHS } from "../../../data/paths";
 import { PAGE_PALETTE, kitIconSvg } from "../../../lib/kit-icons";
-import { CASE_FOR_BOARD, PRINTS } from "../../../data/prints";
+import { CASE_FOR_BOARD, pinsCaseFor, PRINTS } from "../../../data/prints";
 import { PRINTS_UI, printText } from "../../../i18n/strings/prints";
 import { HTML_LANG, localeOf } from "../../../i18n/locales";
 import { updatedOn } from "../../../lib/updated";
@@ -104,13 +104,21 @@ const ownPrints = PRINTS.filter((x) => x.projects?.includes(p.id) || (x.forParts
   tested: Boolean(x.tested),
 }));
 // Board cases on one line ("Cases: ESP32 · DOIT 30 · S3"), not a link each with its own tag.
-const casePrints = boards
-  .map((b) => ({ board: b.short, id: CASE_FOR_BOARD[b.id] }))
-  .filter((x): x is { board: string; id: string } => Boolean(x.id) && !ownPrints.some((o) => o.id === x.id))
-  .filter((x, i, all) => all.findIndex((y) => y.id === x.id) === i)
-  .map((x) => ({ ...x, tested: Boolean(PRINTS.find((y) => y.id === x.id)?.tested) }));
+const casesFor = (pick: (board: string) => string | undefined) =>
+  boards
+    .map((b) => ({ board: b.short, id: pick(b.id) }))
+    .filter((x): x is { board: string; id: string } => Boolean(x.id) && !ownPrints.some((o) => o.id === x.id))
+    .filter((x, i, all) => all.findIndex((y) => y.id === x.id) === i)
+    .map((x) => ({ ...x, tested: Boolean(PRINTS.find((y) => y.id === x.id)?.tested) }));
+const casePrints = casesFor((b) => CASE_FOR_BOARD[b]);
+// The same for cases with slots under the pins, for projects that wire something to them.
+const pinCases = p.pins.length > 0 ? casesFor(pinsCaseFor) : [];
+const caseLines = [
+  { label: tp("projCases"), list: casePrints },
+  { label: tp("projPins"), list: pinCases },
+].filter((l) => l.list.length > 0);
 // While none has been test-printed, one "Draft" for the group says it.
-const allDraft = [...ownPrints, ...casePrints].every((x) => !x.tested);
+const allDraft = [...ownPrints, ...casePrints, ...pinCases].every((x) => !x.tested);
 // A parts line a printable part can stand in for: "or print the chassis plate".
 const printFor = (text: string) => {
   const x = PRINTS.find((x) => x.replaces?.test(text) && x.projects?.includes(p.id));
@@ -322,7 +330,7 @@ const previewBoards = Object.fromEntries(BOARDS.filter((b) => b.id === "esp32" |
         </div>
         <aside class="stack tight partside">
           {
-            ownPrints.length + casePrints.length > 0 && (
+            ownPrints.length + caseLines.length > 0 && (
               <div class="prints">
                 <span class="swlabel">
                   {tp("projH")} {allDraft && <span class="tag todo" title={tp("draftTitle")}>{tp("draft")}</span>}
@@ -334,10 +342,10 @@ const previewBoards = Object.fromEntries(BOARDS.filter((b) => b.id === "esp32" |
                       {!allDraft && <span class={x.tested ? "tag ok" : "tag todo"}>{x.tested ? tp("tested") : tp("draft")}</span>}
                     </li>
                   ))}
-                  {casePrints.length > 0 && (
+                  {caseLines.map((l) => (
                     <li class="cases">
-                      <span>{tp("projCases")}</span>{" "}
-                      {casePrints.map((x, n) => (
+                      <span>{l.label}</span>{" "}
+                      {l.list.map((x, n) => (
                         <>
                           {n > 0 && " · "}
                           <a href={link(`/prints/#${x.id}`)}>{x.board}</a>
@@ -345,7 +353,7 @@ const previewBoards = Object.fromEntries(BOARDS.filter((b) => b.id === "esp32" |
                         </>
                       ))}
                     </li>
-                  )}
+                  ))}
                 </ul>
               </div>
             )

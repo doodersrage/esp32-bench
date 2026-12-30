@@ -11,7 +11,8 @@ export type BoardId =
   | "esp32c6"
   | "xiao-esp32c3"
   | "xiao-esp32s3"
-  | "esp32-cam";
+  | "esp32-cam"
+  | "esp32s3-cam";
 
 /** What a header pad is, when it is not a plain GPIO. */
 export type PadKind = "3v3" | "5v" | "gnd" | "reset" | "flash" | "input-only" | "strap" | "usb" | "uart" | "caution" | "nc";
@@ -166,6 +167,7 @@ export const BOARDS: Board[] = [
       "The pad printed VIN is the 5 V pin. Projects call it 5V.",
       "The blue LED is on GPIO 2.",
       "Clones differ. Check the labels printed on your board, or find each pad with the Pin detective.",
+      "The two rows of pins are 0.9 inch (22.9 mm) apart on most of these boards and 1 inch (25.4 mm) on some. To tell, measure straight across from the middle of a pin to the middle of the one opposite. It matters for a breadboard, a printed case or a circuit board.",
     ],
     buy: [{ label: "ESP32 DevKit", href: BOM.esp32DevKit }],
     source: "https://mischianti.org/doit-esp32-dev-kit-v1-high-resolution-pinout-and-specs/",
@@ -498,6 +500,99 @@ export const BOARDS: Board[] = [
     buy: [],
     source: "https://github.com/espressif/arduino-esp32/blob/master/libraries/ESP32/examples/Camera/CameraWebServer/camera_pins.h",
     sources: [{ label: "ESP-IDF SDMMC pins", href: "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/sdmmc_host.html" }],
+  },
+
+  // Camera pins: the ESP32S3_EYE block of the same camera_pins.h, and confirmed by the
+  // esp32-s3-cam-stream project running on a board. The microSD and RGB LED pins are from
+  // that project too. The header order is read from the labels in the
+  // seller's product photo of the board (front view, USB at the bottom).
+  {
+    id: "esp32s3-cam",
+    chip: "esp32s3",
+    short: "S3-CAM",
+    name: "ESP32-S3-CAM (N16R8, OV3660)",
+    arduinoBoard: "ESP32S3 Dev Module",
+    left: ["3V3", "EN", "4", "5", "6", "7", "15", "16", "17", "18", "8", "3", "46", "9", "10", "11", "12", "13", "14", "5V"],
+    right: ["TX", "RX", "1", "2", "42", "41", "40", "39", "38", "37", "36", "35", "0", "45", "48", "47", "21", "20", "19", "GND"],
+    silk: { TX: "TX0", RX: "RX0" },
+    gpioOf: { TX: 43, RX: 44 },
+    i2cPins: ["1", "2"],
+    safe: ["1", "2", "14", "21", "47", "41", "42"],
+    special: {
+      "3V3": { kind: "3v3", why: "the 3.3 V supply." },
+      "5V": { kind: "5v", why: "the 5 V supply from USB." },
+      "GND": { kind: "gnd", why: "ground." },
+      "EN": { kind: "reset", why: "the reset pin." },
+      "0": { kind: "strap", why: "a strapping pin and the BOOT button." },
+      "3": { kind: "strap", why: "a strapping pin that selects the JTAG source." },
+      "45": { kind: "strap", why: "a strapping pin that sets the flash voltage." },
+      "46": { kind: "strap", why: "a strapping pin. It must be low at reset to boot normally." },
+      "4": { kind: "caution", why: "used by the camera." },
+      "5": { kind: "caution", why: "used by the camera." },
+      "6": { kind: "caution", why: "used by the camera." },
+      "7": { kind: "caution", why: "used by the camera." },
+      "8": { kind: "caution", why: "used by the camera." },
+      "9": { kind: "caution", why: "used by the camera." },
+      "10": { kind: "caution", why: "used by the camera." },
+      "11": { kind: "caution", why: "used by the camera." },
+      "12": { kind: "caution", why: "used by the camera." },
+      "13": { kind: "caution", why: "used by the camera." },
+      "15": { kind: "caution", why: "used by the camera." },
+      "16": { kind: "caution", why: "used by the camera." },
+      "17": { kind: "caution", why: "used by the camera." },
+      "18": { kind: "caution", why: "used by the camera." },
+      "38": { kind: "caution", why: "used by the microSD slot." },
+      "39": { kind: "caution", why: "used by the microSD slot." },
+      "40": { kind: "caution", why: "used by the microSD slot." },
+      "35": { kind: "caution", why: "used by the memory inside the module." },
+      "36": { kind: "caution", why: "used by the memory inside the module." },
+      "37": { kind: "caution", why: "used by the memory inside the module." },
+      "48": { kind: "caution", why: "drives the RGB LED." },
+      "19": { kind: "usb", why: "the native USB D- line." },
+      "20": { kind: "usb", why: "the native USB D+ line." },
+      "TX": { kind: "uart", why: "carries the serial console. Anything wired here fights with flashing and the bench." },
+      "RX": { kind: "uart", why: "carries the serial console. Anything wired here fights with flashing and the bench." },
+    },
+    wired: [
+      { gpio: 15, job: "Camera XCLK" },
+      { gpio: 13, job: "Camera PCLK" },
+      { gpio: 6, job: "Camera VSYNC" },
+      { gpio: 7, job: "Camera HREF" },
+      { gpio: 4, job: "Camera SCCB data (SIOD)" },
+      { gpio: 5, job: "Camera SCCB clock (SIOC)" },
+      { gpio: 11, job: "Camera data Y2" },
+      { gpio: 9, job: "Camera data Y3" },
+      { gpio: 8, job: "Camera data Y4" },
+      { gpio: 10, job: "Camera data Y5" },
+      { gpio: 12, job: "Camera data Y6" },
+      { gpio: 18, job: "Camera data Y7" },
+      { gpio: 17, job: "Camera data Y8" },
+      { gpio: 16, job: "Camera data Y9" },
+      { gpio: 38, job: "microSD slot" },
+      { gpio: 39, job: "microSD slot" },
+      { gpio: 40, job: "microSD slot" },
+      { gpio: 48, job: "WS2812 RGB LED" },
+      { gpio: 35, job: "8 MB octal PSRAM inside the module. Do not use" },
+      { gpio: 36, job: "8 MB octal PSRAM inside the module. Do not use" },
+      { gpio: 37, job: "8 MB octal PSRAM inside the module. Do not use" },
+      { gpio: 19, job: "Native USB D-" },
+      { gpio: 20, job: "Native USB D+" },
+      { gpio: 43, job: "UART0 TX, used for flashing and the serial console" },
+      { gpio: 44, job: "UART0 RX, used for flashing and the serial console" },
+      { gpio: 0, job: "BOOT button, and a strapping pin" },
+    ],
+    notes: [
+      "GPIO 1, 2, 14, 21, 41, 42 and 47 have no job on the board, so use those for your own wiring. The header prints them as G1, G2 and so on.",
+      "GPIO 3, 45 and 46 are strapping pins. Leave them alone unless you need them.",
+      "There is one GND pin on the header, so several parts need a breadboard or a splitter for ground.",
+      "It has two USB-C ports. Use the one marked TTL for flashing and the serial monitor; the one marked OTG is the native USB port.",
+      "In the Arduino IDE set PSRAM to OPI PSRAM and Flash Size to 16MB. Without PSRAM the camera is limited to small pictures.",
+      "The camera uses the pins many ESP32-S3 projects use for I2C (8 and 9) and sensors (4 to 7), so an ESP32-S3-DevKitC-1 project needs other pins here.",
+      "Several makers sell boards under this name. This page describes the kind with the OV3660 camera, a microSD slot on the back and 20 pins on each side. Check the labels on yours.",
+    ],
+    buy: [],
+    source: "https://github.com/espressif/arduino-esp32/blob/master/libraries/ESP32/examples/Camera/CameraWebServer/camera_pins.h",
+    buildAs: "esp32s3",
   },
 ];
 

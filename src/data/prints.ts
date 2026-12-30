@@ -401,7 +401,7 @@ export const printById = (id: string) => PRINTS.find((p) => p.id === id);
 export const printGroup = (item: PrintItem): NonNullable<PrintItem["group"]> =>
   item.group ?? (item.part === "board-case" || item.part === "board-case-sealed" || item.part === "epaper-case" || item.part === "epaper-case-sealed" || item.part === "cam-case" || item.part === "cam-mb-case" || item.part === "cam-case-sealed" ? "cases" : "robots");
 
-/** The boards a case takes, as ids from src/data/boards.ts (plus "esp32s3-cam"); none for parts that hold no board. */
+/** The boards a case takes, as ids from src/data/boards.ts; none for parts that hold no board. */
 export function printBoards(item: PrintItem): string[] {
   if (item.boards) return item.boards;
   if (!/^(board|epaper)-case/.test(item.part)) return [];
@@ -438,4 +438,8 @@ export const CASE_FOR_BOARD: Record<string, string> = {
   "esp32c3-supermini": "case-esp32c3-supermini",
   "xiao-esp32c3": "case-xiao",
   "xiao-esp32s3": "case-xiao",
+  "esp32s3-cam": "case-esp32s3-cam",
 };
+
+/** The case that leaves a board's pins reachable from outside, if there is one. */
+export const pinsCaseFor = (board: string): string | undefined => PRINTS.find((p) => p.values?.pinSlots && printBoards(p).includes(board))?.id;
