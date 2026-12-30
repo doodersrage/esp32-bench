@@ -273,6 +273,12 @@ export const PRINTS: PrintItem[] = [
     layer: 0.2,
     infill: 20,
     walls: 3,
+    tested: {
+      date: "2026-12-30",
+      printer: "FDM",
+      material: "Black filament",
+      fitted: "30-pin ESP32 and LAFVIN 2.9 inch 4-color e-paper running ph-epaper-4c; fits cleanly (top bezel slightly overlaps the top edge of the yellow banner).",
+    },
   },
   { id: "pan-tilt", part: "pan-tilt", projects: ["joystick-turret"], replaces: /pan-tilt bracket/i, group: "projects", material: "PLA or PETG", layer: 0.2, infill: 30, walls: 3 },
   { id: "servo-mount", part: "pan-tilt", values: { tilt: false }, projects: ["ir-sweep"], group: "projects", material: "PLA or PETG", layer: 0.2, infill: 30, walls: 3 },
