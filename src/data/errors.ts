@@ -43,6 +43,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "guru-meditation-loadprohibited",
     title: "Guru Meditation Error: Core 1 panic'ed (LoadProhibited)",
+    short: "Guru Meditation LoadProhibited on ESP32: Causes & Fix",
     search: "Fix an ESP32 LoadProhibited crash: check every begin() result, look for null pointers with EXCVADDR, and decode the backtrace to find the line.",
     group: "crash",
     match: "Guru Meditation Error: Core  1 panic'ed (LoadProhibited). Exception was unhandled.",
@@ -584,7 +585,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "failed-to-connect-no-serial-data-received",
     title: "A fatal error occurred: Failed to connect to ESP32: No serial data received",
-    short: "Failed to connect to ESP32: No serial data received",
+    short: "Failed to connect to ESP32: No serial data received (Fix)",
     search: "Fix \"No serial data received\" on an ESP32, S3 or C3: hold BOOT and tap RESET, try another USB cable or port, and lower the upload speed.",
     group: "upload",
     match: "A fatal error occurred: Failed to connect to ESP32: No serial data received.",
@@ -654,7 +655,7 @@ export const ERRORS: ErrorEntry[] = [
   {
     slug: "could-not-open-port",
     title: "Could not open /dev/ttyUSB0, the port is busy or doesn't exist",
-    short: "Could not open /dev/ttyUSB0: port busy or doesn't exist",
+    short: "Could not open /dev/ttyUSB0 or COM port (Fix & errno 13)",
     search: "Fix \"Could not open\" COM5, /dev/ttyUSB0 or /dev/ttyACM0 on an ESP32: find what is using the port, fix Linux permissions, or install the driver.",
     group: "upload",
     match: "A fatal error occurred: Could not open /dev/ttyUSB0, the port is busy or doesn't exist.",

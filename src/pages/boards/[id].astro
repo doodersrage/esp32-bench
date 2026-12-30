@@ -37,7 +37,11 @@ const projects = PROJECTS.filter((p) => boardsOf(p).includes(b.id));
 const hasHeader = rows.length > 0;
 const safeCount = new Set([...rows, ...loose].filter((r) => r.verdict.level === "safe").map((r) => r.gpio)).size;
 
-const title = `${b.name} pinout`;
+const BOARD_TITLES: Record<string, string> = {
+  "xiao-esp32c3": "XIAO ESP32C3 Pinout: Safe GPIOs, Strapping & ADC Pins",
+  "esp32-cam": "ESP32-CAM Pinout: Free GPIOs, SD Card Pins & How to Flash",
+};
+const title = BOARD_TITLES[b.id] ?? `${b.name} pinout`;
 const description = hasHeader
   ? `${b.name} pinout: every header pin's GPIO number, ADC and touch channels, strapping pins, and which pins are safe to use.`
   : loose.length > 0

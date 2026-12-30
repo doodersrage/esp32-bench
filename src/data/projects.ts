@@ -4736,7 +4736,7 @@ void loop() {
   {
     id: "rfid-reader", needs: [["rc522"], ["led"], ["buzzer"]], name: "RFID card reader", level: "Intermediate", mins: 30, tags: ["input"], added: "2026-11-13",
     searchTitle: "ESP32 RFID card reader with an RC522 (MFRC522)",
-    sum: "Tap a card or key fob to read its ID. A master card adds and removes cards from an allowed list that survives a power cut, with a green or red light and a beep.",
+    sum: "Read RFID cards and fobs with an RC522, manage a persistent allowed list via a master card, LED and beep.",
     boards: ["esp32", "esp32s3", "esp32c3"],
     vars: {
       esp32: { SCK: "18", MISO: "19", MOSI: "23", SS: "21", RST: "22", LEDG: "16", LEDR: "17", BUZZ: "25" },
