@@ -41,6 +41,7 @@ const PAGES = [
   "/tools/partitions/",
   "/shop/",
   "/prints/",
+  "/prints/?board=esp32s3&feature=pins",
   "/prints/make/?part=board-case&board=esp32s3&oled=1",
   "/projects/obstacle-car/",
   "/projects/outdoor-weather/",

@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { build, loadKernel, type Kernel, type Manifold } from "../src/lib/print/kernel.ts";
 import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, boardCaseSealedLayout, camCaseLayout, camCaseSealedLayout, camMbCaseLayout, caseLayout, cleanValues, defaults, epaperCaseLayout, epaperCaseSealedLayout, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
-import { BED, CASE_FOR_BOARD, PRINTS } from "../src/data/prints.ts";
+import { BED, CASE_FOR_BOARD, PRINTS, printBoards, printFeatures } from "../src/data/prints.ts";
 import { parseStl, to3mf, toStl } from "../src/lib/print/formats.ts";
 import { renderPng } from "../src/lib/print/render.ts";
 import { HAS_ASSEMBLY, assembly } from "../src/lib/print/assembly.ts";
@@ -492,6 +492,17 @@ for (const id of ["case-esp32s3-cam", "case-esp32s3-cam-sealed"]) {
  */
 const AI_CAM = { rows: 22.86, pin1: 4.58, pins: 8, module: { l: 25.5, w: 18, h: 3.2 }, reset: { from: 2.75, l: 6.5, h: 3 }, lens: [8, 11] };
 
+test("the board and feature filters find every case", () => {
+  for (const item of PRINTS) {
+    const isCase = /^(board|epaper|cam)(-mb)?-case/.test(item.part);
+    assert.equal(printBoards(item).length > 0, isCase, `${item.id}: boards`);
+  }
+  // A board's own case is among the ones its filter shows.
+  for (const [board, id] of Object.entries(CASE_FOR_BOARD)) assert.ok(printBoards(PRINTS.find((p) => p.id === id)!).includes(board), `${board}: ${id}`);
+  const pins = PRINTS.filter((p) => printFeatures(p).includes("pins")).map((p) => p.id);
+  assert.deepEqual(pins.sort(), ["case-esp32-pins", "case-esp32s3-cam-pins", "case-esp32s3-pins"]);
+});
+
 // Real boards, tried in every case that says it takes them: the bare board's length
 // and width, how far the antenna sticks out, the header rows' distance and first and
 // last pin from the USB end, and the sockets. DevKits: measured in Espressif's CAD files.
@@ -568,6 +579,94 @@ test("case-epaper-lafvin-wall-s3: the ESP32-S3-CAM's camera clears the display",
     return null;
   });
 });
+
+test("case-esp32s3-cam-pins: a jumper plug reaches every pin from below, and the lid holds the board down", () => {
+  const item = PRINTS.find((p) => p.id === "case-esp32s3-cam-pins")!;
+  const def = partDef(item.part)!;
+  const v = cleanValues(def, { ...defaults(def), ...item.values });
+  const L = camCaseLayout(v);
+  const mid = L.outerW / 2;
+  build(k, (kk) => def.make(kk, v), (solid) => {
+    const pieces = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1]);
+    assert.equal(pieces.length, 2, "the slots cut the base apart");
+    const [base, lid] = pieces;
+    const flipped = lid.rotate([180, 0, 0]);
+    const fb = flipped.boundingBox();
+    const placed = flipped.translate([0, -fb.min[1], L.height + 2 - fb.max[2]]);
+    const wrong = new Set<string>();
+    const b = REAL["S3-CAM"];
+    const pitch = (b.pins[1] - b.pins[0]) / 19;
+    // 20 pins a side; a plug housing is 2.54 mm square and 14 mm long. The board can sit 0.3 mm off.
+    for (const side of [-1, 1]) for (const dy of [-0.3, 0.3]) for (let n = 0; n < 20; n++) {
+      const plug = cube(k, L.boardX + b.pins[0] + n * pitch - 1.27, mid + dy + (side * b.rows) / 2 - 1.27, L.boardZ - 16.5, 2.54, 2.54, 14);
+      if (overlap(base, plug) >= 0.01) wrong.add(`pin ${n + 1} on side ${side} is blocked`);
+    }
+    // The pins, 8.5 mm with their plastic, end inside the floor; the plug leaves enough to grip.
+    assert.ok(L.boardZ - 8.5 > 1, "the pins stick out of the case");
+    assert.ok(16.5 - L.boardZ > 4, "the plugs disappear in the case");
+    // Above the board: sockets, module with the camera on it, and the soldered pin ends.
+    const above: [string, Manifold][] = [
+      ["the USB sockets", cube(k, L.boardX, mid - 10, L.boardZ + 1.6, 8, 20, 3.3)],
+      ["the module", cube(k, L.boardX + 43, mid - 9.6, L.boardZ + 1.6, 24.6, 19.2, 3.3)],
+      ["the camera", cube(k, L.boardX + 33.8 + S3_CAM.lens - 6, mid - 6, L.boardZ + 1.6, 12, 12, 10.5)],
+      ["the pin ends", cube(k, L.boardX + 9.6, mid - 14, L.boardZ + 1.6, 51.6, 2.6, 1.6)],
+      ["the pin ends", cube(k, L.boardX + 9.6, mid + 11.4, L.boardZ + 1.6, 51.6, 2.6, 1.6)],
+      ["the board", cube(k, L.boardX, mid - 14.05, L.boardZ, 67.6, 28.1, 1.6)],
+      ["the case", base],
+    ];
+    for (const [what, m] of above) if (overlap(placed, m) >= 0.01) wrong.add(`the lid hits ${what}`);
+    // Pushed up 0.5 mm at the USB end, or 2 mm at the antenna end, the board meets the posts.
+    if (overlap(placed, cube(k, L.boardX, mid - 14.05, L.boardZ + 0.5, 8, 28.1, 1.6)) < 1) wrong.add("nothing holds the USB end down");
+    if (overlap(placed, cube(k, L.boardX + 55, mid - 14.05, L.boardZ + 2, 6, 28.1, 1.6)) < 1) wrong.add("nothing holds the antenna end down");
+    assert.deepEqual([...wrong], []);
+    return null;
+  });
+});
+
+// Which boards, and how far off the middle each can sit. The 30-pin ESP32 is sold with
+// rows 0.9 and 1 inch apart; a printed case that fits the 1 inch one has slots 25.4 mm apart.
+for (const [id, boards] of [
+  ["case-esp32-pins", [["30-pin ESP32", 22.86], ["30-pin ESP32", 25.4], ["38-pin ESP32", 25.4]]],
+  ["case-esp32s3-pins", [["S3-DevKitC-1", 22.86], ["S2-DevKitC-1", 22.86], ["S3-DevKitC-1", 25.4]]],
+] as [string, [string, number][]][]) {
+  test(`${id}: a jumper plug reaches every pin from below, and the lid holds the board down`, () => {
+    const item = PRINTS.find((p) => p.id === id)!;
+    const def = partDef(item.part)!;
+    const v = cleanValues(def, { ...defaults(def), ...item.values });
+    const L = caseLayout(v);
+    const mid = L.outerW / 2;
+    build(k, (kk) => def.make(kk, v), (solid) => {
+      const pieces = solid.decompose().sort((a, b) => a.boundingBox().min[1] - b.boundingBox().min[1]);
+      assert.equal(pieces.length, 2, "the slots cut the base apart");
+      const [base, lid] = pieces;
+      const flipped = lid.rotate([180, 0, 0]);
+      const fb = flipped.boundingBox();
+      const placed = flipped.translate([0, -fb.min[1], L.height + 2 - fb.max[2]]);
+      const wrong = new Set<string>();
+      if (overlap(placed, base) >= 0.01) wrong.add("the lid hits the base");
+      for (const [name, rows] of boards) {
+        const b = REAL[name];
+        const count = Math.round((b.pins[1] - b.pins[0]) / 2.54);
+        for (const side of [-1, 1]) for (const dy of [-0.3, 0.3]) for (let n = 0; n <= count; n++) {
+          const plug = cube(k, L.boardX + b.pins[0] + n * 2.54 - 1.27, mid + dy + (side * rows) / 2 - 1.27, L.boardZ - 16.5, 2.54, 2.54, 14);
+          if (overlap(base, plug) >= 0.01) wrong.add(`${name}, rows ${rows}: pin ${n + 1} on side ${side} is blocked`);
+        }
+        const row = (side: number, z: number, h: number) => cube(k, L.boardX + b.pins[0] - 1, mid + (side * rows) / 2 - 1, z, b.pins[1] - b.pins[0] + 2, 2, h);
+        for (const side of [-1, 1]) {
+          if (overlap(placed, row(side, L.boardZ + 1.6, 1.6)) >= 0.01) wrong.add(`${name}: the lid presses on the pin ends`);
+          for (const [x0, x1] of [[0, L.length / 2], [L.length / 2, L.length]]) {
+            if (overlap(placed, row(side, L.boardZ + 1.6, 2.2).intersect(cube(k, L.boardX + x0, 0, 0, x1 - x0, 100, 100))) < 0.5) wrong.add(`${name}, rows ${rows}: nothing holds ${x0} to ${x1} mm down`);
+          }
+        }
+        // Between the rows: buttons, sockets and the module, all within 9.5 mm of the middle.
+        if (overlap(placed, cube(k, L.boardX, mid - 9.5, L.boardZ + 1.6, L.length, 19, 4)) >= 0.01) wrong.add("the lid hits parts on the board");
+      }
+      assert.ok(L.boardZ - 8.5 > 1, "the pins stick out of the case");
+      assert.deepEqual([...wrong], []);
+      return null;
+    });
+  });
+}
 
 test("case-led-matrix: the module, its plug and the board fit, and every LED shows", () => {
   const item = PRINTS.find((p) => p.id === "case-led-matrix")!;

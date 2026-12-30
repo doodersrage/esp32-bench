@@ -33,6 +33,8 @@ export interface PrintItem {
   replaces?: RegExp;
   /** catalog section */
   group?: "start" | "robots" | "projects" | "weather" | "cases";
+  /** boards it takes, where printBoards() cannot tell from the part's values */
+  boards?: string[];
   /** how many to print for one build */
   copies?: number;
   material: string;
@@ -80,6 +82,9 @@ export const PRINTS: PrintItem[] = [
   { id: "case-esp32", part: "board-case", values: { board: "esp32", rows: BOTH_ROWS }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   { id: "case-esp32-doit", part: "board-case", values: { board: "esp32-doit", length: 51.5, width: 28.5, rows: 22.86 }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   { id: "case-esp32s3", part: "board-case", values: { board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86 }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  // Pins reached from below: the board sits lower, so the pins end just inside the floor's slots.
+  { id: "case-esp32-pins", part: "board-case", values: { board: "esp32", rows: BOTH_ROWS, under: 9, wireSlot: false, pinSlots: true }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  { id: "case-esp32s3-pins", part: "board-case", values: { board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86, under: 9, wireSlot: false, pinSlots: true }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   { id: "case-esp32c6", part: "board-case", values: { board: "esp32c6", length: 58.2, width: 29.2, rows: 22.86 }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   { id: "case-esp32c3", part: "board-case", values: { board: "esp32c3", length: 44.4, width: 25.4, rows: 22.86 }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   { id: "case-xiao", part: "board-case", values: { board: "xiao", length: 21, width: 17.8, rows: 15.24, tabs: true }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
@@ -185,6 +190,7 @@ export const PRINTS: PrintItem[] = [
   },
   {
     id: "case-esp32s3-cam",
+    boards: ["esp32s3-cam"],
     part: "cam-case",
     projects: ["esp32-s3-cam-stream"],
     group: "cases",
@@ -194,7 +200,21 @@ export const PRINTS: PrintItem[] = [
     walls: 3,
   },
   {
+    // Low enough that the pins end just inside the floor's slots.
+    id: "case-esp32s3-cam-pins",
+    boards: ["esp32s3-cam"],
+    part: "cam-case",
+    values: { pinSlots: true, under: 9 },
+    projects: ["esp32-s3-cam-stream"],
+    group: "cases",
+    material: "PLA",
+    layer: 0.2,
+    infill: 15,
+    walls: 3,
+  },
+  {
     id: "case-esp32s3-cam-sealed",
+    boards: ["esp32s3-cam"],
     part: "cam-case-sealed",
     projects: ["esp32-s3-cam-stream"],
     group: "cases",
@@ -205,6 +225,7 @@ export const PRINTS: PrintItem[] = [
   },
   {
     id: "case-esp32-cam-sealed",
+    boards: ["esp32-cam"],
     part: "cam-case-sealed",
     values: {
       length: 40.5,
@@ -300,6 +321,7 @@ export const PRINTS: PrintItem[] = [
   {
     // The same case with the S3's two-port opening. Its rest also holds the 30-pin and 38-pin ESP32.
     id: "case-epaper-lafvin-wall-s3",
+    boards: ["esp32s3", "esp32s3-cam", "esp32s2", "esp32", "esp32-doit"],
     part: "epaper-case",
     values: {
       board: "esp32s3",
@@ -334,12 +356,13 @@ export const PRINTS: PrintItem[] = [
   {
     // FC-16 style 4-in-1 modules are 128 to 131 mm long, 32 mm wide and about 14 mm deep, with the plug on the end.
     id: "case-led-matrix",
+    boards: ["esp32s3", "esp32s3-cam", "esp32s2", "esp32", "esp32-doit"],
     part: "epaper-case",
     values: { board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86, panelLength: 131.5, panelWidth: 33, windowLength: 127, windowWidth: 31, windowOffset: 0, holeX: 0, holeY: 0, wireRoom: 20, probeSlot: false, above: 34 },
     projects: ["led-matrix"],
     group: "cases", material: "PLA", layer: 0.2, infill: 15, walls: 3,
   },
-  { id: "case-esp32-cam-usb", part: "cam-mb-case", projects: ["esp32-cam-stream"], group: "cases", material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  { id: "case-esp32-cam-usb", boards: ["esp32-cam"], part: "cam-mb-case", projects: ["esp32-cam-stream"], group: "cases", material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   {
     id: "case-esp32s3-sealed",
     part: "board-case-sealed",
@@ -373,6 +396,32 @@ export const printById = (id: string) => PRINTS.find((p) => p.id === id);
 /** The catalog section an entry is listed under. */
 export const printGroup = (item: PrintItem): NonNullable<PrintItem["group"]> =>
   item.group ?? (item.part === "board-case" || item.part === "board-case-sealed" || item.part === "epaper-case" || item.part === "epaper-case-sealed" || item.part === "cam-case" || item.part === "cam-mb-case" || item.part === "cam-case-sealed" ? "cases" : "robots");
+
+/** The boards a case takes, as ids from src/data/boards.ts (plus "esp32s3-cam"); none for parts that hold no board. */
+export function printBoards(item: PrintItem): string[] {
+  if (item.boards) return item.boards;
+  if (!/^(board|epaper)-case/.test(item.part)) return [];
+  const board = String(item.values?.board ?? "esp32");
+  if (board === "esp32") return item.values?.rows === BOTH_ROWS ? ["esp32", "esp32-doit"] : ["esp32"];
+  // The display cases are wide enough for the ESP32 boards too.
+  if (board === "esp32s3") return ["esp32s3", "esp32s2", ...(item.part.startsWith("epaper") ? ["esp32", "esp32-doit"] : [])];
+  return board === "xiao" ? ["xiao-esp32c3", "xiao-esp32s3"] : [board];
+}
+
+export const PRINT_FEATURES = ["pins", "display", "weather", "wall", "tested"] as const;
+
+/** What the catalog's feature filter finds an entry by. */
+export function printFeatures(item: PrintItem): (typeof PRINT_FEATURES)[number][] {
+  const v = item.values ?? {};
+  const has = {
+    pins: Boolean(v.pinSlots),
+    display: item.part.startsWith("epaper-case") || Boolean(v.oled) || item.part === "display-frame",
+    weather: item.part.endsWith("-sealed") || item.group === "weather",
+    wall: Boolean(v.wallMount),
+    tested: Boolean(item.tested),
+  };
+  return PRINT_FEATURES.filter((f) => has[f]);
+}
 
 /** The board case to suggest for a board on the site, if there is one. */
 export const CASE_FOR_BOARD: Record<string, string> = {
