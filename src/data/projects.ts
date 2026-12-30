@@ -8467,6 +8467,14 @@ void loop() {
     verified: [
       { board: "esp32", what: "2.0 inch 240×320 ST7789 SPI TFT display on an ESP32 at ~276–280 fps (40 MHz SPI)", when: "2026-12-29" },
     ],
+    photos: [
+      {
+        src: "/photos/tft-display.mp4",
+        poster: "/photos/tft-display-poster.jpg",
+        alt: "2.0 inch ST7789 colour TFT dashboard running at 275 fps on an ESP32 powered by a LiPo battery",
+        caption: "ESP32 and 2.0\" ST7789 TFT running the gauge and bouncing-ball dashboard on LiPo battery power.",
+      },
+    ],
     notes: [
       "The pins called SCL and SDA on these boards are SPI clock and data, not I2C. They go to the board's SPI clock and MOSI pins.",
       "Set TFT_W and TFT_H to your screen: 240 by 320 for 2.0 inch boards, 240 by 240 for 1.3 and 1.54 inch ones. Many 1.3 inch boards have no CS pin; tie nothing and pass -1 as CS in the constructor.",
