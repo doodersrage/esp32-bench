@@ -207,7 +207,7 @@ export function assembly(k: Kernel, part: string, v: Values): Piece[] | undefine
       { solid: lifted.translate([0, bb.min[1] - lb.min[1], L.height + L.lidT - lb.max[2] + 28]), colour: COLOURS.part2 },
       { solid: cube(k, L.boardX, L.boardY, L.boardZ, L.length, L.width, 1.6), colour: COLOURS.pcb },
       { solid: cube(k, L.panelX - L.panelLength / 2, L.panelY - L.panelWidth / 2, L.height + 28 - L.pocketDepth - 1.8, L.panelLength, L.panelWidth, 1.6), colour: COLOURS.pcb },
-      { solid: cube(k, L.winX - L.pocketL / 2 + 0.3, L.panelY - L.pocketW / 2 + 0.3, L.height + 28 - L.pocketDepth, L.pocketL - 0.6, L.pocketW - 0.6, 1.5), colour: COLOURS.metal },
+      { solid: cube(k, L.winX - L.pocketL / 2 + 0.3, L.outerW - L.winY - L.pocketW / 2 + 0.3, L.height + 28 - L.pocketDepth, L.pocketL - 0.6, L.pocketW - 0.6, 1.5), colour: COLOURS.metal },
     ];
   }
 

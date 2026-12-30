@@ -199,7 +199,7 @@ for (const board of ["esp32", "esp32s3", "esp32c3-supermini"]) {
         assert.ok(overlap(placed, panel) < 0.01, "the e-paper panel hits the lid lip");
         assert.ok(overlap(base, panel) < 0.01, "the e-paper panel hits the base");
         // The viewing window is completely open.
-        assert.ok(overlap(lid, cube(k, L.winX - L.winL / 2 + 1, L.panelY - L.winW / 2 + 1, -1, L.winL - 2, L.winW - 2, 10)) < 0.01, "the viewing window is blocked");
+        assert.ok(overlap(lid, cube(k, L.winX - L.winL / 2 + 1, L.winY - L.winW / 2 + 1, -1, L.winL - 2, L.winW - 2, 10)) < 0.01, "the viewing window is blocked");
         // All four M2 screw holes are open.
         for (const sx of [-1, 1]) {
           for (const sy of [-1, 1]) {
@@ -310,6 +310,30 @@ for (const board of ["esp32", "esp32s3", "esp32c3-supermini"]) {
   });
 }
 
+// Where the lit picture sits on each module, measured from photos of the first prints:
+// millimetres from the middle of its board, seen from the front with the USB end on the left.
+const PICTURES = [
+  { panel: 61.1, size: [40.8, 30.6], right: 2.3, up: 0 },
+  { panel: 90.5, size: [66.9, 29.06], right: -2.95, up: 0.95 },
+];
+for (const item of PRINTS) {
+  const pic = PICTURES.find((x) => x.panel === item.values?.panelLength);
+  if (!pic) continue;
+  test(`${item.id}: the whole picture shows through the window of the closed case`, () => {
+    const v = valuesOf(item.part, item.values as Values);
+    const L = item.part === "epaper-case-sealed" ? epaperCaseSealedLayout(v) : epaperCaseLayout(v);
+    build(k, (kk) => partDef(item.part)!.make(kk, v), (solid) => {
+      const lid = solid.decompose().sort((a, b) => b.boundingBox().min[1] - a.boundingBox().min[1])[0].rotate([180, 0, 0]);
+      const b = lid.boundingBox(); // the lid is centred on the case, bosses or not
+      const x = (b.min[0] + b.max[0]) / 2 + pic.right, y = (b.min[1] + b.max[1]) / 2 + pic.up;
+      const [w, h] = pic.size;
+      assert.ok(overlap(lid, cube(k, x - w / 2 + 0.3, y - h / 2 + 0.3, b.min[2] - 1, w - 0.6, h - 0.6, 20)) < 0.01, "the lid covers part of the picture");
+      assert.ok(Math.abs(L.winX - L.panelX - pic.right) < 0.15, "the window is not centred on the picture");
+      return null;
+    });
+  });
+}
+
 // --- Fit: sealed e-paper case ---------------------------------------------------------
 
 for (const extra of [{}, { panelLength: 90.5, windowOffset: 0, above: 30 }] as Values[]) {
@@ -330,8 +354,8 @@ for (const extra of [{}, { panelLength: 90.5, windowOffset: 0, above: 30 }] as V
         assert.ok(overlap(placed, bolt) < 0.01, "a lid corner bolt hole is blocked");
         assert.ok(overlap(base, bolt) < 0.01, "a base corner pilot hole is blocked");
       }
-      assert.ok(overlap(lid, cube(k, L.winX - L.winL / 2 + 1, L.panelY - L.winW / 2 + 1, -1, L.winL - 2, L.winW - 2, L.lidT + 2)) < 0.01, "the viewing window is blocked");
-      assert.ok(overlap(lid, cube(k, L.winX - L.pocketL / 2 + 1, L.panelY - L.pocketW / 2 + 1, L.lidT - L.pocketDepth + 0.1, L.pocketL - 2, L.pocketW - 2, L.pocketDepth - 0.2)) < 0.01, "the acrylic pocket is blocked");
+      assert.ok(overlap(lid, cube(k, L.winX - L.winL / 2 + 1, L.winY - L.winW / 2 + 1, -1, L.winL - 2, L.winW - 2, L.lidT + 2)) < 0.01, "the viewing window is blocked");
+      assert.ok(overlap(lid, cube(k, L.winX - L.pocketL / 2 + 1, L.winY - L.pocketW / 2 + 1, L.lidT - L.pocketDepth + 0.1, L.pocketL - 2, L.pocketW - 2, L.pocketDepth - 0.2)) < 0.01, "the acrylic pocket is blocked");
       assert.equal(solid.boundingBox().min[2], 0);
       return null;
     });

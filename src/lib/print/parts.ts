@@ -806,6 +806,7 @@ export function epaperCaseSealedLayout(v: Values) {
   const windowLength = num(v, "windowLength");
   const windowWidth = num(v, "windowWidth");
   const windowOffset = num(v, "windowOffset");
+  const windowRise = num(v, "windowRise");
   const glandHole = num(v, "glandHole");
   const twoGlands = on(v, "twoGlands");
   const pocketDepth = 1.6;
@@ -832,6 +833,9 @@ export function epaperCaseSealedLayout(v: Values) {
   const winW = Math.min(windowWidth, maxWinW);
   const winMaxShift = Math.max(0, (maxWinL - winL) / 2);
   const winX = panelX - Math.max(-winMaxShift, Math.min(winMaxShift, windowOffset));
+  // The lid is printed face down, so up on the closed case is toward low y here.
+  const winMaxRise = Math.max(0, (maxWinW - winW) / 2);
+  const winY = panelY - Math.max(-winMaxRise, Math.min(winMaxRise, windowRise));
   const pocketL = Math.min(winL + 4, innerL - 2);
   const pocketW = Math.min(winW + 4, innerW - 2);
   const glandZ = glandHeight(floor, height, glandHole, boardZ);
@@ -844,7 +848,7 @@ export function epaperCaseSealedLayout(v: Values) {
   return {
     length, width, rows, c, wall, floor, lidT, under, above, plugRoom,
     panelLength, panelWidth, windowLength, windowWidth, windowOffset,
-    winL, winW, winX, pocketL, pocketW, pocketDepth,
+    winL, winW, winX, winY, pocketL, pocketW, pocketDepth,
     glandHole, glandZ, twoGlands, grooveW, grooveD,
     bossR, bossOut, bolts,
     innerL, innerW, outerL, outerW, height,
@@ -889,8 +893,8 @@ function epaperCaseSealed(k: Kernel, v: Values): Manifold {
   const ly = L.outerW + 2 * (L.bossOut + L.bossR) + 6;
   let lid = addCornerBosses(k, body().extrude(L.lidT), L.outerL, L.outerW, L.wall, L.bolts, L.bossR, L.lidT);
   for (const [bx, by] of L.bolts) lid = lid.subtract(zHole(k, bx, by, 3.4, -1, L.lidT + 1));
-  lid = lid.subtract(roundedRect(k, L.winX - L.winL / 2, L.panelY - L.winW / 2, L.winL, L.winW, 1).extrude(L.lidT + 2).translate([0, 0, -1]));
-  lid = lid.subtract(roundedRect(k, L.winX - L.pocketL / 2, L.panelY - L.pocketW / 2, L.pocketL, L.pocketW, 1.5).extrude(L.pocketDepth + 1).translate([0, 0, L.lidT - L.pocketDepth]));
+  lid = lid.subtract(roundedRect(k, L.winX - L.winL / 2, L.winY - L.winW / 2, L.winL, L.winW, 1).extrude(L.lidT + 2).translate([0, 0, -1]));
+  lid = lid.subtract(roundedRect(k, L.winX - L.pocketL / 2, L.winY - L.pocketW / 2, L.pocketL, L.pocketW, 1.5).extrude(L.pocketDepth + 1).translate([0, 0, L.lidT - L.pocketDepth]));
   parts.push(lid.translate([0, ly, 0]));
   return k.Manifold.union(parts);
 }
@@ -913,6 +917,7 @@ export function epaperCaseLayout(v: Values) {
   const windowLength = num(v, "windowLength");
   const windowWidth = num(v, "windowWidth");
   const windowOffset = num(v, "windowOffset");
+  const windowRise = num(v, "windowRise");
   const holeX = num(v, "holeX");
   const holeY = num(v, "holeY");
   const probeSlot = on(v, "probeSlot");
@@ -934,10 +939,13 @@ export function epaperCaseLayout(v: Values) {
   const winW = Math.min(windowWidth, maxWinW);
   const winMaxShift = Math.max(0, (maxWinL - winL) / 2);
   const winX = panelX - Math.max(-winMaxShift, Math.min(winMaxShift, windowOffset));
+  // The lid is printed face down, so up on the closed case is toward low y here.
+  const winMaxRise = Math.max(0, (maxWinW - winW) / 2);
+  const winY = panelY - Math.max(-winMaxRise, Math.min(winMaxRise, windowRise));
   return {
     length, width, rows, c, wall, floor, fit, under, above,
     panelLength, panelWidth, windowLength, windowWidth, windowOffset,
-    winL, winW, winX, holeX, holeY, probeSlot, wireRoom,
+    winL, winW, winX, winY, holeX, holeY, probeSlot, wireRoom,
     innerL, innerW, outerL, outerW, height,
     boardX, boardY, boardZ, railW, panelX, panelY,
   };
@@ -1010,7 +1018,7 @@ function epaperCase(k: Kernel, v: Values): Manifold {
   const lipInner = roundedRect(k, L.wall + L.fit + LIP, L.wall + L.fit + LIP, L.innerL - 2 * (L.fit + LIP), L.innerW - 2 * (L.fit + LIP), 0.5);
   lid = lid.add(lipOuter.subtract(lipInner).extrude(LIP_H).translate([0, 0, 2 - 0.01]));
   // Viewing window for the 2.9 inch e-paper active area.
-  lid = lid.subtract(roundedRect(k, L.winX - L.winL / 2, L.panelY - L.winW / 2, L.winL, L.winW, 1).extrude(10).translate([0, 0, -1]));
+  lid = lid.subtract(roundedRect(k, L.winX - L.winL / 2, L.winY - L.winW / 2, L.winL, L.winW, 1).extrude(10).translate([0, 0, -1]));
   // Four M2 mounting holes for the e-paper module PCB.
   if (L.holeX > 0 && L.holeY > 0) {
     const maxHX = L.innerL - 2 * (L.fit + LIP + 1.5);
@@ -1502,6 +1510,7 @@ const PARTS: PartDef[] = [
       { key: "windowLength", kind: "number", value: 68.5, min: 40, max: 135, step: 0.1 },
       { key: "windowWidth", kind: "number", value: 30.5, min: 20, max: 60, step: 0.1 },
       { key: "windowOffset", kind: "number", value: 2.5, min: -15, max: 15, step: 0.1 },
+      { key: "windowRise", kind: "number", value: 0, min: -10, max: 10, step: 0.1 },
       { key: "holeX", kind: "number", value: 84.5, min: 0, max: 115, step: 0.1 },
       { key: "holeY", kind: "number", value: 33, min: 0, max: 65, step: 0.1 },
       { key: "wireRoom", kind: "number", value: 0, min: 0, max: 30, step: 1 },
@@ -1722,6 +1731,7 @@ const PARTS: PartDef[] = [
       { key: "windowLength", kind: "number", value: 68.5, min: 40, max: 135, step: 0.1 },
       { key: "windowWidth", kind: "number", value: 30.5, min: 20, max: 60, step: 0.1 },
       { key: "windowOffset", kind: "number", value: 2.5, min: -15, max: 15, step: 0.1 },
+      { key: "windowRise", kind: "number", value: 0, min: -10, max: 10, step: 0.1 },
       { key: "plugRoom", kind: "number", value: 30, min: 0, max: 50, step: 1 },
       { key: "glandHole", kind: "number", value: 13, min: 6, max: 20, step: 0.5 },
       { key: "twoGlands", kind: "bool", value: true },
