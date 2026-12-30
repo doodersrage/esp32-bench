@@ -80,6 +80,8 @@ export interface Project {
   extraCode?: { title: string; board: string; code: string };
   /** Checks done on real hardware */
   verified?: Verified[];
+  /** Photos of finished builds shown on the project page */
+  photos?: { src: string; alt: string; caption?: string }[];
   /** Things that have only been compiled or are still untested */
   open?: string[];
   /** Field notes worth knowing before you build */
@@ -6409,6 +6411,13 @@ void loop() {
     verified: [
       { board: "esp32", what: "30-pin ESP32 with the LAFVIN 2.9 inch 4-color (128×296) module showing a ProbeHarbor share feed and 4-color outdoor weather icon", when: "2026-12-28" },
     ],
+    photos: [
+      {
+        src: "/photos/ph-epaper-4c-wall.jpg",
+        alt: "ProbeHarbor 4-color e-paper card displaying 50.9F and 45F outdoor weather in a 3D-printed wall-mount keyhole case",
+        caption: "30-pin ESP32 and LAFVIN 2.9\" 4-color e-paper in the wall-mount keyhole case.",
+      },
+    ],
     notes: [
       "Uses the hardware-verified Lafvin29_4C driver (Adafruit_GFX subclass, no GxEPD2 fork needed) for 128×296 black/white/red/yellow panels.",
       "Press the onboard BOOT button to cycle through your ProbeHarbor sensors and redraw immediately.",
@@ -6965,6 +6974,13 @@ void loop() {
 }`,
     verified: [
       { board: "esp32", what: "ESP32-D0WD-V3 with the 2.0 inch 320×240 ST7789 SPI TFT showing a live ProbeHarbor share feed and animated outdoor weather icon", when: "2026-12-29" },
+    ],
+    photos: [
+      {
+        src: "/photos/ph-tft-case.jpg",
+        alt: "ProbeHarbor colour TFT dashboard displaying 44.6 and sunny 38F outdoor weather in a 3D-printed enclosure",
+        caption: "ESP32 and 2.0\" ST7789 TFT inside the 3D-printed case.",
+      },
     ],
     settings: [
       ...WIFI,

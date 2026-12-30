@@ -249,6 +249,24 @@ const previewBoards = Object.fromEntries(BOARDS.filter((b) => b.id === "esp32" |
 
     <Preview id={p.id} />
 
+    {
+      p.photos && p.photos.length > 0 && (
+        <section class="stack tight photos">
+          <h2 class="h3">{t("builtPhotos")}</h2>
+          <div class="photogrid">
+            {p.photos.map((photo) => (
+              <figure class="photoframe">
+                <a href={photo.src} target="_blank" rel="noopener">
+                  <img src={photo.src} alt={tc(photo.alt)} loading="lazy" decoding="async" />
+                </a>
+                {photo.caption && <figcaption>{tc(photo.caption)}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
     <div class="stack tight">
       <div class="codehead">
         <h2 class="h3">{t("parts")}</h2>
@@ -599,6 +617,10 @@ const previewBoards = Object.fromEntries(BOARDS.filter((b) => b.id === "esp32" |
 
 <style>
   .printalt { display: block; margin: 2px 0 0 38px; font-size: 0.8rem; color: var(--accent); }
+  .photogrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 420px)); gap: 16px; }
+  .photoframe { margin: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+  .photoframe img { display: block; width: 100%; height: auto; border-radius: 2px; }
+  .photoframe figcaption { font-size: 0.85rem; color: var(--muted); }
   .prints ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
   .prints .tag { font-size: 0.65rem; padding: 2px 4px; }
   .partname { display: flex; gap: 10px; align-items: center; }

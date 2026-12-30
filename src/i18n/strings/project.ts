@@ -86,6 +86,7 @@ export const PROJECT = defineStrings({
     loggedOn: "Logged on {date}. See your badges on the library page.",
     syncIt: "Sync it to your other devices.",
     whatPrints: "What it prints",
+    builtPhotos: "Built example",
     replay: "Replay",
     serialRecorded: "Serial output, recorded",
     previewNote:
@@ -261,6 +262,7 @@ export const PROJECT = defineStrings({
     loggedOn: "Registrado el {date}. Mira tus insignias en la página de la biblioteca.",
     syncIt: "Sincronízalo con tus otros dispositivos.",
     whatPrints: "Lo que imprime",
+    builtPhotos: "Ejemplo montado",
     replay: "Repetir",
     serialRecorded: "Salida serie, grabada",
     previewNote:
@@ -432,6 +434,7 @@ export const PROJECT = defineStrings({
     loggedOn: "Eingetragen am {date}. Deine Abzeichen siehst du auf der Bibliotheksseite.",
     syncIt: "Synchronisiere es mit deinen anderen Geräten.",
     whatPrints: "Was es ausgibt",
+    builtPhotos: "Aufgebautes Beispiel",
     replay: "Nochmal abspielen",
     serialRecorded: "Serielle Ausgabe, aufgezeichnet",
     previewNote:
@@ -603,6 +606,7 @@ export const PROJECT = defineStrings({
     loggedOn: "Noté le {date}. Vos badges sont sur la page de la bibliothèque.",
     syncIt: "Synchronisez-le avec vos autres appareils.",
     whatPrints: "Ce qu’il affiche",
+    builtPhotos: "Exemple monté",
     replay: "Rejouer",
     serialRecorded: "Sortie série, enregistrée",
     previewNote:
@@ -774,6 +778,7 @@ export const PROJECT = defineStrings({
     loggedOn: "Registrado em {date}. Veja suas insígnias na página da biblioteca.",
     syncIt: "Sincronize com seus outros dispositivos.",
     whatPrints: "O que ele imprime",
+    builtPhotos: "Exemplo montado",
     replay: "Repetir",
     serialRecorded: "Saída serial, gravada",
     previewNote:
