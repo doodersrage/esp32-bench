@@ -80,8 +80,8 @@ export interface Project {
   extraCode?: { title: string; board: string; code: string };
   /** Checks done on real hardware */
   verified?: Verified[];
-  /** Photos of finished builds shown on the project page */
-  photos?: { src: string; alt: string; caption?: string }[];
+  /** Photos or short videos of finished builds shown on the project page */
+  photos?: { src: string; alt: string; caption?: string; poster?: string }[];
   /** Things that have only been compiled or are still untested */
   open?: string[];
   /** Field notes worth knowing before you build */
@@ -8159,6 +8159,14 @@ void loop() {
 }`,
     verified: [
       { board: "esp32s3", what: "4-in-1 FC-16 MAX7219 matrix (B07FFV537V) scrolling \"ESP32 Bench\" on an ESP32-S3 (VCC on 3V3 at brightness 2, CDCOnBoot=cdc)", when: "2026-12-29" },
+    ],
+    photos: [
+      {
+        src: "/photos/led-matrix.mp4",
+        poster: "/photos/led-matrix-poster.jpg",
+        alt: "Scrolling red LED text on a 4-in-1 MAX7219 dot matrix driven by an ESP32-S3",
+        caption: "ESP32-S3 driving a 4-in-1 FC-16 MAX7219 matrix on 3.3 V.",
+      },
     ],
     notes: [
       "The module runs on 5 V, but the ESP32's data lines are 3.3 V. That is just under the MAX7219's rated high level when it runs on 5 V. Most modules work anyway; if the display shows garbage or stays dark, put a 74AHCT125 level shifter on DIN, CLK and CS, or try powering the matrix from 3.3 V at low brightness.",
