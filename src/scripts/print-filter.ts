@@ -1,6 +1,6 @@
 // The filter bar on /prints/: search, type, board and feature. The choice is kept
 // in the address (?type=&board=&feature=&q=), so a filtered list can be shared and
-// survives a reload. A link to one part (/prints/#case-xiao) always shows that part.
+// survives a reload. A link to one part (/prints/#case-xiao) always shows that part, opened.
 const bar = document.querySelector<HTMLElement>("[data-print-filters]");
 
 if (bar) {
@@ -71,8 +71,10 @@ if (bar) {
   // A linked part must not be hidden by a filter.
   const showLinked = () => {
     const card = cards.find((c) => c.el.id === decodeURIComponent(location.hash.slice(1)));
-    if (!card?.el.hidden) return;
-    set(new URLSearchParams());
+    if (!card) return;
+    const more = card.el.querySelector<HTMLDetailsElement>("details.prmore");
+    if (more) more.open = true;
+    if (card.el.hidden) set(new URLSearchParams());
     card.el.scrollIntoView();
   };
   set(new URLSearchParams(location.search));

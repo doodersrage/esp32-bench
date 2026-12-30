@@ -40,6 +40,7 @@ const safeCount = new Set([...rows, ...loose].filter((r) => r.verdict.level === 
 const BOARD_TITLES: Record<string, string> = {
   "xiao-esp32c3": "XIAO ESP32C3 Pinout: Safe GPIOs, Strapping & ADC Pins",
   "esp32-cam": "ESP32-CAM Pinout: Free GPIOs, SD Card Pins & How to Flash",
+  "esp32s3-cam": "ESP32-S3-CAM Pinout: Camera, SD Card & Free GPIOs",
 };
 const title = BOARD_TITLES[b.id] ?? `${b.name} pinout`;
 const description = hasHeader
@@ -71,7 +72,7 @@ const tone = { safe: "ok", care: "warnt", avoid: "bad", power: "" } as const;
             <span class="tag todo">From vendor documentation, not hardware tested</span>
           )
         }
-        {projects.length > 0 && <a class="tag link" href={`${link("/")}?board=${b.id}`} title="Show these projects in the library">{projects.length} projects</a>}
+        {projects.length > 0 && <a class="tag link" href={`${link("/")}?board=${b.id}`} title="Show these projects in the library">{projects.length} {projects.length === 1 ? "project" : "projects"}</a>}
         <time class="tag" datetime={updated}>Updated {updatedText}</time>
       </div>
     </div>

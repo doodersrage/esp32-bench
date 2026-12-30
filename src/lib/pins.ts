@@ -47,6 +47,7 @@ export function verdictFor(board: Board, label: string, gpio: number | null, cap
     case "uart":
       return { level: "care", label: "Serial", why: sentence(rule.why) };
     case "caution":
+      if (job) return { level: "avoid", label: "In use", why: `${job}.` };
       return { level: "care", label: "Care", why: sentence(rule.why) };
   }
   if (gpio === null) return { level: "power", label: "Other", why: "Not a GPIO." };

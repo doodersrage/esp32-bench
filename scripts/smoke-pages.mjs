@@ -25,6 +25,7 @@ const PAGES = [
   "/boards/",
   "/boards/esp32/",
   "/boards/esp32c3-supermini/",
+  "/boards/esp32s3-cam/",
   "/boards/compare/",
   "/boards/matrix/",
   "/wire/",

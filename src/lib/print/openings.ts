@@ -34,7 +34,16 @@ export interface CaseShell {
   top: number;
   /** underside of the board */
   boardZ: number;
+  /** the board's outline seen from above: from x and y, its length and width */
+  boardX: number;
+  boardY: number;
+  length: number;
+  width: number;
 }
+
+const BOARD_T = 1.6;
+/** Something pushed in through a wall reaches about this far before it is clear of what is behind it. */
+const REACH = 10;
 
 export const MAX_OPENINGS = 12;
 const MIN = 1;
@@ -76,6 +85,35 @@ export function fitOpening(c: CaseShell, o: Opening): Opening & { moved: boolean
   const up = Math.min(r.up[1] - h / 2, Math.max(r.up[0] + h / 2, o.up));
   const off = (a: number, b: number) => Math.abs(a - b) > 0.005;
   return { ...o, across, up, w, h, moved: off(w, o.w) || off(h, o.round ? o.w : o.h) || off(across, o.across) || off(up, o.up) };
+}
+
+/**
+ * What of the board an opening meets: its edge, close behind a wall ("board"), or
+ * the rest under it, which a floor opening cuts through ("rest").
+ */
+export function meetsBoard(c: CaseShell, raw: Opening): "board" | "rest" | undefined {
+  const o = fitOpening(c, raw);
+  const over = (at: number, size: number, from: number, len: number) => at + size / 2 > from && at - size / 2 < from + len;
+  if (o.side === "lid") return undefined;
+  if (o.side === "floor") return over(o.across, o.w, c.boardX, c.length) && over(o.up, o.h, c.boardY, c.width) ? "rest" : undefined;
+  if (!over(o.up, o.h, c.boardZ, BOARD_T)) return undefined;
+  const ends = o.side === "usb" || o.side === "end";
+  const gap = { usb: c.boardX - c.wall, end: c.outerL - c.wall - c.boardX - c.length, right: c.boardY - c.wall, left: c.outerW - c.wall - c.boardY - c.width }[o.side];
+  if (gap > REACH) return undefined;
+  // From the wall's left edge to the case's own x or y.
+  const at = o.side === "usb" ? c.outerW - o.across : o.side === "left" ? c.outerL - o.across : o.across;
+  return (ends ? over(at, o.w, c.boardY, c.width) : over(at, o.w, c.boardX, c.length)) ? "board" : undefined;
+}
+
+/** Where a new opening of this size starts: the middle of its side, or above the board if that is where the board is. */
+export function startAt(c: CaseShell, o: Pick<Opening, "side" | "round" | "w" | "h">): { across: number; up: number } {
+  const r = openingRange(c, o.side);
+  const mid = (a: number, b: number) => Math.round(a + b) / 2;
+  const at = { across: mid(...r.across), up: mid(...r.up) };
+  if (meetsBoard(c, { ...o, ...at }) !== "board") return at;
+  const above = { ...at, up: mid(c.boardZ + BOARD_T, r.up[1]) };
+  const full = { ...o, ...above };
+  return !fitOpening(c, full).moved && !meetsBoard(c, full) ? above : at;
 }
 
 /** Cut the openings into a case laid out for printing: base at the origin, lid face down beside it. */

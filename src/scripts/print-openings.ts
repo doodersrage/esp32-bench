@@ -1,7 +1,7 @@
 // The "Extra openings" list in the part maker. The list itself is one text value in
 // a hidden field (src/lib/print/openings.ts), so it goes into the address with the
 // other settings; this draws a row of fields for each opening and writes it back.
-import { MAX_OPENINGS, fitOpening, formatOpenings, openingRange, parseOpenings, type CaseShell, type Opening, type Side } from "../lib/print/openings";
+import { MAX_OPENINGS, fitOpening, formatOpenings, meetsBoard, parseOpenings, startAt, type CaseShell, type Opening, type Side } from "../lib/print/openings";
 
 export class OpeningsList {
   private list: Opening[] = [];
@@ -27,7 +27,8 @@ export class OpeningsList {
       const c = this.shell();
       if (!c || this.list.length >= MAX_OPENINGS) return;
       const side: Side = this.list.at(-1)?.side ?? "left";
-      this.list.push({ side, round: true, ...this.middle(c, side), w: 8, h: 8 });
+      const size = { side, round: true, w: 8, h: 8 };
+      this.list.push({ ...size, ...startAt(c, size) });
       save();
       this.draw();
       look(side);
@@ -51,7 +52,7 @@ export class OpeningsList {
         if (e.type !== "change") return;
         o.side = el.value as Side;
         const c = this.shell();
-        if (c) Object.assign(o, this.middle(c, o.side));
+        if (c) Object.assign(o, startAt(c, o));
         look(o.side);
       } else if (what === "shape") {
         if (e.type !== "change") return;
@@ -80,12 +81,6 @@ export class OpeningsList {
     this.draw();
   }
 
-  private middle(c: CaseShell, side: Side) {
-    const r = openingRange(c, side);
-    const mid = ([a, b]: [number, number]) => Math.round(a + b) / 2;
-    return { across: mid(r.across), up: mid(r.up) };
-  }
-
   private index(e: Event): number {
     return [...this.rows.children].indexOf((e.target as HTMLElement).closest("[data-op-row]")!);
   }
@@ -110,10 +105,16 @@ export class OpeningsList {
     this.notes();
   }
 
-  /** Say so when an opening does not fit where it was put. Also after the case changes size. */
+  /** Say so when an opening does not fit where it was put, or meets the board. Also after the case changes size. */
   notes(): void {
     const c = this.shell();
-    this.list.forEach((o, i) => ((this.rows.children[i].querySelector("[data-op-moved]") as HTMLElement).hidden = !c || !fitOpening(c, o).moved));
+    this.list.forEach((o, i) => {
+      const show = (what: string, on: boolean) => ((this.rows.children[i].querySelector(`[data-op-${what}]`) as HTMLElement).hidden = !on);
+      const meets = c && meetsBoard(c, o);
+      show("moved", Boolean(c && fitOpening(c, o).moved));
+      show("board", meets === "board");
+      show("rest", meets === "rest");
+    });
     this.add.disabled = this.list.length >= MAX_OPENINGS;
   }
 }

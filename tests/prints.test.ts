@@ -6,8 +6,8 @@
 import assert from "node:assert/strict";
 import { build, loadKernel, type Kernel, type Manifold } from "../src/lib/print/kernel.ts";
 import { CASE_BOARDS, FIT_TEST, LCD1602, PART_DEFS, balanceAxleX, boardCaseSealedLayout, camCaseLayout, camCaseSealedLayout, camMbCaseLayout, caseLayout, caseShell, cleanValues, defaults, epaperCaseLayout, epaperCaseSealedLayout, fitPocketX, frameLayout, lineLayout, motorLayout, partDef, pieceCount, scaleLayout, servoLayout, shieldLayout, sonarLayout, type Values } from "../src/lib/print/parts.ts";
-import { SIDES, fitOpening, formatOpenings, openingRange, parseOpenings } from "../src/lib/print/openings.ts";
-import { BED, CASE_FOR_BOARD, PRINTS, printBoards, printFeatures } from "../src/data/prints.ts";
+import { SIDES, fitOpening, formatOpenings, openingRange, meetsBoard, parseOpenings, startAt } from "../src/lib/print/openings.ts";
+import { BED, CASE_FOR_BOARD, PRINTS, pinsCaseFor, printBoards, printFeatures } from "../src/data/prints.ts";
 import { parseStl, to3mf, toStl } from "../src/lib/print/formats.ts";
 import { renderPng } from "../src/lib/print/render.ts";
 import { HAS_ASSEMBLY, assembly } from "../src/lib/print/assembly.ts";
@@ -69,7 +69,10 @@ for (const item of PRINTS) {
 test("every board with a case suggestion has a case in the catalog", () => {
   for (const [board, id] of Object.entries(CASE_FOR_BOARD)) {
     assert.ok(PRINTS.some((p) => p.id === id), `${board}: no ${id}`);
-    const shape = PRINTS.find((p) => p.id === id)?.values?.board;
+    const item = PRINTS.find((p) => p.id === id)!;
+    assert.ok(printBoards(item).includes(board) || board === "esp32-doit", `${board}: ${id} is not listed as taking it`);
+    if (item.part !== "board-case") continue; // the camera cases have their own shape
+    const shape = item.values?.board;
     assert.ok(CASE_BOARDS[String(shape)], `${board}: no case board shape`);
   }
 });
@@ -333,6 +336,38 @@ for (const item of PRINTS) {
     });
   });
 }
+
+test("openings: a warning exactly when the board is in the way", () => {
+  for (const def of PART_DEFS) {
+    const v = defaults(def), c = caseShell(def.id, v);
+    if (!c) continue;
+    const board = cube(k, c.boardX, c.boardY, c.boardZ, c.length, c.width, 1.6);
+    for (const side of ["usb", "end", "left", "right"] as const) {
+      const r = openingRange(c, side);
+      for (const up of [c.floor + 2, c.boardZ + 0.8, c.boardZ + 7]) for (const t of [0.1, 0.5, 0.9]) {
+        const o = fitOpening(c, { side, round: false, across: r.across[0] + t * (r.across[1] - r.across[0]), up, w: 4, h: 3 });
+        // A bar pushed 10 mm in through the opening, placed from the wording of the form.
+        const L = c.outerL, W = c.outerW, d = c.wall + 10, z = o.up - o.h / 2;
+        const [x, y, l, w] = { usb: [0, W - o.across - 2, d, 4], end: [L - d, o.across - 2, d, 4], right: [o.across - 2, 0, 4, d], left: [L - o.across - 2, W - d, 4, d] }[side];
+        const hit = overlap(board, cube(k, x, y, z, l, w, o.h)) > 0.01;
+        assert.equal(meetsBoard(c, o) === "board", hit, `${def.id} ${side} across ${o.across.toFixed(1)} up ${o.up.toFixed(1)}`);
+      }
+    }
+    assert.equal(meetsBoard(c, { side: "floor", round: true, across: c.boardX + c.length / 2, up: c.boardY + c.width / 2, w: 5, h: 5 }), "rest");
+    assert.equal(meetsBoard(c, { side: "lid", round: true, across: c.boardX + c.length / 2, up: c.boardY + c.width / 2, w: 5, h: 5 }), undefined);
+    for (const side of ["usb", "end", "left", "right"] as const) {
+      const o = { side, round: true, w: 8, h: 8 };
+      assert.ok(!fitOpening(c, { ...o, ...startAt(c, o) }).moved, `${def.id}: a new opening on the ${side} side does not fit`);
+    }
+  }
+});
+
+test("every board with a pin-access case is offered it", () => {
+  assert.equal(pinsCaseFor("esp32"), "case-esp32-pins");
+  assert.equal(pinsCaseFor("esp32s3"), "case-esp32s3-pins");
+  assert.equal(pinsCaseFor("esp32s3-cam"), "case-esp32s3-cam-pins");
+  assert.equal(pinsCaseFor("xiao-esp32c3"), undefined);
+});
 
 // --- Fit: sealed e-paper case ---------------------------------------------------------
 
