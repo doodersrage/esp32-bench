@@ -48,7 +48,7 @@ const made: { delete(): void }[] = [];
 const MANIFOLD_STATIC = ["cube", "cylinder", "sphere", "extrude", "revolve", "compose", "union", "difference", "intersection", "hull"];
 const MANIFOLD_METHODS = ["add", "subtract", "intersect", "decompose", "translate", "rotate", "scale", "mirror", "hull", "transform"];
 const SECTION_STATIC = ["square", "circle", "union", "difference", "intersection", "compose", "ofPolygons", "hull"];
-const SECTION_METHODS = ["add", "subtract", "intersect", "decompose", "translate", "rotate", "scale", "mirror", "offset", "hull", "transform"];
+const SECTION_METHODS = ["add", "subtract", "intersect", "decompose", "translate", "rotate", "scale", "mirror", "offset", "hull", "transform", "extrude", "revolve"];
 
 function intercept(target: Record<string, unknown>, names: string[]) {
   for (const name of names) {
@@ -63,10 +63,16 @@ function intercept(target: Record<string, unknown>, names: string[]) {
 }
 
 function track(wasm: Kernel) {
+  // Objects do not inherit from wasm.Manifold.prototype: setup() puts a wrapper in
+  // front of the real class. Take the prototype from an object instead.
+  const solid = wasm.Manifold.cube([1, 1, 1]);
+  const section = wasm.CrossSection.square([1, 1]);
+  intercept(Object.getPrototypeOf(solid) as Record<string, unknown>, MANIFOLD_METHODS);
+  intercept(Object.getPrototypeOf(section) as Record<string, unknown>, SECTION_METHODS);
+  solid.delete();
+  section.delete();
   intercept(wasm.Manifold as unknown as Record<string, unknown>, MANIFOLD_STATIC);
-  intercept(wasm.Manifold.prototype as unknown as Record<string, unknown>, MANIFOLD_METHODS);
   intercept(wasm.CrossSection as unknown as Record<string, unknown>, SECTION_STATIC);
-  intercept(wasm.CrossSection.prototype as unknown as Record<string, unknown>, SECTION_METHODS);
 }
 
 function freeAll() {

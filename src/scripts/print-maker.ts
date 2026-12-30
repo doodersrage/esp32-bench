@@ -4,10 +4,11 @@
 // opens the same part.
 import wasmUrl from "manifold-3d/manifold.wasm?url";
 import { build, loadKernel, type MeshData } from "../lib/print/kernel";
-import { PART_DEFS, cleanValues, defaults, partDef, type PartDef, type Values } from "../lib/print/parts";
+import { PART_DEFS, caseShell, cleanValues, defaults, partDef, type PartDef, type Values } from "../lib/print/parts";
 import { estimateGrams, flatTriangles, to3mf, toStl } from "../lib/print/formats";
 import { BED } from "../data/prints";
 import { PartViewer } from "./print-viewer";
+import { OpeningsList } from "./print-openings";
 
 const form = document.getElementById("mk-form") as HTMLFormElement | null;
 if (form) start(form);
@@ -33,6 +34,7 @@ function start(form: HTMLFormElement) {
 
   let mesh: MeshData | undefined;
   let current: PartDef = PART_DEFS[0];
+  let timer = 0;
 
   const fieldset = (id: string) => form.querySelector<HTMLFieldSetElement>(`fieldset[data-part="${id}"]`)!;
 
@@ -57,6 +59,12 @@ function start(form: HTMLFormElement) {
     return cleanValues(current, raw);
   }
 
+  const openings = new Map<string, OpeningsList>();
+  for (const box of form.querySelectorAll<HTMLElement>("[data-openings]")) {
+    const id = box.closest<HTMLElement>("fieldset")!.dataset.part!;
+    openings.set(id, new OpeningsList(box, () => caseShell(current.id, readForm()), schedule, (side) => viewer?.face(side)));
+  }
+
   function writeForm(v: Values) {
     const fs = fieldset(current.id);
     for (const p of current.params) {
@@ -65,6 +73,7 @@ function start(form: HTMLFormElement) {
       if (p.kind === "bool") (el as HTMLInputElement).checked = v[p.key] === true;
       else el.value = String(v[p.key]);
     }
+    openings.get(current.id)?.load();
   }
 
   /** The address for these settings: only what differs from the defaults. */
@@ -75,7 +84,6 @@ function start(form: HTMLFormElement) {
     return `?${q}`;
   }
 
-  let timer = 0;
   function schedule() {
     clearTimeout(timer);
     timer = window.setTimeout(rebuild, 120);
@@ -83,6 +91,7 @@ function start(form: HTMLFormElement) {
 
   async function rebuild() {
     const v = readForm();
+    openings.get(current.id)?.notes();
     history.replaceState(null, "", query(v) + location.hash);
     status.classList.remove("bad");
     status.textContent = ui.building;

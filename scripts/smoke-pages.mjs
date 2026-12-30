@@ -43,6 +43,7 @@ const PAGES = [
   "/prints/",
   "/prints/?board=esp32s3&feature=pins",
   "/prints/make/?part=board-case&board=esp32s3&oled=1",
+  "/prints/make/?part=cam-case&openings=left_o_30_12_8_8*lid_r_20_15_10_6",
   "/projects/obstacle-car/",
   "/projects/outdoor-weather/",
   "/projects/ble-control/",

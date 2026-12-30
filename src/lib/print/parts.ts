@@ -10,6 +10,7 @@
 // millimetre or two. The parameters exist so a printer can measure their own
 // parts and adjust; tests/prints.test.ts checks that the nominal parts fit.
 import type { CrossSection, Kernel, Manifold } from "./kernel";
+import { cutOpenings, formatOpenings, parseOpenings, type CaseShell } from "./openings.ts";
 
 export type ParamValue = number | boolean | string;
 export type Values = Record<string, ParamValue>;
@@ -17,6 +18,7 @@ export type Values = Record<string, ParamValue>;
 export type Param =
   | { key: string; kind: "number"; value: number; min: number; max: number; step: number }
   | { key: string; kind: "bool"; value: boolean }
+  | { key: string; kind: "openings"; value: string }
   | { key: string; kind: "choice"; value: string; options: string[]; presets?: Record<string, Values> };
 
 export interface PartDef {
@@ -37,6 +39,7 @@ export function cleanValues(def: PartDef, input: Record<string, unknown>): Value
       const n = Number(raw);
       if (Number.isFinite(n)) out[p.key] = Math.min(p.max, Math.max(p.min, n));
     } else if (p.kind === "bool") out[p.key] = raw === true || raw === "1" || raw === "true" || raw === "on";
+    else if (p.kind === "openings") out[p.key] = formatOpenings(parseOpenings(String(raw)));
     else if (p.options.includes(String(raw))) out[p.key] = String(raw);
   }
   return out;
@@ -1445,7 +1448,7 @@ const shieldParams = (): Param[] => [
 
 // --- The parts -------------------------------------------------------------------
 
-export const PART_DEFS: PartDef[] = [
+const PARTS: PartDef[] = [
   {
     id: "board-case",
     params: [
@@ -1727,6 +1730,33 @@ export const PART_DEFS: PartDef[] = [
     make: epaperCaseSealed,
   },
 ];
+
+const SHELLS: Record<string, (v: Values) => { outerL: number; outerW: number; height: number; wall: number; floor: number; boardZ: number; fit?: number; lidT?: number; grooveD?: number }> = {
+  "board-case": caseLayout,
+  "epaper-case": epaperCaseLayout,
+  "cam-case": camCaseLayout,
+  "cam-mb-case": camMbCaseLayout,
+  "board-case-sealed": boardCaseSealedLayout,
+  "epaper-case-sealed": epaperCaseSealedLayout,
+  "cam-case-sealed": camCaseSealedLayout,
+};
+
+/** The box around a case, for placing openings in it; undefined for parts that are not a case. */
+export function caseShell(part: string, v: Values): CaseShell | undefined {
+  const L = SHELLS[part]?.(v);
+  if (!L) return undefined;
+  const { outerL, outerW, height, wall, floor, boardZ } = L;
+  // The sealed cases have a flat lid on a gasket; the others a lid with a rim inside the walls.
+  const sealed = L.grooveD !== undefined;
+  return { outerL, outerW, height, wall, floor, boardZ, lidT: L.lidT ?? 2, rim: sealed ? 0 : LIP + num(v, "fit"), top: sealed ? L.grooveD! + 2 : 1.5 };
+}
+
+/** Every part, and on each case the option of extra openings. */
+export const PART_DEFS: PartDef[] = PARTS.map((d) =>
+  d.id in SHELLS
+    ? { ...d, params: [...d.params, { key: "openings", kind: "openings", value: "" }], make: (k, v) => cutOpenings(k, d.make(k, v), caseShell(d.id, v)!, parseOpenings(String(v.openings ?? ""))) }
+    : d,
+);
 
 /** How many separate pieces a part prints as. */
 export function pieceCount(part: string, v: Values): number {
