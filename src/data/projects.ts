@@ -2764,6 +2764,18 @@ void loop() {
     verified: [
       { board: "esp32s3-cam", what: "FORIOT ESP32-S3-CAM (N16R8, OV3660) with 8 MB OPI PSRAM streaming SVGA 800×600 MJPEG over Wi-Fi", when: "2026-12-28" },
     ],
+    photos: [
+      {
+        src: "/photos/esp32-s3-cam-pins-front.jpg",
+        alt: "ESP32-S3-CAM in a black 3D-printed case, its camera showing through the round hole in the lid and a USB-C cable plugged in at the bottom",
+        caption: "ESP32-S3-CAM in the case with pin access, powered over USB-C.",
+      },
+      {
+        src: "/photos/esp32-s3-cam-pins-back.jpg",
+        alt: "Back of the same case: two long slots in the floor with the ends of the board's pins showing in them",
+        caption: "The back: jumper wires plug onto the pins through the two slots.",
+      },
+    ],
     notes: [
       "Select ESP32S3 Dev Module and set PSRAM to OPI PSRAM, Flash Size to 16MB, and Partition Scheme to Huge APP (or Default with SPIFFS).",
       "Plug into the TTL USB-C port (CH340C) for flashing and serial logs without needing an external USB-to-serial adapter.",

@@ -85,6 +85,10 @@ export const PRINTS: PrintItem[] = [
   // Pins reached from below: the board sits lower, so the pins end just inside the floor's slots.
   { id: "case-esp32-pins", part: "board-case", values: { board: "esp32", rows: BOTH_ROWS, under: 9, wireSlot: false, pinSlots: true }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   { id: "case-esp32s3-pins", part: "board-case", values: { board: "esp32s3", length: 69.2, width: 28.1, rows: 22.86, under: 9, wireSlot: false, pinSlots: true }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  { id: "case-esp32c6-pins", part: "board-case", values: { board: "esp32c6", length: 58.2, width: 29.2, rows: 22.86, under: 9, wireSlot: false, pinSlots: true }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  { id: "case-esp32c3-pins", part: "board-case", values: { board: "esp32c3", length: 44.4, width: 25.4, rows: 22.86, under: 9, wireSlot: false, pinSlots: true }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  { id: "case-xiao-pins", part: "board-case", values: { board: "xiao", length: 21, width: 17.8, rows: 15.24, under: 9, wireSlot: false, pinSlots: true }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
+  { id: "case-esp32c3-supermini-pins", part: "board-case", values: { board: "esp32c3-supermini", length: 22.5, width: 18, rows: 15.24, under: 9, wireSlot: false, pinSlots: true }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   { id: "case-esp32c6", part: "board-case", values: { board: "esp32c6", length: 58.2, width: 29.2, rows: 22.86 }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   { id: "case-esp32c3", part: "board-case", values: { board: "esp32c3", length: 44.4, width: 25.4, rows: 22.86 }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
   { id: "case-xiao", part: "board-case", values: { board: "xiao", length: 21, width: 17.8, rows: 15.24, tabs: true }, material: "PLA", layer: 0.2, infill: 15, walls: 3 },
@@ -212,6 +216,12 @@ export const PRINTS: PrintItem[] = [
     layer: 0.2,
     infill: 15,
     walls: 3,
+    tested: {
+      date: "2026-12-30",
+      printer: "FDM",
+      material: "Black PLA",
+      fitted: "ESP32-S3-CAM (OV3660) with a USB-C cable plugged in; the lens shows through its hole and the pins line up with the slots.",
+    },
   },
   {
     id: "case-esp32s3-cam-sealed",

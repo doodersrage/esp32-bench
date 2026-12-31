@@ -366,7 +366,12 @@ test("every board with a pin-access case is offered it", () => {
   assert.equal(pinsCaseFor("esp32"), "case-esp32-pins");
   assert.equal(pinsCaseFor("esp32s3"), "case-esp32s3-pins");
   assert.equal(pinsCaseFor("esp32s3-cam"), "case-esp32s3-cam-pins");
-  assert.equal(pinsCaseFor("xiao-esp32c3"), undefined);
+  assert.equal(pinsCaseFor("esp32c6"), "case-esp32c6-pins");
+  assert.equal(pinsCaseFor("esp32c3"), "case-esp32c3-pins");
+  assert.equal(pinsCaseFor("xiao-esp32c3"), "case-xiao-pins");
+  assert.equal(pinsCaseFor("xiao-esp32s3"), "case-xiao-pins");
+  assert.equal(pinsCaseFor("esp32c3-supermini"), "case-esp32c3-supermini-pins");
+  assert.equal(pinsCaseFor("esp32-cam"), undefined);
 });
 
 // --- Fit: sealed e-paper case ---------------------------------------------------------
@@ -562,7 +567,7 @@ test("the board and feature filters find every case", () => {
   // A board's own case is among the ones its filter shows.
   for (const [board, id] of Object.entries(CASE_FOR_BOARD)) assert.ok(printBoards(PRINTS.find((p) => p.id === id)!).includes(board), `${board}: ${id}`);
   const pins = PRINTS.filter((p) => printFeatures(p).includes("pins")).map((p) => p.id);
-  assert.deepEqual(pins.sort(), ["case-esp32-pins", "case-esp32s3-cam-pins", "case-esp32s3-pins"]);
+  assert.deepEqual(pins.sort(), ["case-esp32-pins", "case-esp32c3-pins", "case-esp32c3-supermini-pins", "case-esp32c6-pins", "case-esp32s3-cam-pins", "case-esp32s3-pins", "case-xiao-pins"]);
 });
 
 // Real boards, tried in every case that says it takes them: the bare board's length
@@ -574,6 +579,7 @@ const REAL: Record<string, { l: number; w: number; ant?: [number, number]; rows:
   "C6-DevKitC-1": { l: 51.8, w: 25.4, ant: [6.35, 18], rows: 22.86, pins: [12.12, 50.23], usb: [-7.2, 7.2] },
   "C3-DevKitM-1": { l: 38.91, w: 25.4, ant: [5.38, 13.2], rows: 22.86, pins: [1.68, 37.24], usb: [0] },
   XIAO: { l: 21, w: 17.8, rows: 15.24, pins: [2.88, 18.12], usb: [0] }, // Seeed's size
+  SuperMini: { l: 22.5, w: 18, rows: 15.24, pins: [2.36, 20.14], usb: [0] }, // 8 pins a side, centred
   "S3-CAM": { l: 67.6, w: 28.1, rows: 25.4, pins: [11, 59.9], usb: S3_CAM.usb },
   "30-pin ESP32": { l: 51.5, w: 28.5, rows: 22.86, pins: [7, 45], usb: [0] },
   "38-pin ESP32": { l: 54.4, w: 27.9, rows: 25.4, pins: [2, 48], usb: [0] },
@@ -585,7 +591,7 @@ for (const item of PRINTS.filter((p) => ["board-case", "epaper-case", "board-cas
   const roomy = item.part.startsWith("epaper"); // the display makes the inside wide enough for any of them
   const names: string[] =
     v.board === "esp32s3" ? (roomy ? ["S3-DevKitC-1", "S3-CAM", "30-pin ESP32", "38-pin ESP32", "S2-DevKitC-1"] : ["S3-DevKitC-1", "S2-DevKitC-1", "S3-CAM"])
-    : v.board === "esp32c6" ? ["C6-DevKitC-1"] : v.board === "esp32c3" ? ["C3-DevKitM-1"] : v.board === "xiao" ? ["XIAO"]
+    : v.board === "esp32c6" ? ["C6-DevKitC-1"] : v.board === "esp32c3" ? ["C3-DevKitM-1"] : v.board === "xiao" ? ["XIAO"] : v.board === "esp32c3-supermini" ? ["SuperMini"]
     : v.board === "esp32" && v.rows === 22.86 ? ["30-pin ESP32", "38-pin ESP32"] : [];
   for (const name of names) {
     test(`${item.id}: the ${name} lies flat in it`, () => {
@@ -690,6 +696,10 @@ test("case-esp32s3-cam-pins: a jumper plug reaches every pin from below, and the
 for (const [id, boards] of [
   ["case-esp32-pins", [["30-pin ESP32", 22.86], ["30-pin ESP32", 25.4], ["38-pin ESP32", 25.4]]],
   ["case-esp32s3-pins", [["S3-DevKitC-1", 22.86], ["S2-DevKitC-1", 22.86], ["S3-DevKitC-1", 25.4]]],
+  ["case-esp32c6-pins", [["C6-DevKitC-1", 22.86]]],
+  ["case-esp32c3-pins", [["C3-DevKitM-1", 22.86]]],
+  ["case-xiao-pins", [["XIAO", 15.24]]],
+  ["case-esp32c3-supermini-pins", [["SuperMini", 15.24]]],
 ] as [string, [string, number][]][]) {
   test(`${id}: a jumper plug reaches every pin from below, and the lid holds the board down`, () => {
     const item = PRINTS.find((p) => p.id === id)!;
@@ -720,10 +730,16 @@ for (const [id, boards] of [
             if (overlap(placed, row(side, L.boardZ + 1.6, 2.2).intersect(cube(k, L.boardX + x0, 0, 0, x1 - x0, 100, 100))) < 0.5) wrong.add(`${name}, rows ${rows}: nothing holds ${x0} to ${x1} mm down`);
           }
         }
-        // Between the rows: buttons, sockets and the module, all within 9.5 mm of the middle.
-        if (overlap(placed, cube(k, L.boardX, mid - 9.5, L.boardZ + 1.6, L.length, 19, 4)) >= 0.01) wrong.add("the lid hits parts on the board");
+        // Between the rows: buttons, sockets and the module, all within 9.5 mm of the middle (6 on the small boards).
+        const half = Math.min(9.5, rows / 2 - 1.6);
+        if (overlap(placed, cube(k, L.boardX, mid - half, L.boardZ + 1.6, L.length, 2 * half, 4)) >= 0.01) wrong.add("the lid hits parts on the board");
       }
       assert.ok(L.boardZ - 8.5 > 1, "the pins stick out of the case");
+      // The dimple is clearly on the 5V row's side: that half of the floor's skin lacks its area, the other half none.
+      const skin = (side: number) => overlap(base, cube(k, 0, side > 0 ? mid : 0, 0.7, L.outerL, mid, 0.05)) / 0.05;
+      assert.ok(skin(-1) - skin(1) > 5, "the dimple does not point at one row");
+      const nearMid = cube(k, 5, mid - 1, 0.1, L.outerL - 10, 2, 0.05);
+      assert.ok(nearMid.volume() - overlap(base, nearMid) < 0.001, "the dimple is in the middle");
       assert.deepEqual([...wrong], []);
       return null;
     });
