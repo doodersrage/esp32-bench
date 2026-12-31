@@ -229,7 +229,9 @@ function cutPinSlots(k: Kernel, base: Manifold, L: { outerW: number; floor: numb
     // A wider mouth outside guides the plugs in.
     base = base.subtract(k.Manifold.hull([box(k, x0 - 0.6, y - 0.6, -0.01, len + 1.2, y1 - y0 + 1.2, 0.01), box(k, x0, y, 0.6, len, y1 - y0, 0.01)]));
   }
-  return base.subtract(k.Manifold.cylinder(1.8, 1.8, 1.8, SEG).translate([dimpleX, L.outerW / 2 + y0 - 4, -1]));
+  // Smaller and closer to its row on a narrow board, where it would sit in the middle.
+  const [r, off] = y0 < 7 ? [1.4, 2.7] : [1.8, 4];
+  return base.subtract(k.Manifold.cylinder(1.8, r, r, SEG).translate([dimpleX, L.outerW / 2 + y0 - off, -1]));
 }
 
 /** Posts under the lid that keep the board down while plugs are pushed in from below: [x, gap above the board]. */
@@ -300,7 +302,11 @@ function boardCase(k: Kernel, v: Values): Manifold {
   const lipOuter = roundedRect(k, L.wall + L.fit, L.wall + L.fit, L.innerL - 2 * L.fit, L.innerW - 2 * L.fit, 1);
   const lipInner = roundedRect(k, L.wall + L.fit + LIP, L.wall + L.fit + LIP, L.innerL - 2 * (L.fit + LIP), L.innerW - 2 * (L.fit + LIP), 0.5);
   lid = lid.add(lipOuter.subtract(lipInner).extrude(LIP_H).translate([0, 0, 2 - 0.01]));
-  if (on(v, "pinSlots")) lid = addHoldDowns(k, lid, L, Math.min(L.rows / 2 - 1, L.innerW / 2 - L.fit - 2), [[L.boardX + pin0 + 9, 1.8], [L.boardX + pin1 - 10, 1.8]]);
+  if (on(v, "pinSlots")) {
+    // Near both ends. On a thumb-sized board that is past the USB socket and the buttons, and just short of the far edge.
+    const posts = L.length < 30 ? [4.5, L.length - 7.5] : [pin0 + 9, pin1 - 10];
+    lid = addHoldDowns(k, lid, L, Math.min(L.rows / 2 - 1, L.innerW / 2 - L.fit - 2), posts.map((x) => [L.boardX + x, 1.8]));
+  }
   // Lid features. Flipping the lid over the X axis keeps X and mirrors Y; everything is centred in Y.
   if (L.oled) {
     const [ww, wh] = OLED.window;
